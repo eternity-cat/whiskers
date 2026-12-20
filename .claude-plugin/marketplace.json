@@ -1,0 +1,11 @@
+{
+  "name": "whiskers",
+  "owner": { "name": "Eternity Cat" },
+  "plugins": [
+    {
+      "name": "whiskers",
+      "source": "./",
+      "description": "Skills against templated AI design: taste file, design, critique, copy"
+    }
+  ]
+}

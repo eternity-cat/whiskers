@@ -1,0 +1,39 @@
+name: Release
+
+# Publishes @eternity-cat/whiskers to GitHub Packages.
+# Runs only on a vMAJOR.MINOR.PATCH tag that Ilya puts on a commit of main.
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Tag is on main and matches the package version
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "Tag is not on main"; exit 1; }
+          version=$(node -p "require('./packages/detector/package.json').version")
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME, package v$version"; exit 1; }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: "@eternity-cat"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @eternity-cat/whiskers exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm check
+      - run: pnpm --filter @eternity-cat/whiskers publish --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,6 +1,7 @@
 name: Release
 
-# Publishes @eternity-cat/whiskers to GitHub Packages.
+# Publishes @eternity-cat/whiskers to npmjs.com, without a token: npm trusts this file of this repository
+# (package settings on npmjs.com, Trusted Publisher). Renaming this file breaks that.
 # Runs only on a vMAJOR.MINOR.PATCH tag that Ilya puts on a commit of main.
 
 on:
@@ -9,7 +10,7 @@ on:
 
 permissions:
   contents: read
-  packages: write
+  id-token: write # npm checks it instead of a token
 
 jobs:
   publish:
@@ -26,14 +27,15 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24 # its npm can publish without a token
           cache: pnpm
-          registry-url: https://npm.pkg.github.com
-          scope: "@eternity-cat"
+          registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @eternity-cat/whiskers exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm check
-      - run: pnpm --filter @eternity-cat/whiskers publish --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # pnpm packs the license from the root, and only npm can publish without a token.
+      - name: Publish to npm
+        run: |
+          pnpm --filter @eternity-cat/whiskers pack --pack-destination "$RUNNER_TEMP"
+          npm publish "$RUNNER_TEMP"/eternity-cat-whiskers-*.tgz

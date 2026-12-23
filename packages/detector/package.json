@@ -1,6 +1,6 @@
 {
   "name": "@eternity-cat/whiskers",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Detector of templated AI design signs in front-end code",
   "license": "MIT",
   "type": "module",
@@ -10,13 +10,14 @@
     "directory": "packages/detector"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   },
   "engines": {
     "node": ">=22"
   },
   "bin": {
-    "whiskers": "./dist/cli.js"
+    "whiskers": "dist/cli.js"
   },
   "exports": {
     ".": "./dist/index.js"

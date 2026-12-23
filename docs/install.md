@@ -1,29 +1,17 @@
 # Add Whiskers to a project
 
-The repository and the Claude Code plugin are public. The `@eternity-cat/whiskers` package is in GitHub Packages, and npm installs from there only with a GitHub token.
+Everything is public: the repository, the Claude Code plugin and the `@eternity-cat/whiskers` package on npmjs.com. No keys or tokens are needed.
 
-## 1. Package registry
+Versions up to 1.1.0 were in GitHub Packages. If the project has `@eternity-cat:registry=https://npm.pkg.github.com` in `.npmrc`, remove this line when you move to 1.1.1 or later: newer versions are only on npmjs.com.
 
-In the project root, `.npmrc`:
-
-```ini
-@eternity-cat:registry=https://npm.pkg.github.com
-```
-
-For a local install you need a GitHub token with `read:packages` in `~/.npmrc` (not in the repository):
-
-```ini
-//npm.pkg.github.com/:_authToken=<token>
-```
-
-## 2. Detector
+## 1. Detector
 
 The project check is the `design:check` script in `package.json`. The `design`, `copy` and `critique` skills look for it first and run `npm run design:check` or `pnpm design:check`. Only if there is no script do they call `npx --no-install whiskers`.
 
 Without a dependency, with a pinned version:
 
 ```json
-"design:check": "npx --yes @eternity-cat/whiskers@1.1.0 detect src"
+"design:check": "npx --yes @eternity-cat/whiskers@1.1.1 detect src"
 ```
 
 Or as a dependency:
@@ -49,27 +37,15 @@ Do not call plain `whiskers` from npm: a different package has this name on publ
 FIGMA_TOKEN=... npx --yes @eternity-cat/whiskers@<version> figma "https://www.figma.com/design/<key>/<name>?node-id=12-34"
 ```
 
-## 3. Taste file
+## 2. Taste file
 
 Run the `taste-init` skill. It creates `design/taste.md` and `design/taste.json` and adds a line to `AGENTS.md`.
 
-## 4. Skills
+## 3. Skills
 
 - **Claude Code:** `/plugin marketplace add eternity-cat/whiskers`, then `/plugin install whiskers@whiskers` with project scope.
 - **Codex:** copy the folders from `skills/` to the project's `.agents/skills/`.
 
-## 5. CI
-
-In the project's GitHub Actions:
-
-```yaml
-permissions:
-  contents: read
-  packages: read
-```
-
-and `NODE_AUTH_TOKEN` for the install. For eternity-cat repositories `secrets.GITHUB_TOKEN` works if the package gives access to the project repository (package settings → Manage Actions access). For repositories in other organizations, use a separate read-only packages token in an organization secret.
-
 ## Versions
 
-The package is released by a `vX.Y.Z` tag on `main`, and Ilya sets the tag. The `Release` workflow checks that the tag is on `main` and matches the version in `packages/detector/package.json`, runs `pnpm check` and publishes the package.
+The package is released by a `vX.Y.Z` tag on `main`, and Ilya sets the tag. The `Release` workflow checks that the tag is on `main` and matches the version in `packages/detector/package.json`, runs `pnpm check` and publishes the package to npmjs.com. There is no npm token: the workflow signs in as a trusted publisher.

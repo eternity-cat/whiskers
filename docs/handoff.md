@@ -5,7 +5,7 @@ Updated: 23.12.2026. The repository was recreated with a clean history, translat
 ## Decisions
 
 - The name is Whiskers. A separate repository, `eternity-cat/whiskers` (Ilya, 18.12.2026).
-- The package moves from GitHub Packages to npmjs.com, so it installs without a token (Ilya, 20.12.2026).
+- The package is on npmjs.com, not in GitHub Packages, so it installs without a token (Ilya, 20.12.2026). Do not sign in to npm with a recovery code: it blocks publishing for 72 hours.
 - The repository is public under the MIT license, with a clean git history. Whiskers is in English (Ilya, 20.12.2026).
 
 ## What exists
@@ -19,7 +19,7 @@ Updated: 23.12.2026. The repository was recreated with a clean history, translat
 | Skills             | `taste-init`, `design`, `critique`, `copy`. Checked in Claude Code and Codex, see below                                                                                                   |
 | Claude Code plugin | Installed from the marketplace: `claude plugin marketplace add eternity-cat/whiskers` and `claude plugin install whiskers@whiskers --scope project`. Checked in 11 projects on 18.12.2026 |
 | Codex              | Sees skills from the project's `.agents/skills` (checked 18.12.2026)                                                                                                                      |
-| CI and release     | The `CI` workflow runs on PRs and main. `Release` publishes the package to npmjs.com on a vX.Y.Z tag, not run yet                                                                         |
+| CI and release     | The `CI` workflow runs on PRs and main. `Release` publishes the package to npmjs.com on a vX.Y.Z tag, without a token (Trusted Publisher). First run: 1.1.1, 23.12.2026                   |
 
 ## Skill check, 18.12.2026
 
@@ -72,12 +72,7 @@ Ilya chose the `whiskers figma <link>` command, not a plugin inside Figma. A plu
 
 ## Next step
 
-1. Move the package to npmjs.com.
-   1. Done 20.12.2026: Ilya signed in with `npm login` and owns the `eternity-cat` organization on npmjs.com.
-   2. Done 23.12.2026: 1.1.0 is published by hand from the `v1.1.0` tag and installs without a token. Do not sign in to npm with a recovery code: it blocks publishing for 72 hours.
-   3. Done 23.12.2026: Ilya added the Trusted Publisher (GitHub Actions, `eternity-cat`, `whiskers`, `release.yml`, no environment). The first release must come before 25.12.2026 16:19 UTC, or the setting must be added again.
-   4. Ilya sets the `v1.1.1` tag on `main`, and `Release` publishes 1.1.1.
-   5. Move `design:check` in the projects to `@1.1.1`, remove `--taste` and the `@eternity-cat:registry` line in `.npmrc`.
+1. Move `design:check` in the projects to `@1.1.1`, remove `--taste` and the `@eternity-cat:registry` line in `.npmrc`.
 2. Italic word in a headline (WH-V09) in render mode.
 3. Run `whiskers figma` on 2–3 real designs (needs `FIGMA_TOKEN`) and tune the thresholds.
 4. Repeat the skill check on 3–5 tasks of different types: an app screen, a pricing page, an edit of an existing page.

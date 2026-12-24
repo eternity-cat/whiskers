@@ -1,0 +1,172 @@
+#!/usr/bin/env node
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { BUILD, build } from "../packages/framework/lib/build.mjs";
+import { checkProject } from "../packages/framework/lib/check.mjs";
+import {
+  DESIGN_ONLY,
+  connect,
+  projectState,
+} from "../packages/framework/lib/connect.mjs";
+import { PRESETS, init } from "../packages/framework/lib/init.mjs";
+import {
+  findProject,
+  readPassport,
+} from "../packages/framework/lib/passport.mjs";
+import { DETECTOR, REPO, VERSION } from "../packages/framework/lib/rules.mjs";
+import { checkSite } from "../packages/framework/lib/seo.mjs";
+import { addSite, sync } from "../packages/framework/lib/sync.mjs";
+
+const HELP = `whiskers ${VERSION}
+
+Project
+  whiskers init --name <name> --summary <text> [--preset none|${PRESETS.join("|")}] [--platforms web,api]
+                [--stack "Next.js, NestJS"] [--check "pnpm check"]
+                [--domain project.com] [--figma <url>]
+                [--build-host user@computer] [--sentry-org <name>]
+  whiskers sync     update the common rules, the plugin setting and missing docs; existing files are kept
+  whiskers check    compare the project with the rules [--json | --brief]
+  whiskers build [${BUILD.platforms.join("|")}] [--clean]   build and test these apps on the build computer
+
+Design
+  whiskers detect [path]           find signs of templated AI design in the code
+  whiskers render <url or file>    the same in the open page (needs playwright)
+  whiskers figma <link>            the same in a Figma design (needs FIGMA_TOKEN)
+
+Site
+  whiskers site <folder>   add the ready files for search engines and AI agents to a Next.js app
+  whiskers seo [<url>]     read a running site as they do; without <url>, the site of this project [--json]
+
+Exit code: 0 clean or only warnings, 2 errors found, 1 the command failed.`;
+
+// The detector is a package of its own with its own options, so it gets the arguments as they are.
+if (["detect", "render", "figma"].includes(process.argv[2]))
+  process.exit(runDetector(process.argv.slice(2)));
+
+const string = { type: "string" };
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    name: string,
+    summary: string,
+    preset: string,
+    platforms: string,
+    stack: string,
+    check: string,
+    figma: string,
+    "build-host": string,
+    "sentry-org": string,
+    domain: string,
+    json: { type: "boolean" },
+    clean: { type: "boolean" },
+    brief: { type: "boolean" },
+    help: { type: "boolean", short: "h" },
+  },
+});
+
+/** The detector built in this repository, else the same version from npm: the installed plugin has no build. */
+function runDetector(args) {
+  const built = join(REPO, "packages/detector/dist/cli.js");
+  const [command, ...first] = existsSync(built)
+    ? [process.execPath, built]
+    : ["npx", "--yes", `${DETECTOR.package}@${DETECTOR.version}`];
+  const { status, error } = spawnSync(command, [...first, ...args], {
+    stdio: "inherit",
+  });
+  if (error)
+    console.error(`whiskers: cannot start the detector: ${error.message}`);
+  return status ?? 1;
+}
+
+const log = (message) => console.log(message);
+
+function project() {
+  const dir = findProject(process.cwd());
+  if (dir && readPassport(dir).whiskers === DESIGN_ONLY)
+    throw new Error(
+      'this project uses only the design part: "whiskers" in project.json is "design"',
+    );
+  if (!dir)
+    throw new Error(
+      'no project.json with a "whiskers" field here or above; start with `whiskers init`',
+    );
+  return dir;
+}
+
+async function seo(url) {
+  const dir = findProject(process.cwd());
+  const domain = dir ? readPassport(dir).domain : undefined;
+  if (!url && !domain)
+    throw new Error(
+      "give the address, for example `whiskers seo http://localhost:3000`",
+    );
+  const { pages, findings } = await checkSite(url ?? `https://${domain}`, {
+    domain,
+  });
+  if (!values.json) log(`pages in the sitemap: ${pages}`);
+  return report(findings);
+}
+
+function buildApps(only) {
+  const dir = project();
+  const p = readPassport(dir);
+  if (only && !BUILD.platforms.includes(only))
+    throw new Error(`only ${BUILD.platforms.join(" and ")} are built this way`);
+  const platforms = BUILD.platforms.filter((x) =>
+    only ? x === only : p.platforms.includes(x),
+  );
+  if (!platforms.length)
+    throw new Error(
+      `project.json has no ${BUILD.platforms.join(" or ")} in "platforms"`,
+    );
+  const results = build(dir, p, platforms, values, log);
+  for (const r of results)
+    log(`${r.ok ? "ok  " : "FAIL"} ${r.platform} (${r.seconds} s)`);
+  return results.every((r) => r.ok) ? 0 : 2;
+}
+
+/** In a project that only has the plugin turned on, the first sync also makes project.json. */
+function syncProject() {
+  const found = projectState(process.cwd());
+  if (found?.state === "connect") connect(found.dir, log);
+  sync(found?.dir ?? project(), log);
+}
+
+function check() {
+  return report(checkProject(project()));
+}
+
+function report(findings) {
+  const errors = findings.filter((f) => f.level === "error").length;
+  const total = `${errors} errors, ${findings.length - errors} warnings`;
+  if (values.json) log(JSON.stringify(findings, null, 2));
+  else if (values.brief) {
+    if (errors)
+      log(
+        `whiskers: this project differs from the common rules (${total}). Tell the owner; do not fix it inside another task. Details: \`whiskers check\`.`,
+      );
+  } else {
+    for (const f of findings)
+      log(`${f.level.padEnd(7)} ${f.rule.padEnd(15)} ${f.file}: ${f.message}`);
+    log(findings.length ? `\n${total}` : "clean");
+  }
+  return errors && !values.brief ? 2 : 0;
+}
+
+try {
+  const command = values.help ? "help" : (positionals[0] ?? "help");
+  if (command === "init") init(process.cwd(), values, log);
+  else if (command === "sync") syncProject();
+  else if (command === "check") process.exitCode = check();
+  else if (command === "build") process.exitCode = buildApps(positionals[1]);
+  else if (command === "site")
+    addSite(project(), resolve(positionals[1] ?? "."), log);
+  else if (command === "seo") process.exitCode = await seo(positionals[1]);
+  else if (command === "help") log(HELP);
+  else throw new Error(`unknown command "${command}"`);
+} catch (e) {
+  console.error(`whiskers: ${e.message}`);
+  process.exitCode = 1;
+}

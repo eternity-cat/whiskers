@@ -2,3 +2,7 @@ dist
 node_modules
 pnpm-lock.yaml
 packages/detector/test/fixtures
+packages/framework/presets/*/files
+packages/framework/presets/workflows
+packages/framework/templates/docs
+packages/framework/templates/design

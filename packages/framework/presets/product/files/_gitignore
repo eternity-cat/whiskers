@@ -1,0 +1,25 @@
+node_modules
+.DS_Store
+*.log
+*.tsbuildinfo
+next-env.d.ts
+.next
+.turbo
+dist
+out
+.firebase
+
+# Secrets and signing keys
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.jks
+*.keystore
+*service-account*.json
+client_secret*.json
+
+# Agents' worktrees
+.claude/worktrees
+.agents/worktrees

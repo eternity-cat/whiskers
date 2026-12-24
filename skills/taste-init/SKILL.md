@@ -15,6 +15,7 @@ The taste file holds the project's decisions. The `design`, `critique` and `copy
    - Fonts: headings and body text. If the person picks a banned typeface (Space Grotesk, Inter, Geist, Instrument Serif), write it down as an exception with a reason.
    - Palette and theme: which world of the product the colors come from; dark, light or both.
    - Voice: language, formal or informal address, three example phrases that sound like the product and three that do not.
+   - Motion: its character in one word (calm, quick, playful) and the signature motion, how the main object shows what it does. Suggest one, do not ask the person to invent it. Then one easing curve and up to three durations.
    - What is banned beyond the catalog.
 3. Write `design/taste.md` from the `templates/taste.md` template and `design/taste.json` from the `templates/taste.json` template.
 4. Every exception in `taste.json` has a reason in the person's words. The detector does not accept an exception without a reason.

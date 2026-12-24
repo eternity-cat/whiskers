@@ -1,0 +1,4 @@
+{
+  "platforms": ["web", "api"],
+  "workflows": { "web": "deploy-web.yml", "api": "deploy-api.yml" }
+}

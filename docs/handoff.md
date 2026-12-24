@@ -1,6 +1,15 @@
 # Project handoff
 
-Updated: 23.12.2026. The repository was recreated with a clean history, translated to English and opened under the MIT license. Version 1.1.0.
+Updated: 24.12.2026. The repository was recreated with a clean history, translated to English and opened under the MIT license. Version 1.1.0.
+
+## The framework, 23.12.2026
+
+The common rules, their commands, hooks and the skills `new`, `adopt` and `sync` moved here from the unpublished `playbook` plugin. Design is now one function of Whiskers. See [architecture](architecture.md) and [decisions](decisions.md).
+
+- Checked by tests: `init`, `sync`, `check`, the hooks, the automatic start after an update, the git hook, the SEO check, `whiskers detect` through the common command.
+- Not checked on a real project: deploy workflows on GitHub, Sentry setup, the setup hook in Codex, `/whiskers:adopt` on a live product.
+- Existing projects get the rules with the next version, in the state `"adopted": false`. Run `/whiskers:adopt` in them only when Ilya asks.
+- Whiskers itself does not follow all of the common rules yet: it has tests in CI, and its `docs/` has `install.md`.
 
 ## Decisions
 
@@ -12,11 +21,11 @@ Updated: 23.12.2026. The repository was recreated with a clean history, translat
 
 | Part               | State                                                                                                                                                                                     |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Catalog            | 25 signs: 16 visual, 9 text                                                                                                                                                               |
-| Detector, static   | 13 rules, `whiskers detect`, JSON, `taste.json`. Checked by tests                                                                                                                         |
+| Catalog            | 26 signs: 17 visual, 9 text                                                                                                                                                               |
+| Detector, static   | 14 rules, `whiskers detect`, JSON, `taste.json`. Checked by tests                                                                                                                         |
 | Detector, render   | 6 rules, `whiskers render` (Playwright, Chromium, 1440×900, light color scheme). Checked by tests                                                                                         |
 | Detector, Figma    | 19 rules (`figma: yes` in the catalog), `whiskers figma <link>` through the Figma REST API or a saved JSON. Checked by tests on synthetic designs and one run on a real file              |
-| Skills             | `taste-init`, `design`, `critique`, `copy`. Checked in Claude Code and Codex, see below                                                                                                   |
+| Skills             | `taste-init`, `design`, `critique`, `copy`, checked in Claude Code and Codex, see below. `motion` is new (24.12.2026), not tried on a real project                                        |
 | Claude Code plugin | Installed from the marketplace: `claude plugin marketplace add eternity-cat/whiskers` and `claude plugin install whiskers@whiskers --scope project`. Checked in 11 projects on 18.12.2026 |
 | Codex              | Sees skills from the project's `.agents/skills` (checked 18.12.2026)                                                                                                                      |
 | CI and release     | The `CI` workflow runs on PRs and main. `Release` publishes the package to npmjs.com on a vX.Y.Z tag, without a token (Trusted Publisher). First run: 1.1.1, 23.12.2026                   |
@@ -72,7 +81,7 @@ Ilya chose the `whiskers figma <link>` command, not a plugin inside Figma. A plu
 
 ## Next step
 
-1. Move `design:check` in the projects to `@1.1.1`, remove `--taste` and the `@eternity-cat:registry` line in `.npmrc`.
+1. Release the framework: raise the version in all places, then the tag.
 2. Italic word in a headline (WH-V09) in render mode.
 3. Run `whiskers figma` on 2–3 real designs (needs `FIGMA_TOKEN`) and tune the thresholds.
 4. Repeat the skill check on 3–5 tasks of different types: an app screen, a pricing page, an edit of an existing page.

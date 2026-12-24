@@ -1,0 +1,26 @@
+# Only what the image of the site needs goes to Docker.
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+.git
+.github
+.githooks
+.claude
+.agents
+.codex
+design
+
+# The site shows the release notes; the rest of the docs stays out.
+docs/*
+!docs/releases
+
+# Secrets
+**/.env
+**/.env.*
+**/*.p8
+**/*.p12
+**/*.jks
+**/*.keystore
+**/*service-account*.json
+**/client_secret*.json

@@ -1,49 +1,82 @@
 # Whiskers
 
-A tool against templated AI design. Skills guide Claude Code and Codex agents, and the detector keeps the template out of `main`.
+A framework for projects that AI agents build. It gives every project the same rules, so that a new one does not start with the same explanations. A plugin for Claude Code and a command line tool; Codex reads the same rules from `AGENTS.md`.
 
-## What is inside
+## What it does
 
-| Folder              | What it is                                                            |
-| ------------------- | --------------------------------------------------------------------- |
-| `catalog/rules`     | Sign catalog: one file per sign, the source of truth for everything   |
-| `skills`            | Skills `taste-init`, `design`, `critique`, `copy` (`SKILL.md` format) |
-| `packages/detector` | The `whiskers detect` detector: CLI and library                       |
-| `templates`         | Templates for the project taste file: `taste.md` and `taste.json`     |
-| `.claude-plugin`    | Plugin and marketplace manifests for Claude Code                      |
+- **Rules:** one stack, one `docs/` structure, one way to push, release and keep keys. The text is in [core.md](packages/framework/rules/core.md).
+- **New projects:** a skeleton of the repository, docs, deploy workflows and a site that search engines and AI agents can read.
+- **Checks:** `whiskers check` compares a project with the rules. Hooks stop the mistakes that cost the most.
+- **Design:** skills and a detector that keep templated AI design out of the product, and a skill for motion, 3D and product videos. A project can use only this part.
 
-## Detector
+The rules are opinionated: Google Cloud and Firebase, Next.js, NestJS, Swift, Kotlin, WinUI. A project can differ with an exception and a reason. If your stack is another one, use only the design part or change the rules in a fork.
 
-```sh
-pnpm install
-pnpm build
-node packages/detector/dist/cli.js detect path/to/site
-node packages/detector/dist/cli.js detect path/to/site --json
-```
-
-A Figma design:
+## Start
 
 ```sh
-export FIGMA_TOKEN=<Figma personal access token with file_content:read>
-node packages/detector/dist/cli.js figma "https://www.figma.com/design/<key>/<name>?node-id=12-34"
-node packages/detector/dist/cli.js figma saved-answer.json
+claude plugin marketplace add eternity-cat/whiskers
+claude plugin install whiskers@whiskers
 ```
 
-`figma` reads a frame, section, page or the whole file through the Figma REST API. It checks the signs with `figma: yes` in the catalog (19 of 25). Instead of a link you can pass a saved API answer (`GET /v1/files/:key` or `/v1/files/:key/nodes`). A finding names the top-level frame and the layers with their ids. Some signs need a whole site, not one frame: WH-V04 fires only if all checked frames are dark.
+| What you want           | How                                |
+| ----------------------- | ---------------------------------- |
+| Start a project         | `/whiskers:new`                    |
+| Connect an existing one | `/whiskers:adopt`                  |
+| Update the rules in it  | `/whiskers:sync`                   |
+| Only the design part    | [docs/install.md](docs/install.md) |
 
-Exit code: 0 means clean, 2 means there are findings at a level from `failOn`, 1 means an error.
+## Updates
 
-If `--taste` is not given, the detector finds the taste file itself. It looks for `design/taste.json` in the checked folder, then in the folders above it, up to the root of the git repository (the folder with `.git`). It takes the nearest one. So `whiskers detect src` and `whiskers detect apps/web/app` both find `design/taste.json` in the project root. `whiskers render` looks the same way, starting from the current folder. Paths in `ignore` are relative to the checked folder, not to the taste file.
+A new version of the plugin brings its new rules and hooks to every project that has the plugin turned on in `.claude/settings.json`. Nobody has to run a command:
 
-In jsx and tsx, the text rules (WH-T\*) do not read comments: `//`, `/* */`, `{/* */}`.
+- The hooks work at once.
+- The first session after the update writes the rules into the project: at once in a worktree, and in the main checkout the agent does it in the folder of its task. Codex and cloud sessions see them after the commit.
+- A project that never had the rules gets `"adopted": false` in `project.json`. Until you run `/whiskers:adopt`, the rules apply to new work, and what the project does in its own way stays: its instructions, docs, keys and releases.
 
-## Add it to a project
+To use only the design skills in a project, make `project.json` with `{ "whiskers": "design" }`. Then the rules and hooks stay off.
 
-See [docs/install.md](docs/install.md).
+## Commands
 
-## Checks
+The plugin adds the `whiskers` command to Claude Code. Without the plugin run `bin/whiskers` from this repository.
 
-`pnpm check`: lint, typecheck, tests, catalog check against the detector, format.
+| Command                                                | What it does                                                        |
+| ------------------------------------------------------ | ------------------------------------------------------------------- |
+| `whiskers init`                                        | creates `project.json`, the rules in `AGENTS.md` and the docs       |
+| `whiskers sync`                                        | updates the rules in a project; does not overwrite its own files    |
+| `whiskers check`                                       | shows where the project differs from the rules                      |
+| `whiskers build [windows\|android]`                    | builds and tests these apps on the build computer                   |
+| `whiskers site`, `whiskers seo`                        | adds the files for search engines and AI agents, checks a live site |
+| `whiskers detect`, `whiskers render`, `whiskers figma` | look for templated design in code, on a page, in a Figma design     |
+
+The npm package `@eternity-cat/whiskers` has only the three design commands.
+
+## project.json
+
+```json
+{
+  "whiskers": "1.1.1",
+  "name": "demo",
+  "summary": "What it is and for whom.",
+  "platforms": ["web", "api"],
+  "stack": [],
+  "check": "pnpm check",
+  "domain": "project.com",
+  "figma": "https://www.figma.com/design/...",
+  "buildHost": "user@computer",
+  "sentryOrg": "my-organization",
+  "exceptions": [{ "rule": "docs", "reason": "Why this project differs" }]
+}
+```
+
+- `stack` holds only what the project adds to the common stack.
+- `buildHost` is the computer that builds the Windows and Android apps, `sentryOrg` is the organization in Sentry. In a public repository everyone can read them.
+- An exception needs a reason, and only a person adds it. `design`, `secrets` and `agents-file` cannot be exceptions.
+- `builds` is optional: commands for `whiskers build` when the usual ones do not fit, for example `{"windows": ["dotnet test apps/windows/Core.Tests"]}`. They run in PowerShell in the root of the project.
+- `serviceAccounts` is optional: names of service accounts that the common list does not have.
+
+## Develop
+
+`pnpm install`, then `pnpm check`: lint, typecheck, the catalog against the detector, tests, format. How the parts fit together: [docs/architecture.md](docs/architecture.md). Why it is like this: [docs/decisions.md](docs/decisions.md).
 
 ## License
 

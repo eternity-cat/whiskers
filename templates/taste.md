@@ -21,6 +21,12 @@
 - Text:
 - Accent and what it is used for:
 
+## Motion
+
+- Character:
+- Signature motion:
+- Easing and durations:
+
 ## Voice
 
 - Language and form of address:

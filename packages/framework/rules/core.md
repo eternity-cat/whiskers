@@ -1,0 +1,141 @@
+<!-- One section per rule: "## <id>: <title>". The id is what project.json exceptions refer to. Keep it short: this text is loaded in every session of every project. -->
+
+## agents-file: One set of instructions
+
+`AGENTS.md` is the only instruction file. `CLAUDE.md` contains one line, `@AGENTS.md`. Do not edit the Whiskers block by hand: change Whiskers, then run `whiskers sync`.
+
+## english-repo: English in the repository
+
+Code, comments, docs, commit messages and release notes are in English. Localized product text is not covered by this rule. Talk to the owner in the language they write in.
+
+## stack: One stack for every project
+
+Infrastructure: Google Cloud and Firebase, with Sentry for errors and speed. Web: Next.js in TypeScript on Cloud Run, not Firebase App Hosting, with TanStack Query for server data in the browser. API: a separate NestJS service in TypeScript on Cloud Run, not route handlers of Next.js. Database: Firestore, the API works with it through `firebase-admin`; no SQL database and no ORM. macOS and iOS: Swift. Windows: WinUI 3 and C#. Android: Kotlin. No cross-platform frameworks for apps. Do not bring in another framework, database or hosting without the owner's decision in `docs/decisions.md`.
+
+## firebase: Clients reach Firebase only through the API
+
+The client Firebase SDK is used for one service only, Google Analytics: on the site, in the web app, in the mobile apps and on macOS. It does not exist for Windows: that app sends its events to the API, and the API passes them to Google Analytics through the Measurement Protocol, with the `api_secret` from Secret Manager. No Crashlytics and no Performance, that is the job of Sentry, and no other analytics. One exception: Android also has Firebase Cloud Messaging, only to receive push notifications; the app gives its token to the API, and the API sends them. On iOS the app gives the API its APNs token, without the Messaging SDK. Everything else (Authentication, Firestore, Storage and the rest) is used only by the API, through `firebase-admin`; clients call `api.project.com`. The security rules of Firestore and Storage deny everything to clients.
+
+Sign-up, sign-in, sign-out, password reset and token refresh are API calls. What the Admin SDK cannot do, such as checking a password, the API does through the Identity Toolkit REST API. For Google and Apple the client gets the provider's own token and sends it to the API. The web keeps the session in an `HttpOnly` cookie, apps keep it in Keychain or Keystore. Firebase sees all sign-ins coming from the API, so the API itself limits the attempts. Large files go to and from Storage by short-lived signed links that the API gives out.
+
+## sentry: Errors and speed go to Sentry
+
+Every part that runs has Sentry: the site, the web app, the admin panel, the API, the MCP server and the apps on iOS, Android, macOS and Windows. It collects crashes, errors and traces. In the organization `sentryOrg` of `project.json` each part has its own project, `<project>-<part>`: `demo-web`, `demo-api`, `demo-ios`. The agent creates them. A release is named `<project>-<part>@<version>`, because release names are common to the whole organization.
+
+It works only in production builds. Nothing personal goes there: the user is only an id, and cookies, headers, request bodies, query parameters and local variables are off. New versions of the SDK collect all of this by default, so turn it off explicitly. No Session Replay and no screenshots without the owner's word. The address of the project (DSN) is not a secret and is in the code; `SENTRY_AUTH_TOKEN` is a secret of the `production` environment. Each release build uploads source maps or debug symbols, otherwise the errors cannot be read. After the first release cause a test error in each part and see it in Sentry with real file names and lines. After every release look at the new errors.
+
+## emails: Every email goes through Resend with our own template
+
+Only the API sends email, through Resend, from the project's own domain. Templates are in the repository with the API, not in the dashboard of Resend or Firebase; their text follows `design/taste.md`.
+
+Firebase Authentication never writes to users. For a password reset, an address check and sign-in by a link the API takes the link from `firebase-admin` (`generatePasswordResetLink`, `generateEmailVerificationLink`, `generateSignInWithEmailLink`), puts its `oobCode` into a link to our own page on `app.project.com` and sends our email. That page passes the code to the API only after the user clicks a button: mail scanners open links by themselves and would use the code up. Do not call `accounts:sendOobCode` without `returnOobLink`: then Firebase sends its own email. Firebase may also write to the old address when an address changes: try this for real before the release, and tell the owner if its email still comes.
+
+The Resend key has the permission `sending_access`, limited to the project's domain, and is in Secret Manager.
+
+## api-keys: A Firebase API key can do only its job
+
+One key per platform, named exactly "Web API Key", "iOS API Key", "Android API Key"; rename the ones called "(auto created by Firebase)". The agent sets both limits itself with `gcloud services api-keys update`, right after it creates the Firebase app and before the first release:
+
+- API restrictions, only what Analytics needs: `firebase`, `logging`, `firebaseinstallations` (all `.googleapis.com`); on Android also `fcmregistrations` if the app has push notifications. Never Identity Toolkit, Firestore, Storage, Gemini or Maps.
+- Application restrictions, never "None": Websites with the project's domains, iOS apps with the bundle ID, Android apps with the package name and certificate SHA-1.
+
+The API has its own "Server API Key" for Identity Toolkit and Token Service, kept in Secret Manager; it gets an IP restriction only if the API has a fixed outgoing address. After a change check both sides: a forbidden service is refused, and Analytics still gets data. A hook looks at the keys after you create a Firebase app or change a key, and does not let you finish while they are too wide. If the app was made in another way, for example in the console, check the keys yourself. Do not narrow the key of a live app while its installed versions use other Firebase services directly, that breaks them: ask the owner for an exception.
+
+## oauth-clients: OAuth clients have clear names and limits
+
+Clients in Google Cloud are named exactly "Web OAuth Client", "iOS OAuth Client", "Android OAuth Client", "Desktop OAuth Client"; rename the ones called "(auto created by Google Service)". The agent creates them and fills in the limits itself: exact redirect URIs and JavaScript origins for the web, bundle ID and Team ID for iOS, package name and certificate SHA-1 for Android; Google has no limits for Desktop. Never `localhost` or `127.0.0.1`, neither here nor in the restrictions of API keys: local development signs in through the Firebase Authentication emulator. Google has only the console for this, no command, so open the saved client again and compare every field. The web client's secret goes to Secret Manager.
+
+## service-accounts: One format for service accounts
+
+The name is "X Service Account" and the id is the same in lowercase with dashes: "API Service Account" is `api-service-account`. The project's name is not in it. X is one of:
+
+- "API", "MCP", "Web", "Admin": the service itself on Cloud Run;
+- "Deploy": GitHub Actions deploys;
+- "Play Console": everything in Google Play, both the upload of the Android app from GitHub Actions and the check of purchases and subscriptions by the API.
+
+Create only those the project needs. Another name needs the owner's word: it goes to `serviceAccounts` in `project.json`. Give each one only the roles it needs, never Owner or Editor, and do not run services under the default accounts of Google. No JSON keys: GitHub signs in through Workload Identity, and the API acts as "Play Console" by impersonation. An id cannot be changed later, so get it right at once. Accounts that Google and Firebase create by themselves keep their names. A hook checks the names after you create or change an account.
+
+## domains: The same addresses in every project
+
+Every project has a site, also when the product is only an app. It is on `project.com`. Every other part has its own subdomain: `app.project.com` the web app, `api.project.com` the API, `mcp.project.com` the MCP server, `admin.project.com` the admin panel. The MCP endpoint is the root, `https://mcp.project.com`, without `/mcp` at the end. All clients, also the web app, call the API at `api.project.com`, never at a path like `app.project.com/api`. When an address moves, the old one keeps answering until the installed app versions that use it are gone.
+
+## worktree: One task, one worktree
+
+Work in a separate git worktree on a short-lived branch made from fresh `origin/main`. Worktrees are inside the project folder, in `.claude/worktrees/<task>`, never next to the project or in the home folder: `git worktree add .claude/worktrees/<task> -b <task> origin/main`. Git ignores this folder. Remove the worktree when its work is on `main`. Other sessions may be working in the main checkout: do not change it.
+
+## push-main: Finished work goes straight to `main`
+
+`main` is the only long-lived branch. When the task is done: commit only your files, `git fetch origin && git rebase origin/main`, run the project check, then `git push origin HEAD:main`. If the push is rejected, rebase, check and push again. No pull requests, no force-push to `main`: the git hook `.githooks/pre-push` refuses it. If the check is red or you cannot push to `main`, push your branch and say exactly what is left.
+
+## no-ci-tests: Checks run locally, not in CI
+
+Run the project check before every push to `main`. GitHub Actions only build and deploy: no tests, lint or typecheck there, and no workflow on `pull_request`.
+
+## native-builds: Windows and Android are built on the build computer
+
+Build and test the Windows and Android apps on the build computer, `buildHost` in `project.json`, over SSH, and not on the Mac or in GitHub Actions. `whiskers build [windows|android]` sends the current files there, also uncommitted ones, runs the build and the unit tests and shows the result. Run it after a change in these apps and before the push to `main`. Commands that differ from the usual ones go to `builds` in `project.json`.
+
+Without the `whiskers` command use `ssh` with the same address (PowerShell; JDK in `~\tools\jdk17`, Android SDK in `~\tools\android-sdk`) and your own folder there, `~\whiskers\<project>`. The computer has little memory and disk: one build at a time, and do not touch folders of other projects. If it is off or you cannot reach it, as in a cloud session, do not build somewhere else: say "Windows and Android not built: <reason>". SSH shows no windows, so a build is not proof that the app starts and looks right. Release builds are still made by GitHub Actions from the tag.
+
+## apple-sdk: iOS and macOS are built with Xcode 27
+
+Every April App Store Connect stops taking iOS builds made with the old SDK; from April 2027 it takes only the iOS 27 SDK or later (its early warning is ITMS-90725). Jobs that build for iOS or macOS use `runs-on: xcode-27` and `DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer`. Never `macos-latest` or `macos-26`: they have only Xcode 26. A newer SDK does not raise the minimum iOS version, so do not change the deployment target because of it, but it can change how system controls look: look at the main screens in the simulator before the first release with it. After each upload read the warnings of App Store Connect. If one asks for a newer SDK than this rule has, tell the owner: the version is changed in Whiskers, for all projects at once.
+
+## release-by-tag: Production moves only by a tag
+
+A push to `main` deploys nothing to production. Changes collect on `main`, and a release takes them all out together: it is a tag `vX.Y.Z` on a commit of `main`. Do not tag after each change. Release when the owner asks for it; you may suggest it, for example when a fix should not wait. The release itself is the agent's work: choose the version (patch when there are only fixes and improvements, minor when there is something new, major only on the owner's word), finish the release note, run the check, create and push the tag, watch the deploy to the end and check production. If the deploy fails, fix it on `main`, rename the note to the next patch version and tag that; never move or delete a published tag. Every deploy workflow starts on the tag, and its first job runs `.github/release-ready.sh` with the names of the settings it needs; the other jobs need that job and run only if its `ready` is `true`. GitHub emails the owner about every failed run, so a run fails only when something is really broken: a part that is not set up yet, or a tag without its note, is skipped. A green run is therefore not proof of a release: see that the deploy job itself ran. iOS builds go to TestFlight, Android builds to the Internal testing track of Google Play, and nowhere else: no GitHub Releases, no APK or AAB artifacts, no Firebase App Distribution.
+
+## seo: Search engines and AI agents can read every site
+
+Every public page has its own title (up to 60 characters) and description (50-160), a canonical address, one `<h1>`, a picture for links and structured data (JSON-LD) that says only what a reader sees on the page. Its text is in the HTML from the server, without JavaScript. Choose the question each page answers before you write it, and answer it in the first paragraph.
+
+All public pages are in one list in the code, and `sitemap.xml`, `llms.txt` and the metadata are built from it. `/llms.txt` is the map for AI agents: what the product is, each page with one line about it, and how to connect to `mcp.project.com` if there is one. Documentation, articles, release notes and legal pages also answer as Markdown at `<path>.md`. `robots.txt` lets everyone in, also the crawlers of AI assistants. The date in the sitemap is the day the page really changed. The web app, the admin panel and sign-in pages have `noindex`. An address that moved redirects with 308.
+
+`whiskers site <folder>` adds these files to a new site. `whiskers seo <url>` reads the site as a crawler does: run it on the local production build when public pages change, and on `project.com` after the release. Fix all errors.
+
+## release-notes: Every release has a note
+
+A change that users will notice adds its line to `docs/releases/next.md` in the same commit, under `## New`, `## Improved` or `## Fixed`. The file is made when the first line needs it. At a release it is renamed to `docs/releases/vX.Y.Z.md` and gets the header:
+
+```md
+---
+version: v1.4.0
+date: 2026-12-20
+title: The main change in one sentence
+platforms: Web, iOS, Android
+---
+```
+
+Before that, compare the note with `git log` since the last tag and add what is missing. Write for users: what they can do now or what works better, in simple words, with no PR numbers, internal names or features that are not out yet. If users will notice nothing, say so in one line under `## Improved`. The site shows all versions on `project.com/releases`, newest first, each with the anchor `#vX.Y.Z`, and links to the page from the footer. The page is built from these files when the site is deployed, so the same tag publishes the note; `next.md` is never shown. After a release, open the page and see that the new version is there. The git hook refuses a tag without its note.
+
+## github: Releases run in the `production` environment
+
+Secrets and variables for GitHub Actions are in the GitHub environment `production`, never in the repository settings: there any workflow on any branch can read them. What is not secret, such as a project id, is a variable. The environment has no required reviewers, because a tag is already the decision, and its deployment rule lets in only the tags `v[0-9]*.[0-9]*.[0-9]*`. Workflows start on the stricter `v[0-9]+.[0-9]+.[0-9]+`, so only `vX.Y.Z` is released. Every job that deploys, signs or publishes has `environment: production`. A tag can point at any commit, so every workflow checks that it is on `main`.
+
+Google Cloud trusts only tokens of this repository from this environment. A workflow has `permissions: contents: read` at the top, and a job adds only what it needs. Each job has `timeout-minutes`, and a release that is running is never cancelled by the next one. Do not read `vars` in the `if` of a job: it may not see the variables of the environment; check them in a step. A hook checks the environment after you set a secret or a variable.
+
+## figma-first: Mockups and code are always in sync
+
+Order of work: change the mockup in Figma, get the owner's approval, then write the code to match it. Every visible change is in both places when the task ends, also a changed label, state or spacing. If the code has to differ from the mockup, or you find that they already differ, bring the mockup in line in the same task. Only a change that nobody can see on the screen needs no mockup. If you cannot edit Figma, stop before the interface code and say so: "Mockup not updated: <reason>".
+
+## design: No templated design
+
+Every project has a taste file, `design/taste.md` and `design/taste.json`, made with the `taste-init` skill. Interface and text follow it. Before handing in an interface change, use the `design` skill and run `design:check` if the project has web code; for product text use `copy`, for a review `critique`, for animation, 3D and video `motion`. Codex finds these skills in `.agents/skills/`. Run the detector only as `@eternity-cat/whiskers`: the npm package named `whiskers` is someone else's. Only a person adds exceptions to `design/taste.json`.
+
+## motion: Products move, and the motion means something
+
+A product should feel modern and alive. The main object of the product is shown at work on the site, live or in a short video; pages, lists and states change smoothly, on the web and in the apps. Each product has one signature motion, written in `design/taste.md`. No fade-in on every block and no moving decoration.
+
+Use the simplest tool that can do it. Web: CSS, `<ViewTransition>` of React, scroll-driven CSS animations, then `motion` as the only animation library; Three.js with `@react-three/fiber` only when the product has a 3D object. Apps: what SwiftUI, Compose and WinUI have. Videos of the product: Remotion and FFmpeg in `tools/demo`, and Whisper for subtitles. The content is visible without the animation, the page stays fast, and "reduce motion" of the system is respected everywhere. Motion is part of the mockup. Before you animate something or make a video, use the `motion` skill.
+
+## docs: The same `docs/` in every project
+
+Start from `docs/index.md`. The root of `docs/` holds only `index.md`, `architecture.md`, `development.md`, `release.md`, `decisions.md` and `handoff.md`. Everything else goes into a folder: `features/` (one file per feature, listed in `features/index.md`), `guides/`, `runbooks/`, `design/`, `business/`, `marketing/`, `legal/`, `releases/` (release notes), `archive/`. Update the feature file and its status in the same change as the code. Decisions go to `decisions.md` with the date and the reason; state, blockers and the next step go to `handoff.md`.
+
+## secrets: Keys are made by the agent and never get into the repository
+
+The agent creates every key the project needs, for development and production: with the service's command line tool or API, a separate key for each environment, with the smallest rights that work. The value goes straight into Secret Manager, or into the `production` environment on GitHub when only a workflow needs it. Keys, tokens and `.env` files are never committed or printed. Where a service can be used without a key (Workload Identity), do not create one. Write in `docs/development.md` which keys exist and where they are kept, not their values. Ask the owner only for a step that a service lets nobody else do, such as signing in or confirming a payment.
+
+## honest-report: Say what was really checked
+
+In the report, separate: implemented, checked by tests, run for real, not checked. Name the commands you ran.

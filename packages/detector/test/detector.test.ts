@@ -28,6 +28,7 @@ describe("static detector", () => {
       "WH-V12",
       "WH-V13",
       "WH-V14",
+      "WH-V17",
     ]);
     expect(report.failed).toBe(true);
   });
@@ -58,6 +59,18 @@ describe("static detector", () => {
     );
     expect(report.signs).toEqual(["WH-V11"]);
     expect(report.failed).toBe(false);
+  });
+
+  it("lets a page have a few blocks that move on scroll", () => {
+    const page = (blocks: number) =>
+      checkFiles([
+        {
+          path: "page.tsx",
+          text: "<motion.div whileInView={{ opacity: 1 }} />\n".repeat(blocks),
+        },
+      ]);
+    expect(page(3).signs).toEqual([]);
+    expect(page(12).findings.map((f) => f.rule)).toEqual(["WH-V17"]);
   });
 
   it("refuses an allow entry without a reason", () => {

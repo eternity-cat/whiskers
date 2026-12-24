@@ -1,0 +1,7 @@
+{
+  "platforms": ["windows", "android"],
+  "folder": "whiskers",
+  "jdk": "tools\\jdk17",
+  "androidSdk": "tools\\android-sdk",
+  "minFreeGb": 4
+}

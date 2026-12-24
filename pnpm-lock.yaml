@@ -216,6 +216,8 @@ importers:
         specifier: 1.63.0
         version: 1.63.0
 
+  packages/framework: {}
+
 packages:
 
   '@cacheable/memory@2.2.0':

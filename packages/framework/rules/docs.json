@@ -1,0 +1,22 @@
+{
+  "files": {
+    "index.md": "map of the docs: what to read and when",
+    "architecture.md": "the parts, how they talk to each other, where the data lives",
+    "development.md": "install, run, check",
+    "release.md": "what a tag deploys, how to verify it and roll it back",
+    "decisions.md": "decision log, newest first: what, why, what we gave up",
+    "handoff.md": "current state, blockers, next step",
+    "features/index.md": "registry of features with statuses"
+  },
+  "folders": {
+    "features": "one file per feature",
+    "guides": "everything else about one topic: analytics, SEO, emails, integrations",
+    "runbooks": "step-by-step instructions for operations and one-time setup",
+    "design": "maps of Figma files, design system notes",
+    "business": "plan, audience, pricing, research",
+    "marketing": "channels, campaigns, texts",
+    "legal": "policies, terms, applications to platforms",
+    "releases": "release notes: next.md collects changes, vX.Y.Z.md is a released version",
+    "archive": "finished plans, old reports, raw evidence"
+  }
+}

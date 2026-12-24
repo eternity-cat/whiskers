@@ -1,0 +1,59 @@
+{
+  "common": "Google Cloud and Firebase, Sentry",
+  "platforms": {
+    "web": "Next.js (TypeScript) on Cloud Run, TanStack Query",
+    "admin": "Next.js (TypeScript) on Cloud Run, TanStack Query",
+    "api": "NestJS (TypeScript) on Cloud Run, Firestore, Firebase Authentication and Storage, Resend for email",
+    "mcp": "MCP server (TypeScript) on Cloud Run",
+    "ios": "Swift, SwiftUI, XcodeGen",
+    "macos": "Swift, SwiftUI, XcodeGen",
+    "windows": "WinUI 3, C#",
+    "android": "Kotlin, Jetpack Compose"
+  },
+  "otherWeb": ["astro", "nuxt", "@remix-run/react", "@sveltejs/kit", "gatsby", "@angular/core"],
+  "otherQuery": ["swr", "@apollo/client", "@reduxjs/toolkit", "urql"],
+  "otherNative": ["expo", "react-native", "@capacitor/core", "electron", "@tauri-apps/api"],
+  "otherDatabase": [
+    "drizzle-orm",
+    "prisma",
+    "@prisma/client",
+    "typeorm",
+    "@mikro-orm/core",
+    "sequelize",
+    "knex",
+    "kysely",
+    "objection",
+    "pg",
+    "postgres",
+    "mysql2",
+    "mongoose",
+    "mongodb"
+  ],
+  "otherMail": [
+    "nodemailer",
+    "@nestjs-modules/mailer",
+    "@sendgrid/mail",
+    "postmark",
+    "mailgun.js",
+    "mailersend",
+    "@getbrevo/brevo",
+    "@aws-sdk/client-ses",
+    "@aws-sdk/client-sesv2",
+    "@mailchimp/mailchimp_transactional"
+  ],
+  "otherMotion": ["framer-motion", "gsap", "@gsap/react", "aos", "animejs", "@react-spring/web", "react-spring"],
+  "otherAnalytics": ["posthog-js", "posthog-node", "mixpanel-browser", "@amplitude/analytics-browser", "@segment/analytics-next", "@vercel/analytics"],
+  "otherMonitoring": ["@bugsnag/js", "rollbar", "@datadog/browser-rum", "dd-trace", "newrelic", "logrocket", "@vercel/speed-insights"],
+  "otherInfra": ["@supabase/supabase-js", "@vercel/postgres", "@planetscale/database"],
+  "otherHosting": [
+    "apphosting.yaml",
+    "vercel.json",
+    "netlify.toml",
+    "fly.toml",
+    "render.yaml",
+    "railway.json",
+    "wrangler.toml",
+    "wrangler.json",
+    "wrangler.jsonc"
+  ]
+}

@@ -1,11 +1,13 @@
 {
   "name": "whiskers",
-  "owner": { "name": "Eternity Cat" },
+  "owner": {
+    "name": "Eternity Cat"
+  },
   "plugins": [
     {
       "name": "whiskers",
       "source": "./",
-      "description": "Skills against templated AI design: taste file, design, critique, copy"
+      "description": "Common rules for every project: stack, docs, workflow, releases and design without the AI template"
     }
   ]
 }

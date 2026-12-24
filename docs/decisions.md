@@ -1,0 +1,119 @@
+# Decisions
+
+Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
+
+## 2026-12-24: Motion is part of every product (Ilya)
+
+Sites and apps should be modern and dynamic. The owner's list of 12 video tools was compared with what a product needs. Taken: Remotion and FFmpeg for videos of the product, Whisper for their subtitles, Three.js for products that have a 3D object. The interface itself uses other tools: CSS, view transitions, `motion` and what the native systems have.
+
+Not taken: `yt-dlp` (other people's videos), Auto-Editor (recorded speech), HyperFrames (does the same as Remotion, which already works in one project), and the sets of skills for motion, FFmpeg, Three.js and video. Our own `motion` skill is shorter, covers interfaces and native apps too, and does not bring instructions from strangers into every project. Only the official Remotion skills are allowed, inside the folder of the video.
+
+More motion easily becomes the usual template, so there is a new sign, WH-V17: every block fades in on scroll. It is P2, a warning, so that an update does not stop a live project. Cost: Remotion is free only up to 3 people in a company, and motion takes design time in every project.
+
+## 2026-12-24: `sync` also updates the skills for Codex
+
+It copied a skill to `.agents/skills` only when it was missing, so a changed skill never reached Codex. Now it replaces a copy that differs. Cost: a change made in the project's copy is lost; it stays in git.
+
+## 2026-12-23: An update turns on the new rules and hooks by itself (Ilya)
+
+In every project that has the plugin turned on, without a command. The first plan was to wait for `/whiskers:adopt`, and then most projects would stay without the rules. Some live projects publish from `main`, ask for pull requests or have keys that installed apps use, so a project that was not compared with the rules has `"adopted": false`: the rules are for new work, and its own instructions win. Files are written only in a worktree or by the agent in its task, never by a hook in the main checkout. Cost: other people who installed Whiskers for design get the rules too and have to turn them off with `"whiskers": "design"`.
+
+## 2026-12-23: Settings are in each project (Ilya)
+
+The build computer and the Sentry organization are in `project.json`, not in a file on the owner's computer. Then Codex, cloud sessions and another computer see them too. Cost: they are repeated in each project, and in a public repository everyone can read them.
+
+## 2026-12-23: Whiskers is the framework, and design is one of its functions (Ilya)
+
+The common rules were in a separate plugin that required Whiskers. Every project needed both, with two versions, two marketplaces and two updates. Now there is one plugin, one command and one version. What follows from it:
+
+- The npm package is the same as before, only the detector. The framework comes with the plugin.
+- The repository is public, so it has no addresses of computers and no names of accounts.
+
+Cost: the rules are one person's choice of stack and are now public, and a change of a rule and a change of the detector have the same version number.
+
+## 2026-12-23: No rule about two Google Cloud projects (Ilya)
+
+For a few hours the rules asked for `<project>-production` and `<project>-staging`, with staging deployed from `main`. Work on a real project showed that one Google Cloud project is simpler, so the rule and everything made for it are gone. The rules say nothing about staging again: a project that needs one decides it for itself.
+
+## 2026-12-22: Sentry in place of Crashlytics and Performance (Ilya)
+
+Firebase does not cover desktop apps: neither service exists for Windows, and Performance does not exist for macOS (Crashlytics does). So Google Analytics is the only client Firebase service, and errors and speed go to Sentry on every platform, also on servers. Google Analytics has no SDK for Windows either; there the API sends the events through the Measurement Protocol. Google says that this may give only partial reports. Personal data is off, because the new versions of the Sentry SDK for JavaScript and .NET collect cookies, request bodies and IP addresses by default, and our API receives passwords. Cost: a second service with its own limits and price, and an auth token that only a signed-in person can create.
+
+## 2026-12-20: A tag that is not ready is skipped, not failed (Ilya)
+
+In one project the apps release failed on 8 of the last 9 tags because they had no release note, and each time GitHub sent an email about a failure. Our workflows had the same checks, in each workflow, so one such tag would give one email per platform. Now `.github/release-ready.sh` decides for all of them: no settings at all (the part is not set up yet) or no note means a green run with a warning, and the deploy job is skipped. It still fails if only some settings are there or the tag is not on `main`. The git hook stops both kinds of bad tags before they leave the computer. Cost: a green run does not prove that something was deployed, so the agent looks at the deploy job and at production.
+
+## 2026-12-20: Apple apps are built with one Xcode, set in the rules (Ilya)
+
+App Store Connect warned about the iOS 26.5 SDK (ITMS-90725), and projects solved it one by one: some were on `xcode-27`, others still on `macos-latest`. Apple asks for a new SDK every April, so the version is in one place, `packages/framework/rules/apple.json` and the rule `apple-sdk`. Checked on 2026-12-20: GitHub has Xcode 27 only on the image `xcode-27`; its default is 27.1, so the version is written out, 27.2. Apple asks this for iOS, not for macOS; macOS follows the same rule to have one Xcode everywhere.
+
+When Apple announces the next requirement: find the image that has the new Xcode in `actions/runner-images`, change `packages/framework/rules/apple.json` and the rule, then run `whiskers sync` in the projects.
+
+## 2026-12-20: Windows and Android are built on a separate Windows computer (Ilya)
+
+Over SSH, with one command, `whiskers build`. Before, each project had its own script or none. The command sends the working files, not a commit, so an agent can check its work before the push. Builds wait for each other because the computer has 7 GB of memory. Cost: when the computer is off, these apps cannot be checked. Release builds stay in GitHub Actions: they start from a tag and need the signing keys.
+
+## 2026-12-20: `main` is protected by a git hook
+
+The first version was a Claude Code hook that read shell commands. Codex and other agents did not run it. A git hook works for all of them and needs no command parser. Cost: it can be skipped with `--no-verify`.
+
+## 2026-12-20: Clients reach Firebase only through the API (Ilya)
+
+Authentication, Firestore and Storage are used only by the API. The client SDK stays for Analytics (until 2026-12-22 also for Crashlytics and Performance), on the site, in the web app and in the apps. Android may also use Firebase Cloud Messaging, because push notifications there need its SDK. Cost: the API does what the SDK does by itself, such as token refresh, Google and Apple sign-in, live updates and offline data.
+
+## 2026-12-20: Firebase API keys have the smallest rights (Ilya)
+
+A client key works only for Analytics and, on Android, Cloud Messaging. Keys are named "Web API Key", "iOS API Key", "Android API Key". The list of services follows the Firebase docs; commands are in `skills/new/firebase-keys.md`. An agent hook checks this at setup, because agents can miss a written rule (Ilya). Not in `pre-push`: keys are set once, and that would run on every release. Cost: a new Firebase service in a client needs a change of the key, and the hook exists only for Claude Code and Codex.
+
+## 2026-12-20: OAuth clients have the same names and limits everywhere (Ilya)
+
+"Web OAuth Client", "iOS OAuth Client", "Android OAuth Client", "Desktop OAuth Client", each with limits and without `localhost`. Cost: sign-in with Google on a developer's computer works only through the Firebase Authentication emulator. Google has no API for these clients, so nothing can check them automatically.
+
+## 2026-12-20: One format for service accounts (Ilya)
+
+"X Service Account" like the API keys and the OAuth clients. The id is the same in lowercase, `x-service-account`. A short id without this ending was tried and dropped: Google needs at least 6 characters, so `api` or `mcp` would need another ending anyway. X comes from a short list, because agents named the same thing in different ways. Google Play has one account for everything, "Play Console" (Ilya). Cost: the account that uploads the app can also see purchases, and the other way round. The same agent hook checks it.
+
+## 2026-12-20: The web runs on Cloud Run (Ilya)
+
+Not on Firebase App Hosting: the web, the API and the MCP server are deployed in the same way, from one image built in GitHub Actions. Cost: we keep a `Dockerfile` for the web, and there is no CDN in front of it by itself.
+
+## 2026-12-20: Every site is ready for search engines and AI agents (Ilya)
+
+One list of public pages behind `sitemap.xml` and `llms.txt` (two lists drift apart), Markdown versions of pages, structured data, `robots.txt` open to AI crawlers. Also ready files (`packages/framework/templates/site`) and `whiskers seo`, which reads a running site, because a missing canonical address or an empty page without JavaScript cannot be seen in the code. Cost: what we publish can be used to train models.
+
+## 2026-12-20: Changes collect before a release, and every release has a note (Ilya)
+
+Before this, an agent tagged after every finished task. Now a tag takes out everything collected since the last one, when Ilya asks for a release. The notes are in `docs/releases/`, so the path is the same in a monorepo and in a single site, and the git hook can find them; the site shows them on `/releases`. Lines are collected in `next.md` together with the change, so nobody has to remember later what was done. Cost: a finished fix waits for the next release, and `next.md` can conflict when several agents work at once.
+
+## 2026-12-20: Releases run in a GitHub environment (Ilya)
+
+Secrets and variables are in the environment `production`, without required reviewers, and every releasing job declares it. The environment lets in only tags of the form vX.Y.Z, not `main` (Ilya), because nothing is released from a branch. No variable stays in the repository settings. The deploy workflows used to skip themselves until the variables were set, through the `if` of the job. The GitHub docs do not say that variables of an environment can be read there, so a step checks them.
+
+Google Cloud checks the id of the repository and the environment, not the `sub` claim: GitHub changed the format of `sub` for repositories created after 2026-07-15.
+
+## 2026-12-20: Email goes through Resend, with our own templates (Ilya)
+
+The template emails of Firebase Authentication are replaced: the API asks Firebase only for the link and sends our own email. Cost: we make the page that receives the link, and every template, ourselves. The Firebase docs do not say whether its notice about a changed address can be turned off, so this is tried in each project.
+
+## 2026-12-20: Firestore, no Drizzle ORM (Ilya)
+
+Drizzle ORM works only with SQL databases, and the projects are built on Firebase. So the database is Firestore, without an ORM.
+
+## 2026-12-20: Rules are copied into each project
+
+A generated block in `AGENTS.md`, not only a plugin. Codex and cloud sessions do not load the plugin. Cost: projects need `whiskers sync` after a rule changes.
+
+## 2026-12-20: The first set of rules (Ilya)
+
+- Work is pushed straight to `main`; no pull requests.
+- No tests in CI.
+- Production moves only by a tag. Agents create the tags themselves (since the same day only when Ilya asks for a release, see above).
+- Agents create all keys themselves; the values live in Secret Manager or the GitHub Actions secrets.
+- Worktrees are inside the project folder.
+- iOS goes only to TestFlight, Android only to the Internal testing track of Google Play.
+- Repositories are in English.
+- The same subdomains in every project: `app`, `api`, `mcp`, `admin`. The MCP address has no `/mcp` at the end.
+- The same `docs/` structure in every project.
+- The taste file and the design skills are required in every project.
+- Stack: Google Cloud and Firebase, Next.js in TypeScript with TanStack Query, NestJS in TypeScript on Cloud Run with Firestore, Swift for macOS and iOS, WinUI and C# for Windows, Kotlin for Android.
+- Mockups and code are always in sync; the mockup changes first.

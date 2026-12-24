@@ -146,6 +146,19 @@ export const staticRules: readonly StaticRule[] = [
     },
   },
   {
+    id: "WH-V17",
+    level: "P2",
+    extensions: ALL,
+    check: ({ text }) => {
+      const hits = linesMatching(
+        text,
+        /\bwhileInView=|\bdata-aos=|<(ScrollReveal|Reveal|FadeIn|FadeUp|FadeInUp|AnimateOnScroll)\b|\banimation-timeline:\s*view\(/,
+        "Every block fades in on scroll",
+      );
+      return hits.length >= 4 ? hits.slice(0, 1) : [];
+    },
+  },
+  {
     id: "WH-T01",
     level: "P1",
     extensions: TEXT,

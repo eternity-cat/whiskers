@@ -1,4 +1,6 @@
-# Add Whiskers to a project
+# Use only the design part
+
+This page is for a project that takes the design skills and the detector without the common rules. Turn the rules off with `{ "whiskers": "design" }` in `project.json`, otherwise they come with the plugin. To start or connect a whole project, use `/whiskers:new` or `/whiskers:adopt`: they do all of this.
 
 Everything is public: the repository, the Claude Code plugin and the `@eternity-cat/whiskers` package on npmjs.com. No keys or tokens are needed.
 

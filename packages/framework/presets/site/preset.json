@@ -1,0 +1,10 @@
+{
+  "platforms": ["web"],
+  "workflows": { "web": "deploy-web.yml" },
+  "scripts": {
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm typecheck && pnpm build"
+  }
+}

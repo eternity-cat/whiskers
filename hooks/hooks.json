@@ -22,6 +22,16 @@
             "timeout": 90
           }
         ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|mcp__.*use_figma",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/packages/framework/templates/agent-hooks/text-check.mjs\"",
+            "timeout": 20
+          }
+        ]
       }
     ],
     "Stop": [

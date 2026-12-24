@@ -3,6 +3,10 @@ import { extname, join, relative, sep } from "node:path";
 import { staticRules } from "./rules/index.js";
 import { DEFAULT_TASTE, type Taste } from "./taste.js";
 import type { Finding, SourceFile, StaticRule } from "./types.js";
+import { checkText as textHits } from "./text/rules.mjs";
+import { compareFacts, type FactDiff } from "./text/facts.js";
+import { textNotes, type Note } from "./text/notes.js";
+import { plain, segments } from "./text/segments.mjs";
 
 export type { Finding, Level, SourceFile, StaticRule } from "./types.js";
 export {
@@ -13,6 +17,7 @@ export {
   type Taste,
 } from "./taste.js";
 export { staticRules } from "./rules/index.js";
+export { compareFacts, type FactDiff } from "./text/facts.js";
 export { renderFindings, renderRules } from "./render/index.js";
 export {
   fetchFigma,
@@ -38,6 +43,7 @@ const SKIP_DIRS = new Set([
   // Skills and agent settings quote the very signs the detector looks for.
   ".claude",
   ".agents",
+  ".codex",
 ]);
 
 /** The project's taste file names forbidden patterns on purpose. */
@@ -122,6 +128,7 @@ async function collect(
 export async function checkPath(
   path: string,
   taste: Taste = DEFAULT_TASTE,
+  rules: readonly StaticRule[] = staticRules,
 ): Promise<Report> {
   const files: SourceFile[] = [];
   const { stat } = await import("node:fs/promises");
@@ -130,5 +137,46 @@ export async function checkPath(
   } else {
     files.push({ path, text: await readFile(path, "utf8") });
   }
-  return checkFiles(files, taste);
+  return checkFiles(files, taste, rules);
+}
+
+export interface TextReport extends Report {
+  /** Places worth a look: long sentences, even rhythm. They never fail the check. */
+  notes: Note[];
+  /** Only when there is a text to compare with. */
+  facts?: FactDiff;
+}
+
+const textSigns = staticRules.filter((rule) => rule.id.startsWith("WH-T"));
+
+/** Checks one text: a draft, an email, a file of any kind. The path only tells how to read it. */
+export function checkText(
+  file: SourceFile,
+  taste: Taste = DEFAULT_TASTE,
+  before?: string,
+): TextReport {
+  const allowed = new Set(taste.allow.map((entry) => entry.rule));
+  const found = segments(file.path, file.text);
+  // The person named this file, so it is read even if it does not look like a text for readers.
+  const readable = found ? file : { path: "text.md", text: file.text };
+  const findings = textHits(readable.path, readable.text)
+    .filter((hit) => !allowed.has(hit.rule))
+    .map((hit) => ({ ...hit, file: file.path }));
+  return {
+    ...toReport(findings, taste),
+    notes: textNotes(found ?? plain(file.text)),
+    ...(before === undefined ? {} : { facts: compareFacts(before, file.text) }),
+  };
+}
+
+/** The signs of template writing in a folder, or everything about one file. */
+export async function checkTextPath(
+  path: string,
+  taste: Taste = DEFAULT_TASTE,
+  before?: string,
+): Promise<TextReport> {
+  const { stat } = await import("node:fs/promises");
+  if ((await stat(path)).isDirectory())
+    return { ...(await checkPath(path, taste, textSigns)), notes: [] };
+  return checkText({ path, text: await readFile(path, "utf8") }, taste, before);
 }

@@ -23,10 +23,25 @@ export const figmaRules: Readonly<Record<string, Level>> = {
   "WH-T04": "P1",
   "WH-T05": "P2",
   "WH-T09": "P0",
+  "WH-T10": "P0",
+  "WH-T11": "P2",
+  "WH-T12": "P2",
+  "WH-T13": "P2",
+  "WH-T14": "P2",
+  "WH-T15": "P2",
+  "WH-T16": "P2",
+  "WH-T18": "P2",
+  "WH-T19": "P2",
+  "WH-T20": "P2",
+  "WH-T21": "P2",
 };
 
 /** Text rules shared with the static detector: they read the frame's text layers. */
-const TEXT_RULES = ["WH-V10", "WH-V11", "WH-T01", "WH-T04", "WH-T05", "WH-T09"];
+const TEXT_RULES = [
+  "WH-V10",
+  "WH-V11",
+  ...Object.keys(figmaRules).filter((id) => id.startsWith("WH-T")),
+];
 
 export interface FigmaHit {
   rule: string;

@@ -1,21 +1,29 @@
 # Architecture
 
-Whiskers has two parts. The framework holds the rules and keeps projects to them. The detector finds templated AI design. The framework uses the detector; the detector knows nothing about the framework and works alone.
+Whiskers has two parts. The framework holds the rules and keeps projects to them. The detector finds templated AI design and template writing. The framework uses the detector; the detector knows nothing about the framework and works alone.
 
-| Folder                         | What it is                                                                                            |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `packages/framework/rules`     | The rules: text (`core.md`) and data (`stack.json`, `docs.json`, `apple.json`, `build-computer.json`) |
-| `packages/framework/lib`       | The code of `init`, `sync`, `check`, `build`, `site`, `seo`. No dependencies                          |
-| `packages/framework/presets`   | Files for a new project: `product` (monorepo), `site`, deploy workflows                               |
-| `packages/framework/templates` | Files that every project gets: docs, the taste file, the git hook, the base of the site               |
-| `packages/detector`            | `detect`, `render`, `figma`. The npm package `@eternity-cat/whiskers`                                 |
-| `catalog/rules`                | The signs of templated design, the source of truth for the detector and the skills                    |
-| `skills`                       | `new`, `adopt`, `sync` for projects; `taste-init`, `design`, `critique`, `copy`, `motion` for design  |
-| `bin/whiskers`                 | One command for both parts. Claude Code puts it into `PATH`                                           |
-| `hooks`                        | Hooks of the Claude Code plugin                                                                       |
-| `templates`                    | The taste file for the `taste-init` skill                                                             |
+| Folder                         | What it is                                                                                                    |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `packages/framework/rules`     | The rules: text (`core.md`) and data (`stack.json`, `docs.json`, `apple.json`, `build-computer.json`)         |
+| `packages/framework/lib`       | The code of `init`, `sync`, `check`, `build`, `site`, `seo`. No dependencies                                  |
+| `packages/framework/presets`   | Files for a new project: `product` (monorepo), `site`, deploy workflows                                       |
+| `packages/framework/templates` | Files that every project gets: docs, the taste file, the git hook, the base of the site                       |
+| `packages/detector`            | `detect`, `render`, `figma`, `text`. The npm package `@eternity-cat/whiskers`                                 |
+| `catalog/rules`                | The signs of templated design, the source of truth for the detector and the skills                            |
+| `skills`                       | `new`, `adopt`, `sync` for projects; `taste-init`, `design`, `critique`, `copy`, `motion` for design and text |
+| `bin/whiskers`                 | One command for both parts. Claude Code puts it into `PATH`                                                   |
+| `hooks`                        | Hooks of the Claude Code plugin                                                                               |
+| `templates`                    | The taste file for the `taste-init` skill                                                                     |
 
-`bin/whiskers` runs the framework from this folder. For the three design commands it starts the detector: the built one if it is here, else the same version from npm, because an installed plugin has no build.
+`bin/whiskers` runs the framework from this folder. For the design and text commands it starts the detector: the built one if it is here, else the same version from npm, because an installed plugin has no build.
+
+## Signs of template writing
+
+`packages/detector/src/text` is plain JavaScript, not TypeScript: the text hook runs it from the plugin, where nothing is built.
+
+- `segments.mjs` takes the text that a reader sees out of a file: pages, Markdown, translations of the web, Apple, Android and Windows. Code, comments, quoted phrases, tests, prompts and instructions for agents are left out.
+- `rules.mjs` holds the signs. The detector, the Figma check, `whiskers text` and the hook use the same list.
+- `facts.ts` compares numbers, links, names and words such as "may" and "from" before and after an edit. `notes.ts` counts long sentences and even rhythm; notes never fail a check.
 
 ## In a project
 
@@ -29,6 +37,7 @@ The framework leaves two things: `project.json` (what the project is, exceptions
 
 - **Git hook** `.githooks/pre-push`: no force-push to `main`, no release tag without its note in `docs/releases/`. It works in every agent and in a plain terminal. Git does not turn on hooks from a repository by itself: `whiskers sync` does it in this clone, and the `prepare` script does it in a new clone with `pnpm install`.
 - **Setup hook** `templates/agent-hooks/cloud-setup.mjs`: after a command that creates a Firebase app, an API key, a service account or a GitHub secret, the agent cannot finish until they follow the rules. OAuth clients cannot be read by a command, so for them the hook only repeats the rule when the agent opens their page. Claude Code gets it from the plugin, Codex from `.codex/` in the project, where the owner has to trust it once with `/hooks`.
+- **Text hook** `templates/agent-hooks/text-check.mjs`: right after the agent writes a file for readers or changes a design in Figma, it shows the places that read like a template. It never stops the work. It looks only at what this edit added, and is silent about a single weak sign. Codex gets a copy with the signs in `.codex/hooks/`.
 - **Start of a session:** one line if the project differs from the rules. Only in Claude Code.
 
 Limits: `git push --no-verify` skips the git hook. Other agents have only the text of the rules.

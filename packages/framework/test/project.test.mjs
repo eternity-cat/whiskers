@@ -783,12 +783,65 @@ test('api-keys: the hooks of Codex are added next to the own ones of the project
   put(dir, '.codex/hooks.json', { hooks: { Stop: [{ hooks: [{ type: 'command', command: 'mine' }] }] } });
   init(dir, { name: 'demo', summary: 'A demo.', platforms: 'web' });
   const config = JSON.parse(get(dir, '.codex/hooks.json'));
-  assert.deepEqual([config.hooks.Stop.length, config.hooks.PostToolUse.length], [2, 1]);
+  assert.deepEqual([config.hooks.Stop.length, config.hooks.PostToolUse.length], [2, 2]);
   assert.equal(config.hooks.Stop[0].hooks[0].command, 'mine');
   sync(dir);
   assert.deepEqual(JSON.parse(get(dir, '.codex/hooks.json')), config);
   put(dir, '.codex/hooks.json', {});
   assert.equal(errors(dir, 'api-keys').length, 1);
+});
+
+/** Runs the text hook of the plugin, or its copy for Codex, after a tool call. */
+function wrote(dir, tool_name, tool_input, script = join(ROOT, 'packages/framework/templates/agent-hooks/text-check.mjs')) {
+  const input = JSON.stringify({ hook_event_name: 'PostToolUse', session_id: 's', cwd: dir, tool_name, tool_input });
+  const run = spawnSync(process.execPath, [script], { cwd: dir, input, encoding: 'utf8' });
+  assert.deepEqual([run.status, run.stderr], [0, '']);
+  return run.stdout && JSON.parse(run.stdout).hookSpecificOutput.additionalContext;
+}
+const TEMPLATE = 'In conclusion, it saves time, ensuring your team stays aligned.';
+
+test('writing: the hook shows template places right after the agent writes', () => {
+  const dir = folder();
+  init(dir, { name: 'demo', summary: 'A demo.', platforms: 'web' });
+  const file_path = join(dir, 'content/home.md');
+  assert.match(wrote(dir, 'Write', { file_path, content: TEMPLATE }), /content\/home\.md: WH-T12[\s\S]*WH-T14/);
+  assert.match(wrote(dir, 'Edit', { file_path, old_string: 'x', new_string: 'Certainly! Here is your text' }), /WH-T10/);
+  assert.match(wrote(dir, 'mcp__abc__use_figma', { code: `t.characters = "${TEMPLATE}"` }), /WH-T14/);
+
+  assert.equal(wrote(dir, 'Write', { file_path, content: 'This matters.' }), '', 'one weak sign');
+  assert.equal(wrote(dir, 'Edit', { file_path, old_string: TEMPLATE, new_string: `${TEMPLATE}\nNew.` }), '', 'the old text');
+  assert.equal(wrote(dir, 'Write', { file_path: join(dir, 'AGENTS.md'), content: TEMPLATE }), '', 'not for readers');
+  assert.equal(wrote(dir, 'Write', { file_path: join(tmpdir(), 'a.md'), content: TEMPLATE }), '', 'outside the project');
+  assert.equal(wrote(dir, 'Bash', { command: 'ls' }), '');
+});
+
+test('writing: the hook follows the settings of the project', () => {
+  const dir = folder();
+  init(dir, { name: 'demo', summary: 'A demo.', platforms: 'web' });
+  const call = { file_path: join(dir, 'a.md'), content: TEMPLATE };
+  put(dir, 'design/taste.json', {
+    allow: [
+      { rule: 'WH-T12', reason: 'x' },
+      { rule: 'WH-T14', reason: 'x' },
+    ],
+  });
+  assert.equal(wrote(dir, 'Write', call), '');
+  put(dir, 'design/taste.json', { allow: [] });
+  assert.notEqual(wrote(dir, 'Write', call), '');
+  edit(dir, (p) => p.exceptions.push({ rule: 'writing', reason: 'Why.' }));
+  assert.equal(wrote(dir, 'Write', call), '');
+  assert.equal(wrote(folder(), 'Write', call), '', 'no Whiskers here');
+});
+
+test('writing: Codex gets its own copy, and it reads patches', () => {
+  const dir = folder();
+  init(dir, { name: 'demo', summary: 'A demo.', platforms: 'web' });
+  const script = join(dir, '.codex/hooks/text-check.mjs');
+  const patch = `*** Begin Patch\n*** Update File: content/a.md\n@@\n-Old line\n+${TEMPLATE}\n*** Add File: src/api.ts\n+const a = 1;\n*** End Patch`;
+  assert.match(wrote(dir, 'apply_patch', { command: patch }, script), /content\/a\.md: WH-T12/);
+  assert.equal(errors(dir, 'writing').length, 0);
+  put(dir, '.codex/hooks/text/rules.mjs', 'x');
+  assert.equal(errors(dir, 'writing').length, 1);
 });
 
 test('the git hook must be on, and the hooks of a project are kept', () => {

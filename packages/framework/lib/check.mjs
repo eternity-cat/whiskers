@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { findBlock, renderBlock } from './block.mjs';
 import { HOSTED, UI_PLATFORMS, hasException, readPassport, validatePassport } from './passport.mjs';
 import { APPLE, DESIGN_SKILLS, DETECTOR, DOCS, STACK } from './rules.mjs';
-import { SETUP_PLATFORMS, checkCodexHooks } from './codex.mjs';
+import { checkCodexHooks } from './codex.mjs';
 import { packageFiles, skillChanged } from './files.mjs';
 import { checkGit, checkReleaseReady } from './git.mjs';
 import { appleProblem, jobKey, jobs, testCommands, triggers } from './workflow.mjs';
@@ -135,7 +135,7 @@ export function checkProject(dir) {
   checkPlugin(read, add);
   checkDesign(dir, p, read, add);
   checkMotion(dir, files, read, add);
-  if (p.platforms.some((x) => SETUP_PLATFORMS.includes(x))) checkCodexHooks(read, add);
+  checkCodexHooks(p, read, add);
   if (!p.buildHost && p.platforms.some((x) => x === 'windows' || x === 'android'))
     add('native-builds', 'warning', 'project.json', 'no "buildHost": the computer that builds the Windows and Android apps');
   if (!p.sentryOrg && p.platforms.some((x) => x !== 'cli')) add('sentry', 'warning', 'project.json', 'no "sentryOrg": the organization in Sentry');

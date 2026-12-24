@@ -1,27 +1,36 @@
 #!/usr/bin/env node
+import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
   checkPath,
+  checkText,
+  checkTextPath,
   figmaFindings,
   findTaste,
   loadTaste,
   renderFindings,
   toReport,
   type Finding,
+  type Taste,
   type Report,
+  type TextReport,
 } from "./index.js";
 
 const USAGE = `Usage:
   whiskers detect [path] [--taste design/taste.json] [--json]
   whiskers render <url-or-html-file> [--taste design/taste.json] [--json]
   whiskers figma <figma-link-or-api-json> [--taste design/taste.json] [--json]
+  whiskers text <file-or-folder-or-> [--before <old-text>] [--taste design/taste.json] [--json]
 
 detect reads source files; render opens the page in Chromium (needs playwright)
 and checks computed styles; figma reads frames through the Figma REST API
 (needs FIGMA_TOKEN, a personal access token with file_content:read) or from a
 saved API answer. All look for signs of templated AI design.
+text reads any text, "-" is standard input, and shows places to rewrite. It does
+not say who wrote the text. With --before it also compares numbers, names, links
+and limits ("may", "from 5") with the text before the edit.
 Without --taste, design/taste.json is looked up in the scanned folder (for
-render and figma, the current folder) and the folders above it, up to the git root.
+render, figma and "-", the current folder) and the folders above it, up to the git root.
 Exit codes: 0 clean, 2 findings at a level listed in failOn, 1 error.`;
 
 function printText(report: Report): void {
@@ -33,7 +42,8 @@ function printText(report: Report): void {
     console.log(file);
     for (const f of findings) {
       console.log(`  ${f.line || "-"}  ${f.level}  ${f.rule}  ${f.message}`);
-      if (!f.line && f.excerpt) console.log(`        ${f.excerpt}`);
+      if ((!f.line || f.rule.startsWith("WH-T")) && f.excerpt)
+        console.log(`        ${f.excerpt}`);
     }
   }
   console.log(
@@ -41,30 +51,67 @@ function printText(report: Report): void {
   );
 }
 
+function printExtras({ notes, facts }: TextReport): void {
+  for (const note of notes)
+    console.log(`  ${note.line || "-"}  note  ${note.message}`);
+  if (!facts) return;
+  const list = (changes: typeof facts.lost) =>
+    changes.map((c) => `${c.fact} (${c.kind})`).join(", ") || "none";
+  console.log(
+    `\nLost in the edit (numbers, links, names, limits only): ${list(facts.lost)}`,
+  );
+  console.log(`Added by the edit: ${list(facts.added)}`);
+}
+
+async function checkAnyText(
+  target: string,
+  taste: Taste,
+  before: string | undefined,
+): Promise<TextReport> {
+  const old = before === undefined ? undefined : readFileSync(before, "utf8");
+  return target === "-"
+    ? checkText({ path: "text.md", text: readFileSync(0, "utf8") }, taste, old)
+    : checkTextPath(target, taste, old);
+}
+
+const COMMANDS = ["detect", "render", "figma", "text"];
+
 async function main(): Promise<number> {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
       taste: { type: "string" },
+      before: { type: "string" },
       json: { type: "boolean" },
       help: { type: "boolean" },
     },
   });
   const [command, target = "."] = positionals;
-  if (command === "figma" && positionals.length < 2) {
+  if ((command === "figma" || command === "text") && positionals.length < 2) {
     console.log(USAGE);
     return 1;
   }
-  if (
-    values.help ||
-    (command !== "detect" && command !== "render" && command !== "figma")
-  ) {
+  if (values.help || !command || !COMMANDS.includes(command)) {
     console.log(USAGE);
     return values.help ? 0 : 1;
   }
   const taste = await loadTaste(
-    values.taste ?? (await findTaste(command === "detect" ? target : ".")),
+    values.taste ??
+      (await findTaste(
+        command === "detect" || (command === "text" && target !== "-")
+          ? target
+          : ".",
+      )),
   );
+  if (command === "text") {
+    const report = await checkAnyText(target, taste, values.before);
+    if (values.json) console.log(JSON.stringify(report, null, 2));
+    else {
+      printText(report);
+      printExtras(report);
+    }
+    return report.failed ? 2 : 0;
+  }
   const report =
     command === "detect"
       ? await checkPath(target, taste)

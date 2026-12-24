@@ -26,7 +26,7 @@ It works only in production builds. Nothing personal goes there: the user is onl
 
 ## emails: Every email goes through Resend with our own template
 
-Only the API sends email, through Resend, from the project's own domain. Templates are in the repository with the API, not in the dashboard of Resend or Firebase; their text follows `design/taste.md`.
+Only the API sends email, through Resend, from the project's own domain. Templates are in the repository with the API, not in the dashboard of Resend or Firebase; their text follows the rule `writing`.
 
 Firebase Authentication never writes to users. For a password reset, an address check and sign-in by a link the API takes the link from `firebase-admin` (`generatePasswordResetLink`, `generateEmailVerificationLink`, `generateSignInWithEmailLink`), puts its `oobCode` into a link to our own page on `app.project.com` and sends our email. That page passes the code to the API only after the user clicks a button: mail scanners open links by themselves and would use the code up. Do not call `accounts:sendOobCode` without `returnOobLink`: then Firebase sends its own email. Firebase may also write to the old address when an address changes: try this for real before the release, and tell the owner if its email still comes.
 
@@ -120,7 +120,13 @@ Order of work: change the mockup in Figma, get the owner's approval, then write 
 
 ## design: No templated design
 
-Every project has a taste file, `design/taste.md` and `design/taste.json`, made with the `taste-init` skill. Interface and text follow it. Before handing in an interface change, use the `design` skill and run `design:check` if the project has web code; for product text use `copy`, for a review `critique`, for animation, 3D and video `motion`. Codex finds these skills in `.agents/skills/`. Run the detector only as `@eternity-cat/whiskers`: the npm package named `whiskers` is someone else's. Only a person adds exceptions to `design/taste.json`.
+Every project has a taste file, `design/taste.md` and `design/taste.json`, made with the `taste-init` skill. Interface and text follow it. Before handing in an interface change, use the `design` skill and run `design:check` if the project has web code; for text use `copy` (rule `writing`), for a review `critique`, for animation, 3D and video `motion`. Codex finds these skills in `.agents/skills/`. Run the detector only as `@eternity-cat/whiskers`: the npm package named `whiskers` is someone else's. Only a person adds exceptions to `design/taste.json`.
+
+## writing: Every text is written for its reader
+
+Everything you write for people goes through the `copy` skill: mockups, sites, apps and their translations, emails, posts, docs, release notes. Start from facts: who reads it, what they want to do, what is true. Ask the owner for a missing fact and never make one up. Keep the voice and the names from `design/taste.md`. Mockups have the real text from the first version.
+
+After the draft run `whiskers text <file>` (`-` reads the standard input), rewrite only the places that fail, once, and compare with `--before <old text>`: an edit must not lose a number, a condition, or a word like "may" or "from". The signs show places to rewrite, not who wrote the text. A hook shows them right after you write; if a place is right, leave it. Answers to the owner are plain too: the result first, short sentences, simple words.
 
 ## motion: Products move, and the motion means something
 

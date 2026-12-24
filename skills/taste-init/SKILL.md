@@ -14,9 +14,9 @@ The taste file holds the project's decisions. The `design`, `critique` and `copy
    - Product: who it is for, what it does, the one thing only it has.
    - Fonts: headings and body text. If the person picks a banned typeface (Space Grotesk, Inter, Geist, Instrument Serif), write it down as an exception with a reason.
    - Palette and theme: which world of the product the colors come from; dark, light or both.
-   - Voice: language, formal or informal address, three example phrases that sound like the product and three that do not.
+   - Voice: language, formal or informal address, three example phrases that sound like the product and three that do not. Ask for 3-5 real texts that the person likes (their own, or of another product): samples teach the voice better than adjectives. Write down one name for each main thing, in each language.
    - Motion: its character in one word (calm, quick, playful) and the signature motion, how the main object shows what it does. Suggest one, do not ask the person to invent it. Then one easing curve and up to three durations.
    - What is banned beyond the catalog.
 3. Write `design/taste.md` from the `templates/taste.md` template and `design/taste.json` from the `templates/taste.json` template.
 4. Every exception in `taste.json` has a reason in the person's words. The detector does not accept an exception without a reason.
-5. Add this line to the project's `AGENTS.md`: “Interface and copy follow `design/taste.md`; run `npm run design:check` before handing in.” If there is no `design:check` script, use `npx --no-install whiskers detect <folder>` instead; for pnpm, `pnpm design:check`.
+5. Add this line to the project's `AGENTS.md`: “Interface and text follow `design/taste.md`; run `npm run design:check` before handing in.” If there is no `design:check` script, use `npx --no-install whiskers detect <folder>` instead; for pnpm, `pnpm design:check`.

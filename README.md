@@ -8,6 +8,7 @@ A framework for projects that AI agents build. It gives every project the same r
 - **New projects:** a skeleton of the repository, docs, deploy workflows and a site that search engines and AI agents can read.
 - **Checks:** `whiskers check` compares a project with the rules. Hooks stop the mistakes that cost the most.
 - **Design:** skills and a detector that keep templated AI design out of the product, and a skill for motion, 3D and product videos. A project can use only this part.
+- **Writing:** a skill for every text that an agent writes, and a check that shows the places that read like a template. In mockups, on sites, in apps and their translations, emails and docs.
 
 The rules are opinionated: Google Cloud and Firebase, Next.js, NestJS, Swift, Kotlin, WinUI. A project can differ with an exception and a reason. If your stack is another one, use only the design part or change the rules in a fork.
 
@@ -47,14 +48,15 @@ The plugin adds the `whiskers` command to Claude Code. Without the plugin run `b
 | `whiskers build [windows\|android]`                    | builds and tests these apps on the build computer                   |
 | `whiskers site`, `whiskers seo`                        | adds the files for search engines and AI agents, checks a live site |
 | `whiskers detect`, `whiskers render`, `whiskers figma` | look for templated design in code, on a page, in a Figma design     |
+| `whiskers text`                                        | finds template writing in any text and compares facts after an edit |
 
-The npm package `@eternity-cat/whiskers` has only the three design commands.
+The npm package `@eternity-cat/whiskers` has only the four commands of the detector: `detect`, `render`, `figma`, `text`.
 
 ## project.json
 
 ```json
 {
-  "whiskers": "1.1.1",
+  "whiskers": "1.2.0",
   "name": "demo",
   "summary": "What it is and for whom.",
   "platforms": ["web", "api"],

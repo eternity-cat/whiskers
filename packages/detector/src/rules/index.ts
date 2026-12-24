@@ -1,21 +1,38 @@
-import type { StaticRule } from "../types.js";
+import { firstSigns, textRules } from "../text/rules.mjs";
+import { TEXT_SOURCES, segments } from "../text/segments.mjs";
+import type { SourceFile, StaticRule } from "../types.js";
 import { ALL, MARKUP, TEXT, linesMatching, visibleText } from "./helpers.js";
 
-const MARKER_WORDS = [
-  "seamless",
-  "seamlessly",
-  "unlock",
-  "elevate",
-  "robust",
-  "pivotal",
-  "delve",
-  "showcase",
-  "effortless",
-  "effortlessly",
-  "supercharge",
-  "game-changer",
-  "cutting-edge",
-];
+/** Files where the reader's text has to be taken out of the code first: translations, content files, plain text. */
+const IN_STRINGS: string[] = TEXT_SOURCES.filter(
+  (ext) => !(TEXT as readonly string[]).includes(ext),
+);
+
+const extension = (path: string) =>
+  path.slice(path.lastIndexOf(".") + 1).toLowerCase();
+
+/** The signs that came first read pages and Markdown line by line, and other files string by string. */
+function firstSign(
+  id: keyof typeof firstSigns,
+  pattern: RegExp = firstSigns[id].pattern,
+): StaticRule {
+  const { level, message } = firstSigns[id];
+  return {
+    id,
+    level,
+    extensions: [...TEXT, ...IN_STRINGS],
+    check: (file) =>
+      IN_STRINGS.includes(extension(file.path))
+        ? inStrings(id, file)
+        : linesMatching(visibleText(file), pattern, message),
+  };
+}
+
+function inStrings(id: string, { path, text }: SourceFile) {
+  const found = segments(path, text);
+  const rule = textRules.find((r) => r.id === id);
+  return found && rule ? rule.find(found, path) : [];
+}
 
 export const staticRules: readonly StaticRule[] = [
   {
@@ -158,48 +175,22 @@ export const staticRules: readonly StaticRule[] = [
       return hits.length >= 4 ? hits.slice(0, 1) : [];
     },
   },
-  {
-    id: "WH-T01",
-    level: "P1",
-    extensions: TEXT,
-    check: (file) =>
-      linesMatching(
-        visibleText(file),
-        /\b(not just|isn['’]t just|not only)\b|,\s*not\s+[a-z]+[^,<]{0,30}[.!]|не просто\b/i,
-        "Negative parallelism (“X, not Y”, “not just”)",
-      ),
-  },
-  {
-    id: "WH-T04",
-    level: "P1",
-    extensions: TEXT,
-    check: (file) =>
-      linesMatching(
-        visibleText(file),
-        new RegExp(`\\b(${MARKER_WORDS.join("|")})\\b`, "i"),
-        "AI marker word",
-      ),
-  },
-  {
-    id: "WH-T05",
-    level: "P2",
-    extensions: TEXT,
-    check: (file) =>
-      linesMatching(
-        visibleText(file),
-        /(^|[>\s"'])[A-ZА-Я][a-zа-я]+\.\s+[A-ZА-Я][a-zа-я]+\.\s+[A-ZА-Я][a-zа-я]+\./,
-        "Staccato one-word sentences",
-      ),
-  },
-  {
-    id: "WH-T09",
-    level: "P0",
-    extensions: TEXT,
-    check: (file) =>
-      linesMatching(
-        visibleText(file),
-        /\bAcme\b|\b(Jane|John) Doe\b|lorem ipsum|\bexample\.com\b/i,
-        "Placeholder content",
-      ),
-  },
+  firstSign("WH-T01"),
+  firstSign("WH-T04"),
+  firstSign("WH-T05"),
+  firstSign(
+    "WH-T09",
+    new RegExp(
+      `${firstSigns["WH-T09"].pattern.source}|\\bexample\\.com\\b`,
+      "i",
+    ),
+  ),
+  ...textRules
+    .filter((rule) => !(rule.id in firstSigns))
+    .map(({ id, level }): StaticRule => ({
+      id,
+      level,
+      extensions: TEXT_SOURCES,
+      check: (file) => inStrings(id, file),
+    })),
 ];

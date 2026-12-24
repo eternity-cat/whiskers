@@ -32,6 +32,8 @@
 - Language and form of address:
 - Sounds like us:
 - Does not sound like us:
+- Samples (3-5 real texts that sound right, with links):
+- Names of the main things (one thing, one word, in each language):
 
 ## Exceptions from the catalog
 

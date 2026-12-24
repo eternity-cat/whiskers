@@ -32,4 +32,4 @@ The full list with explanations is in the `catalog/rules/` catalog. An exception
 
 ## Copy
 
-The `copy` skill writes interface copy. If it is not available, at least check every headline with the competitor test: could it be on another product's site?
+The `copy` skill is for all text, also in the mockup. If it is not available, at least check every headline with the competitor test: could it be on another product's site?

@@ -1,7 +1,7 @@
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { putBlock, renderBlock } from './block.mjs';
-import { SETUP_PLATFORMS, installCodexHooks } from './codex.mjs';
+import { installCodexHooks } from './codex.mjs';
 import { listFiles, packageFiles, readJsonFile, skillChanged, write, writeJson } from './files.mjs';
 import { addReleaseReady, ignoreWorktrees, protectMain } from './git.mjs';
 import { PASSPORT, hasException, readPassport, validatePassport } from './passport.mjs';
@@ -71,7 +71,7 @@ export function sync(dir, log = () => {}) {
   connectPlugin(dir, log);
   if (!hasException(p, 'push-main')) protectMain(dir, log);
   if (adopted && !hasException(p, 'release-by-tag')) addReleaseReady(dir, log);
-  if (p.platforms.some((x) => SETUP_PLATFORMS.includes(x))) installCodexHooks(dir, log);
+  installCodexHooks(dir, p, log);
   if (!hasException(p, 'worktree')) ignoreWorktrees(dir, log);
   copySkills(dir, log);
   if (!adopted) return;

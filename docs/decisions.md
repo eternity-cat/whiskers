@@ -2,6 +2,21 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-24: Every text goes through one writing tool (Ilya)
+
+The `copy` skill was for interface and website text. Now it is for all text, with a common rule `writing`, a command `whiskers text` and a hook that shows bad places right after the agent writes. It is based on a study of detectors, signs and ways to fix them. What follows from it:
+
+- **No verdict "written by AI".** Detectors are weak on short texts and wrong about some people, and passing them is not the goal. The tool shows places to rewrite.
+- **Facts first, then one edit.** Rewriting in many rounds and a bare "make it human" make texts worse and lose words such as "may" and "from". So there is one pass over the found places, and then a comparison of facts.
+- **The long list of signs is in the code, not in the skill.** A long list of bans in a prompt helps little. The skill has nine habits, each with what to write instead.
+- **New signs are warnings (P2).** Only leftovers of a chat (WH-T10) stop a check. Each sign has a source and a date, because habits change with every model.
+- **Russian and Spanish have their own signs.** The dash, "ёлочки" and "ё" are not signs in Russian.
+- **WH-T01 lost its weak half.** "X, not Y." stopped the check, but on 20 real projects all matches in app texts were facts ("kept on our server, not in the app"). Now it is a warning, WH-T21, and only for short slogans.
+
+The signs were tuned on about 7 million words from 20 real projects. **What the first test showed.** Two agents of the same model wrote the same texts from the same facts, one with the skill and one without, and a third one compared them without knowing which was which. In 7 pairs the texts with the skill won 4 and lost 3, mostly with low confidence, and the landing page lost both times: first too dry, then with a promise that the facts did not give. So the gain on clean facts is not proven. The skill was changed after each round, and the last changes were not compared again. What did work is the check: in a text full of clichés it found 14 places, and the comparison of facts showed the lost limits.
+
+Not taken: ready skills of strangers (most have only their author's tests), Vale (one more program to install, and the rules would still be ours). Cost: the hook runs after every edit (about 0.05 s), Codex projects get three more files that the owner has to trust, and there are no measured signs for Catalan, German, French and Italian.
+
 ## 2026-12-24: Motion is part of every product (Ilya)
 
 Sites and apps should be modern and dynamic. The owner's list of 12 video tools was compared with what a product needs. Taken: Remotion and FFmpeg for videos of the product, Whisper for their subtitles, Three.js for products that have a 3D object. The interface itself uses other tools: CSS, view transitions, `motion` and what the native systems have.

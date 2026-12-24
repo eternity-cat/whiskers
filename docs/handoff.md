@@ -21,10 +21,10 @@ The common rules, their commands, hooks and the skills `new`, `adopt` and `sync`
 
 | Part               | State                                                                                                                                                                                     |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Catalog            | 26 signs: 17 visual, 9 text                                                                                                                                                               |
-| Detector, static   | 14 rules, `whiskers detect`, JSON, `taste.json`. Checked by tests                                                                                                                         |
+| Catalog            | 38 signs: 17 visual, 21 text                                                                                                                                                              |
+| Detector, static   | 26 rules, `whiskers detect`, JSON, `taste.json`. Checked by tests                                                                                                                         |
 | Detector, render   | 6 rules, `whiskers render` (Playwright, Chromium, 1440×900, light color scheme). Checked by tests                                                                                         |
-| Detector, Figma    | 19 rules (`figma: yes` in the catalog), `whiskers figma <link>` through the Figma REST API or a saved JSON. Checked by tests on synthetic designs and one run on a real file              |
+| Detector, Figma    | 30 rules (`figma: yes` in the catalog), `whiskers figma <link>` through the Figma REST API or a saved JSON. Checked by tests on synthetic designs and one run on a real file              |
 | Skills             | `taste-init`, `design`, `critique`, `copy`, checked in Claude Code and Codex, see below. `motion` is new (24.12.2026), not tried on a real project                                        |
 | Claude Code plugin | Installed from the marketplace: `claude plugin marketplace add eternity-cat/whiskers` and `claude plugin install whiskers@whiskers --scope project`. Checked in 11 projects on 18.12.2026 |
 | Codex              | Sees skills from the project's `.agents/skills` (checked 18.12.2026)                                                                                                                      |
@@ -78,6 +78,10 @@ Ilya chose the `whiskers figma <link>` command, not a plugin inside Figma. A plu
 - Contrast (WH-V16) is measured against the top filled layer under the text. It is not checked over an image or a gradient.
 - Not checked: WH-V03 and everything marked `detect: manual`.
 - First run on a real design (a page with 19 frames): WH-V16 found one gray on light backgrounds, 3.13:1 and lower, a real finding. False findings: WH-V14 on table column headers, WH-V15 on an orange button on a white panel inside a dark frame. Fixed: uppercase text counts as WH-V14 only if a heading of 20px or more is under it and its row has no other uppercase text; WH-V15 looks at the background right under the button; WH-V16 gives one finding per color pair across the whole selection.
+
+## Writing tool, 24.12.2026
+
+The skill `copy`, the rule `writing`, `whiskers text` and the text hook are ready and tested on synthetic files. Not tried yet: the hook in a live session of Codex and after `use_figma`, and texts in other languages read by a native speaker. The first comparison with and without the skill was close to a tie, see `docs/decisions.md`. Repeat it on real tasks, landing pages first.
 
 ## Next step
 

@@ -1,8 +1,9 @@
 name: Deploy web
 
-# Cloud Run. Starts only on a release tag vX.Y.Z that is on main. The image is built from {{app}}/Dockerfile.
+# Firebase App Hosting, backend `web`. Starts only on a release tag vX.Y.Z that is on main. The source of this commit is uploaded and Firebase builds it.
 # A tag that is not ready (no settings yet, no release note) is skipped, not failed: see .github/release-ready.sh.
-# Variables of the GitHub environment `production`: GCP_PROJECT_ID, GCP_REGION, GCP_ARTIFACT_REPO, GCP_WIF_PROVIDER, GCP_DEPLOY_SA (the email of "Deploy Service Account"). Secret: SENTRY_AUTH_TOKEN, for the source maps.
+# Variables of the GitHub environment `production`: GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOY_SA (the email of "Deploy Service Account").
+# The limits, variables and secrets of the site are in {{app}}/apphosting.yaml.
 
 on:
   push:
@@ -16,7 +17,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SERVICE: {{name}}-web
+  BACKEND: web
+  FIREBASE_TOOLS_VERSION: 15.36.0
 
 jobs:
   check:
@@ -33,11 +35,9 @@ jobs:
         env:
           GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
           GCP_REGION: ${{ vars.GCP_REGION }}
-          GCP_ARTIFACT_REPO: ${{ vars.GCP_ARTIFACT_REPO }}
           GCP_WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
           GCP_DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA }}
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: bash .github/release-ready.sh GCP_PROJECT_ID GCP_REGION GCP_ARTIFACT_REPO GCP_WIF_PROVIDER GCP_DEPLOY_SA SENTRY_AUTH_TOKEN
+        run: bash .github/release-ready.sh GCP_PROJECT_ID GCP_REGION GCP_WIF_PROVIDER GCP_DEPLOY_SA
 
   deploy:
     needs: check
@@ -54,32 +54,19 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOY_SA }}
-      - uses: google-github-actions/setup-gcloud@v2
-      - name: Build and push the image
-        env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GCP_ARTIFACT_REPO }}/{{name}}-web
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Firebase does not know the tag, so the release name for Sentry is added to the variables of the site.
+      - name: Name the release
         run: |
-          gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
-          docker build -f {{app}}/Dockerfile -t "$IMAGE:$GITHUB_REF_NAME" \
-            --secret id=SENTRY_AUTH_TOKEN \
-            --build-arg "SENTRY_RELEASE=$SERVICE@${GITHUB_REF_NAME#v}" .
-          docker push "$IMAGE:$GITHUB_REF_NAME"
+          printf '  - variable: SENTRY_RELEASE\n    value: {{name}}-web@%s\n    availability: [BUILD, RUNTIME]\n' "${GITHUB_REF_NAME#v}" >>{{app}}/apphosting.yaml
       - name: Deploy
-        env:
-          IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GCP_ARTIFACT_REPO }}/{{name}}-web
-        run: |
-          gcloud run deploy "$SERVICE" \
-            --project "${{ vars.GCP_PROJECT_ID }}" \
-            --region "${{ vars.GCP_REGION }}" \
-            --image "$IMAGE:$GITHUB_REF_NAME" \
-            --service-account "web-service-account@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
-            --allow-unauthenticated \
-            --quiet
+        run: npx --yes "firebase-tools@$FIREBASE_TOOLS_VERSION" deploy --only "apphosting:$BACKEND" --project "${{ vars.GCP_PROJECT_ID }}" --non-interactive
       - name: The site answers and shows this release
         run: |
-          url=$(gcloud run services describe "$SERVICE" --project "${{ vars.GCP_PROJECT_ID }}" --region "${{ vars.GCP_REGION }}" --format 'value(status.url)')
-          curl -fsS -o /dev/null "$url/"
+          url="https://$BACKEND--${{ vars.GCP_PROJECT_ID }}.${{ vars.GCP_REGION }}.hosted.app"
+          curl -fsS --retry 3 -o /dev/null "$url/"
           [ -f "docs/releases/$GITHUB_REF_NAME.md" ] || exit 0 # the project has no release notes
           curl -fsS "$url/releases.md" -o releases.md
           grep -F "## $GITHUB_REF_NAME:" releases.md

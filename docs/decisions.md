@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-25: The web is on Firebase App Hosting (Ilya)
+
+In every project, not on Cloud Run. This replaces the decision of 2026-12-20. What showed the difference is a big site whose pages are made on the first visit: App Hosting has a CDN in front of the site, and on Cloud Run the same needs a load balancer, which is paid for every month. App Hosting also keeps the certificates and needs no `Dockerfile`.
+
+- **Releases stay by tag.** The backend has no link to GitHub. The workflow uploads the source of the tagged commit with the Firebase CLI, and Firebase builds it.
+- **The API and the MCP server stay on Cloud Run.**
+
+Cost: the web is built by Firebase and not in GitHub Actions, so what the build needs (the token of Sentry) is in Secret Manager, and the web is released in another way than the API. An exact version of `next` is needed in `package.json`.
+
 ## 2026-12-25: The backend is in Go (Ilya)
 
 The API was in NestJS and the MCP server in TypeScript. Seven technologies were compared for our stack: NestJS, Go, C#, Kotlin, Python, Rust and Swift. Go was chosen: it takes little memory, holds many long connections, and a service is one file. The Admin SDK of Firebase, Firestore, Resend, Sentry and MCP have official Go libraries with everything we use. What the Go Admin SDK does not have (publishing security rules, managing projects, queues of Cloud Functions) we do not need in a service.
@@ -98,6 +107,8 @@ A client key works only for Analytics and, on Android, Cloud Messaging. Keys are
 "X Service Account" like the API keys and the OAuth clients. The id is the same in lowercase, `x-service-account`. A short id without this ending was tried and dropped: Google needs at least 6 characters, so `api` or `mcp` would need another ending anyway. X comes from a short list, because agents named the same thing in different ways. Google Play has one account for everything, "Play Console" (Ilya). Cost: the account that uploads the app can also see purchases, and the other way round. The same agent hook checks it.
 
 ## 2026-12-20: The web runs on Cloud Run (Ilya)
+
+Replaced on 2026-12-25: the web is on Firebase App Hosting.
 
 Not on Firebase App Hosting: the web, the API and the MCP server are deployed in the same way, from one image built in GitHub Actions. Cost: we keep a `Dockerfile` for the web, and there is no CDN in front of it by itself.
 

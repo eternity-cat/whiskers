@@ -1,0 +1,18 @@
+# Firebase App Hosting: the limits, variables and secrets of the site, backend `web`.
+# https://firebase.google.com/docs/app-hosting/configure
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  concurrency: 80
+  minInstances: 0
+  maxInstances: 10
+
+# Keep `env` last: the release workflow adds SENTRY_RELEASE to it.
+env:
+  - variable: NEXT_TELEMETRY_DISABLED
+    value: '1'
+    availability: [BUILD]
+  # Uploads the source maps to Sentry during the build. The secret must exist before the first release.
+  - variable: SENTRY_AUTH_TOKEN
+    secret: sentry-auth-token
+    availability: [BUILD]

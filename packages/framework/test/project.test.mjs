@@ -32,6 +32,7 @@ const web = { dependencies: { next: '16', '@tanstack/react-query': '5' }, devDep
 function project(options = {}, pkg = web) {
   const dir = folder();
   put(dir, 'package.json', pkg);
+  put(dir, 'apphosting.yaml', 'runConfig:\n');
   init(dir, { name: 'demo', summary: 'A demo.', platforms: 'web', ...options });
   return dir;
 }
@@ -48,6 +49,7 @@ test('the product preset has no errors once the apps exist', () => {
   const dir = folder();
   init(dir, { name: 'demo', summary: 'A demo.', preset: 'product' });
   put(dir, 'apps/web/package.json', web);
+  put(dir, 'apps/web/apphosting.yaml', 'runConfig:\n');
   put(dir, 'apps/api/package.json', { dependencies: { '@nestjs/core': '12' }, devDependencies: { vite: '8' } });
   put(dir, 'apps/api/go.mod', 'module demo/api\n');
   sync(dir);
@@ -526,26 +528,33 @@ test('auto: what an old project already uses is not changed', () => {
   assert.equal(push(), 0, 'a tag without a note goes through until the project is adopted');
 });
 
-test('the web runs on Cloud Run', () => {
-  for (const [preset, app] of [
-    ['product', 'apps/web'],
-    ['site', '.'],
+test('the web is on Firebase App Hosting', () => {
+  for (const [preset, app, rootDir] of [
+    ['product', 'apps/web', 'apps/web'],
+    ['site', '.', '/'],
   ]) {
     const dir = project({ preset, platforms: 'web', domain: 'demo.com' });
+    rmSync(join(dir, 'apphosting.yaml'));
+    put(dir, join(app, 'package.json'), { ...web, name: 'web' });
     put(dir, join(app, 'src/app/page.tsx'), 'export default () => null;\n');
+    assert.match(JSON.stringify(errors(dir, 'stack')), /no apphosting\.yaml/);
+    put(dir, 'firebase.json', { firestore: { rules: 'firestore.rules' } });
     addSite(dir, join(dir, app), () => {});
+    addSite(dir, join(dir, app), () => {});
+    const config = JSON.parse(get(dir, 'firebase.json'));
+    assert.deepEqual([config.firestore.rules, config.apphosting.length], ['firestore.rules', 1]);
+    assert.deepEqual([config.apphosting[0].backendId, config.apphosting[0].rootDir], ['web', rootDir]);
     const workflow = get(dir, '.github/workflows/deploy-web.yml');
-    assert.ok(workflow.includes(`docker build -f ${app}/Dockerfile `), preset);
-    assert.match(workflow, /gcloud run deploy[\s\S]*web-service-account@[\s\S]*--allow-unauthenticated/);
-    assert.ok(get(dir, join(app, 'Dockerfile')).includes(`CMD ["node", "${app}/server.js"]`), preset);
-    assert.match(get(dir, '.dockerignore'), /^docs\/\*\n!docs\/releases$/m);
-    assert.doesNotMatch(workflow + get(dir, join(app, 'Dockerfile')), /\{\{\w+\}\}/);
+    assert.match(workflow, /deploy --only "apphosting:\$BACKEND"/);
+    assert.ok(workflow.includes(`>>${app}/apphosting.yaml`), preset);
+    assert.match(get(dir, join(app, 'apphosting.yaml')), /\nenv:\n( {2}.*\n)+$/, 'the workflow adds a variable to the end of the file');
+    assert.doesNotMatch(workflow + get(dir, join(app, 'apphosting.yaml')), /\{\{\w+\}\}/);
     assert.deepEqual(errors(dir, 'stack'), []);
-    put(dir, join(app, 'apphosting.yaml'), 'runConfig:\n');
+    put(dir, 'vercel.json', '{}\n');
     put(
       dir,
-      '.github/workflows/old.yml',
-      "on:\n  push:\n    tags: ['v[0-9]+.[0-9]+.[0-9]+']\njobs:\n  a:\n    steps:\n      - run: firebase deploy --only apphosting:web\n",
+      '.github/workflows/deploy-web.yml',
+      "on:\n  push:\n    tags: ['v[0-9]+.[0-9]+.[0-9]+']\njobs:\n  a:\n    steps:\n      - run: gcloud run deploy demo-web\n",
     );
     assert.equal(errors(dir, 'stack').length, 2);
   }

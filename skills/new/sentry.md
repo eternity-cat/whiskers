@@ -110,7 +110,7 @@ export const onRequestError = Sentry.captureRequestError;
 
 `src/app/global-error.tsx` calls `Sentry.captureException(error)` in an effect and shows our own error page. After sign-in call `Sentry.setUser({ id })`, with the id only, and after sign-out `Sentry.setUser(null)`.
 
-The `Dockerfile` from `whiskers site` takes the token as a build secret and the release name `demo-web@1.2.0` as `SENTRY_RELEASE`.
+Firebase builds the web, so it takes the token from Secret Manager, not from GitHub: `apphosting.yaml` from `whiskers site` names the secret `sentry-auth-token`, see [app-hosting.md](app-hosting.md). The workflow adds the release name `demo-web@1.2.0` as `SENTRY_RELEASE`.
 
 ## 4. API and MCP server
 

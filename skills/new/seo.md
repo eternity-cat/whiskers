@@ -14,7 +14,7 @@
 | `src/app/releases`             | The page `/releases`, only its structure                                |
 | `src/app/releases.md/route.ts` | The same as Markdown                                                    |
 
-The folder also gets a `Dockerfile` for Cloud Run. `.dockerignore` in the root leaves out `docs/` except `docs/releases`: without it the page `/releases` would be empty.
+The folder also gets `apphosting.yaml`, and the site is added to `firebase.json` in the root. Do not put `docs` into `ignore` of `firebase.json`: without `docs/releases` the page `/releases` would be empty. How to create the backend: [app-hosting.md](app-hosting.md).
 
 ## Finish it
 

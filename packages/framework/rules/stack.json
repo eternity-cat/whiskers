@@ -1,8 +1,8 @@
 {
   "common": "Google Cloud and Firebase, Sentry",
   "platforms": {
-    "web": "Next.js (TypeScript) on Cloud Run, TanStack Query",
-    "admin": "Next.js (TypeScript) on Cloud Run, TanStack Query",
+    "web": "Next.js (TypeScript) on Firebase App Hosting, TanStack Query",
+    "admin": "Next.js (TypeScript) on Firebase App Hosting, TanStack Query",
     "api": "Go on Cloud Run, Firestore, Firebase Authentication and Storage, Resend for email",
     "mcp": "MCP server in Go on Cloud Run",
     "ios": "Swift, SwiftUI, XcodeGen",
@@ -62,15 +62,5 @@
   "otherAnalytics": ["posthog-js", "posthog-node", "mixpanel-browser", "@amplitude/analytics-browser", "@segment/analytics-next", "@vercel/analytics"],
   "otherMonitoring": ["@bugsnag/js", "rollbar", "@datadog/browser-rum", "dd-trace", "newrelic", "logrocket", "@vercel/speed-insights"],
   "otherInfra": ["@supabase/supabase-js", "@vercel/postgres", "@planetscale/database"],
-  "otherHosting": [
-    "apphosting.yaml",
-    "vercel.json",
-    "netlify.toml",
-    "fly.toml",
-    "render.yaml",
-    "railway.json",
-    "wrangler.toml",
-    "wrangler.json",
-    "wrangler.jsonc"
-  ]
+  "otherHosting": ["vercel.json", "netlify.toml", "fly.toml", "render.yaml", "railway.json", "wrangler.toml", "wrangler.json", "wrangler.jsonc"]
 }

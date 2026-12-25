@@ -1,6 +1,6 @@
 # The GitHub environment `production`
 
-Do this once, after the repository and the Google Cloud project exist and before the first tag. `$P` is the Google Cloud project id, `$REGION` the region of Cloud Run.
+Do this once, after the repository and the Google Cloud project exist and before the first tag. `$P` is the Google Cloud project id, `$REGION` the region of Cloud Run and App Hosting.
 
 ## 1. The environment
 

@@ -1,0 +1,45 @@
+# The web on Firebase App Hosting
+
+Do this once for each web part, after the Google Cloud project exists and before the first tag. `$P` is the Google Cloud project id, `$REGION` the region, for example `europe-west4`. The project needs the Blaze plan.
+
+`whiskers site` has already added `apphosting.yaml` (limits, variables, secrets) to the app and the backend to `firebase.json` in the root. A release tag starts `deploy-web.yml`: it uploads the source of this commit and Firebase builds it.
+
+## 1. The backend
+
+Create it without a link to GitHub. With a link, Firebase releases every push to `main` by itself, and the rule `release-by-tag` is broken.
+
+```sh
+gcloud services enable firebaseapphosting.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
+  run.googleapis.com secretmanager.googleapis.com --project "$P"
+npx firebase-tools apphosting:backends:create --project "$P" --backend web --primary-region "$REGION" --root-dir apps/web --non-interactive
+```
+
+If a backend has a link to GitHub already, turn the automatic rollouts off in the Firebase console (App Hosting, the backend, Settings, Deployment) and check that a push to `main` starts nothing.
+
+## 2. Rights of "Deploy Service Account"
+
+```sh
+SA="serviceAccount:deploy-service-account@$P.iam.gserviceaccount.com"
+for role in roles/firebaseapphosting.admin roles/storage.objectAdmin roles/viewer; do
+  gcloud projects add-iam-policy-binding "$P" --member "$SA" --role "$role" --condition=None --quiet
+done
+gcloud iam service-accounts add-iam-policy-binding "firebase-app-hosting-compute@$P.iam.gserviceaccount.com" \
+  --project "$P" --member "$SA" --role roles/iam.serviceAccountUser
+```
+
+`firebase-app-hosting-compute` is the account the site runs under. Firebase makes it together with the first backend.
+
+## 3. Secrets
+
+A secret that `apphosting.yaml` names must exist before the first release, or the rollout fails:
+
+```sh
+npx firebase-tools apphosting:secrets:set sentry-auth-token --project "$P" # asks for the value
+npx firebase-tools apphosting:secrets:grantaccess sentry-auth-token --backend web --project "$P"
+```
+
+## 4. The first release and the domain
+
+1. The first deploy is by hand, as the owner of the project, because it creates the bucket for the source: `npx firebase-tools deploy --only apphosting:web --project "$P"`.
+2. Add the domain in the Firebase console (App Hosting, the backend, Settings, Domains) and put the records it shows into DNS. With Cloudflare keep them "DNS only".
+3. When a live domain moves here, first compare the site on `https://web--$P.$REGION.hosted.app` with the old one, then ask the owner, then change DNS. Write down the old records: they are the way back.

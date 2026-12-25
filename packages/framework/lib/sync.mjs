@@ -1,5 +1,5 @@
 import { cpSync, existsSync, readFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { putBlock, renderBlock } from './block.mjs';
 import { installCodexHooks } from './codex.mjs';
 import { listFiles, packageFiles, readJsonFile, skillChanged, write, writeJson } from './files.mjs';
@@ -34,6 +34,20 @@ export function addSite(dir, app, log) {
   if (!existsSync(join(app, 'src/app'))) throw new Error(`${app} has no src/app; give the folder of the Next.js app`);
   const inQuotes = (text) => text.replace(/['\\]/g, '\\$&');
   addMissing(join(ROOT, 'templates/site'), app, { ...p, name: inQuotes(p.name), summary: inQuotes(p.summary), app: relative(dir, app) || '.' }, log);
+  addBackend(dir, relative(dir, app), log);
+}
+
+/** Tells the Firebase CLI which folder is the site. The rest of firebase.json, for example Firestore, stays as it is. */
+function addBackend(dir, rootDir, log) {
+  const file = join(dir, 'firebase.json');
+  const config = existsSync(file) ? readJsonFile(file) : {};
+  const backends = [config.apphosting ?? []].flat();
+  const same = (path) => (path ?? '').replace(/^\.?\/|\/$/g, '') === rootDir;
+  if (backends.some((b) => same(b.rootDir))) return;
+  const ignore = ['node_modules', '.git', '.github', '.claude', '.next', '.turbo', 'firebase-debug.log', 'firebase-debug.*.log'];
+  config.apphosting = [...backends, { backendId: basename(rootDir) || 'web', rootDir: rootDir || '/', alwaysDeployFromSource: true, ignore }];
+  writeJson(file, config);
+  log('added the site to firebase.json');
 }
 
 export function sync(dir, log = () => {}) {

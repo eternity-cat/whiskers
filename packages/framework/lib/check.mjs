@@ -77,7 +77,8 @@ export function checkProject(dir) {
     if (on.pull_request || on.pull_request_target) add('no-ci-tests', 'error', file, 'runs on pull_request');
     for (const c of testCommands(text)) add('no-ci-tests', 'error', `${file}:${c.line}`, `runs a check in CI: ${c.text}`);
     if (on.push && !(on.push.tags && !on.push.branches)) add('release-by-tag', 'error', file, 'runs on a push to a branch; only a tag may start it');
-    if (/\bapphosting\b/i.test(text)) add('stack', 'error', file, 'deploys to Firebase App Hosting; the web runs on Cloud Run');
+    if (/^deploy-(web|site|website|admin)\.ya?ml$/.test(name) && /\bgcloud (beta )?run deploy\b/.test(text))
+      add('stack', 'error', file, 'deploys the web to Cloud Run; the web is on Firebase App Hosting');
     if (/appdistribution:distribute|firebase-distribution/i.test(text))
       add('release-by-tag', 'error', file, 'uses Firebase App Distribution; Android goes only to Internal testing in Google Play');
     if (on.push?.tags && !text.includes('v[0-9]+.[0-9]+.[0-9]+'))
@@ -172,7 +173,11 @@ function checkStack(dir, p, files, read, add) {
   forbid(STACK.otherMonitoring, 'errors and speed go to Sentry');
   forbid(STACK.otherInfra, `infrastructure is ${STACK.common}`);
   for (const f of files ?? [])
-    if (STACK.otherHosting.includes(f.split('/').pop())) add('stack', 'error', f, 'the web, the API and the MCP server run on Cloud Run');
+    if (STACK.otherHosting.includes(f.split('/').pop()))
+      add('stack', 'error', f, 'the web is on Firebase App Hosting, the API and the MCP server are on Cloud Run');
+  const site = packages.find((x) => 'next' in x.deps);
+  if (site && p.platforms.includes('web') && !files?.some((f) => /(^|\/)apphosting\.yaml$/.test(f)))
+    add('stack', 'error', site.f, 'no apphosting.yaml; the web is on Firebase App Hosting');
   const modules = (files ?? []).filter((f) => GO_MODULE.test(f));
   for (const f of modules) for (const n of STACK.otherGoDatabase) if (goRequires(read(f) ?? '', n)) add('stack', 'error', f, `${n}: the database is Firestore`);
   // A live service in TypeScript stays until the owner asks to rewrite it, so it is a warning.

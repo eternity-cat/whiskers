@@ -39,7 +39,7 @@ Before you change anything else, show:
 - **Windows and Android builds:** where they are built now. Try `whiskers build`; if the usual commands do not fit, put the right ones in `builds`. An own script for the same job goes away.
 - **Failed runs:** `gh run list --event push` shows which workflows fail on tags and why. Each one starts with a job that runs `.github/release-ready.sh`, as in `packages/framework/presets/workflows/deploy-api.yml` of Whiskers, so that a tag that is not ready sends no email.
 - **iOS and macOS builds:** which image and Xcode the workflows use. Moving to the version of the rule `apple-sdk` needs one build and a look at the main screens, because a new SDK can change system controls.
-- **Hosting of the web:** if it is Firebase App Hosting, it moves to Cloud Run. Show the owner the order: the new service first, then the domain, and only then the old backend is deleted.
+- **Hosting of the web:** if it is Cloud Run, Vercel or another place, it moves to Firebase App Hosting, see [app-hosting.md](../new/app-hosting.md). Show the owner the order: the new backend first, then the domain, and only then the old hosting is deleted. Ask before the switch of each domain.
 - **SEO and AI agents:** run `whiskers seo https://<domain>` and show what it finds. `whiskers site` never overwrites files, so take from its templates only what the site does not have.
 - **Service accounts:** names and ids. An id cannot be changed: a new account needs the same roles, then the service or the workflow moves to it, and only then the old one is deleted.
 - **Old instructions:** lines of `AGENTS.md` that repeat or contradict the common rules.

@@ -1,4 +1,4 @@
-# Only what the images of the API and the web need goes to Docker.
+# Only what the images of the API and the MCP server need goes to Docker.
 **/node_modules
 **/.next
 **/dist
@@ -14,10 +14,7 @@ apps/macos
 apps/android
 apps/windows
 design
-
-# The site shows the release notes; the rest of the docs stays out.
-docs/*
-!docs/releases
+docs
 
 # Secrets
 **/.env

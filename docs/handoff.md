@@ -2,7 +2,15 @@
 
 Updated: 24.12.2026. The repository was recreated with a clean history, translated to English and opened under the MIT license. Version 1.1.0.
 
-## Backend in Go, 25.12.2026 (version 1.3.0, not released yet)
+## The web on Firebase App Hosting, 25.12.2026 (version 1.4.0, not released yet)
+
+The rule `stack` now asks for Firebase App Hosting instead of Cloud Run for the site, the web app and the admin panel. `whiskers site` adds `apphosting.yaml` and the backend in `firebase.json` instead of a `Dockerfile`, `deploy-web.yml` deploys the source with the Firebase CLI, and `whiskers check` reports a web workflow that deploys to Cloud Run and a site without `apphosting.yaml`.
+
+- Checked by tests: the files that `whiskers site` adds and the checks of `stack`.
+- Checked on a real project: a deploy from GitHub with the Firebase CLI and Workload Identity.
+- Not checked: the new `deploy-web.yml` itself, the step with `SENTRY_RELEASE`, the build with the token from Secret Manager.
+
+## Backend in Go, 25.12.2026 (version 1.3.0)
 
 The rule `stack` now asks for Go in the API and the MCP server. `whiskers check` looks for `go.mod`, for other databases and mail services in it, and for Sentry. A live backend in TypeScript is a warning.
 

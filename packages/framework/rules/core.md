@@ -10,7 +10,7 @@ Code, comments, docs, commit messages and release notes are in English. Localize
 
 ## stack: One stack for every project
 
-Infrastructure: Google Cloud and Firebase, with Sentry for errors and speed. Web: Next.js in TypeScript on Cloud Run, not Firebase App Hosting, with TanStack Query for server data in the browser. Backend: Go on Cloud Run. The API and the MCP server are separate services, not route handlers of Next.js, on the standard library (`net/http`, `log/slog`) without a web framework. Database: Firestore, the API works with it through the Admin SDK; no SQL database and no ORM. macOS and iOS: Swift. Windows: WinUI 3 and C#. Android: Kotlin. No cross-platform frameworks for apps. Do not bring in another framework, database or hosting without the owner's decision in `docs/decisions.md`.
+Infrastructure: Google Cloud and Firebase, with Sentry for errors and speed. Web: Next.js in TypeScript on Firebase App Hosting, not Cloud Run or Vercel, with TanStack Query for server data in the browser. Backend: Go on Cloud Run. The API and the MCP server are separate services, not route handlers of Next.js, on the standard library (`net/http`, `log/slog`) without a web framework. Database: Firestore, the API works with it through the Admin SDK; no SQL database and no ORM. macOS and iOS: Swift. Windows: WinUI 3 and C#. Android: Kotlin. No cross-platform frameworks for apps. Do not bring in another framework, database or hosting without the owner's decision in `docs/decisions.md`.
 
 A live backend in another language keeps working and gets fixes in its own language until the owner asks to rewrite it. New services are in Go.
 
@@ -24,7 +24,7 @@ Sign-up, sign-in, sign-out, password reset and token refresh are API calls. What
 
 Every part that runs has Sentry: the site, the web app, the admin panel, the API, the MCP server and the apps on iOS, Android, macOS and Windows. It collects crashes, errors and traces. In the organization `sentryOrg` of `project.json` each part has its own project, `<project>-<part>`: `demo-web`, `demo-api`, `demo-ios`. The agent creates them. A release is named `<project>-<part>@<version>`, because release names are common to the whole organization.
 
-It works only in production builds. Nothing personal goes there: the user is only an id, and cookies, headers, request bodies, query parameters and local variables are off. New versions of the SDK collect all of this by default, so turn it off explicitly. No Session Replay and no screenshots without the owner's word. The address of the project (DSN) is not a secret and is in the code; `SENTRY_AUTH_TOKEN` is a secret of the `production` environment. Each release build uploads source maps or debug symbols, otherwise the errors cannot be read. After the first release cause a test error in each part and see it in Sentry with real file names and lines. After every release look at the new errors.
+It works only in production builds. Nothing personal goes there: the user is only an id, and cookies, headers, request bodies, query parameters and local variables are off. New versions of the SDK collect all of this by default, so turn it off explicitly. No Session Replay and no screenshots without the owner's word. The address of the project (DSN) is not a secret and is in the code; `SENTRY_AUTH_TOKEN` is a secret of the `production` environment, and for the web, which Firebase builds, it is in Secret Manager. Each release build uploads source maps or debug symbols, otherwise the errors cannot be read. After the first release cause a test error in each part and see it in Sentry with real file names and lines. After every release look at the new errors.
 
 ## emails: Every email goes through Resend with our own template
 
@@ -51,11 +51,11 @@ Clients in Google Cloud are named exactly "Web OAuth Client", "iOS OAuth Client"
 
 The name is "X Service Account" and the id is the same in lowercase with dashes: "API Service Account" is `api-service-account`. The project's name is not in it. X is one of:
 
-- "API", "MCP", "Web", "Admin": the service itself on Cloud Run;
+- "API", "MCP": the service itself on Cloud Run;
 - "Deploy": GitHub Actions deploys;
 - "Play Console": everything in Google Play, both the upload of the Android app from GitHub Actions and the check of purchases and subscriptions by the API.
 
-Create only those the project needs. Another name needs the owner's word: it goes to `serviceAccounts` in `project.json`. Give each one only the roles it needs, never Owner or Editor, and do not run services under the default accounts of Google. No JSON keys: GitHub signs in through Workload Identity, and the API acts as "Play Console" by impersonation. An id cannot be changed later, so get it right at once. Accounts that Google and Firebase create by themselves keep their names. A hook checks the names after you create or change an account.
+Create only those the project needs. Another name needs the owner's word: it goes to `serviceAccounts` in `project.json`. Give each one only the roles it needs, never Owner or Editor, and do not run services under the default accounts of Google. No JSON keys: GitHub signs in through Workload Identity, and the API acts as "Play Console" by impersonation. An id cannot be changed later, so get it right at once. Accounts that Google and Firebase create by themselves keep their names: the web runs under `firebase-app-hosting-compute`, which App Hosting makes. A hook checks the names after you create or change an account.
 
 ## domains: The same addresses in every project
 

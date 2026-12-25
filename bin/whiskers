@@ -23,7 +23,7 @@ const HELP = `whiskers ${VERSION}
 
 Project
   whiskers init --name <name> --summary <text> [--preset none|${PRESETS.join("|")}] [--platforms web,api]
-                [--stack "Next.js, NestJS"] [--check "pnpm check"]
+                [--stack "Next.js, Go"] [--check "pnpm check"]
                 [--domain project.com] [--figma <url>]
                 [--build-host user@computer] [--sentry-org <name>]
   whiskers sync     update the common rules, the plugin setting and missing docs; existing files are kept

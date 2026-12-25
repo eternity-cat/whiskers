@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-25: The backend is in Go (Ilya)
+
+The API was in NestJS and the MCP server in TypeScript. Seven technologies were compared for our stack: NestJS, Go, C#, Kotlin, Python, Rust and Swift. Go was chosen: it takes little memory, holds many long connections, and a service is one file. The Admin SDK of Firebase, Firestore, Resend, Sentry and MCP have official Go libraries with everything we use. What the Go Admin SDK does not have (publishing security rules, managing projects, queues of Cloud Functions) we do not need in a service.
+
+- **A live backend in another language is a warning, not an error.** An update must not stop a live project. The owner decides about each rewrite.
+- **The standard library, no web framework.** This is a proposal of the agent. The router of `net/http` knows methods and parameters of a path, and every service then looks the same.
+
+Cost: the backend and the site no longer have one language, so they cannot share types. Live services in TypeScript stay different from the rule until they are rewritten.
+
 ## 2026-12-24: Every text goes through one writing tool (Ilya)
 
 The `copy` skill was for interface and website text. Now it is for all text, with a common rule `writing`, a command `whiskers text` and a hook that shows bad places right after the agent writes. It is based on a study of detectors, signs and ways to fix them. What follows from it:

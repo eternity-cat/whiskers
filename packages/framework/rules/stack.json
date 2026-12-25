@@ -3,8 +3,8 @@
   "platforms": {
     "web": "Next.js (TypeScript) on Cloud Run, TanStack Query",
     "admin": "Next.js (TypeScript) on Cloud Run, TanStack Query",
-    "api": "NestJS (TypeScript) on Cloud Run, Firestore, Firebase Authentication and Storage, Resend for email",
-    "mcp": "MCP server (TypeScript) on Cloud Run",
+    "api": "Go on Cloud Run, Firestore, Firebase Authentication and Storage, Resend for email",
+    "mcp": "MCP server in Go on Cloud Run",
     "ios": "Swift, SwiftUI, XcodeGen",
     "macos": "Swift, SwiftUI, XcodeGen",
     "windows": "WinUI 3, C#",
@@ -28,6 +28,23 @@
     "mysql2",
     "mongoose",
     "mongodb"
+  ],
+  "otherGoDatabase": [
+    "github.com/jackc/pgx",
+    "github.com/lib/pq",
+    "github.com/go-sql-driver/mysql",
+    "github.com/jmoiron/sqlx",
+    "gorm.io/gorm",
+    "entgo.io/ent",
+    "github.com/uptrace/bun",
+    "go.mongodb.org/mongo-driver"
+  ],
+  "otherGoMail": [
+    "github.com/sendgrid/sendgrid-go",
+    "github.com/mailgun/mailgun-go",
+    "github.com/wneessen/go-mail",
+    "gopkg.in/gomail.v2",
+    "github.com/aws/aws-sdk-go-v2/service/sesv2"
   ],
   "otherMail": [
     "nodemailer",

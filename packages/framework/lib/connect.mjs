@@ -79,6 +79,7 @@ export function guess(dir) {
     if (['next', 'astro', 'react-dom', 'vue', 'svelte'].some((d) => d in deps)) found.add('web');
     if ('@nestjs/core' in deps) found.add('api');
   }
+  if (['apps/api', 'api', 'server', 'backend'].some((x) => existsSync(join(dir, x, 'go.mod')))) found.add('api');
   const platforms = PLATFORMS.filter((x) => found.has(x));
 
   const runner = existsSync(join(dir, 'pnpm-lock.yaml')) ? 'pnpm' : existsSync(join(dir, 'yarn.lock')) ? 'yarn' : 'npm run';

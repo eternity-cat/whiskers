@@ -2,6 +2,14 @@
 
 Updated: 24.12.2026. The repository was recreated with a clean history, translated to English and opened under the MIT license. Version 1.1.0.
 
+## Backend in Go, 25.12.2026 (version 1.3.0, not released yet)
+
+The rule `stack` now asks for Go in the API and the MCP server. `whiskers check` looks for `go.mod`, for other databases and mail services in it, and for Sentry. A live backend in TypeScript is a warning.
+
+- Checked by tests: the checks of `stack`, `sentry` and `emails` for Go. The Sentry example of the skill `new` compiles with `sentry-go` 0.50.1.
+- Checked on real projects: the old and the new `whiskers check` were compared on 12 projects, no new errors.
+- Not checked: a new API made by the skill `new`, the deploy workflow with a Go image.
+
 ## The framework, 23.12.2026
 
 The common rules, their commands, hooks and the skills `new`, `adopt` and `sync` moved here from the unpublished `playbook` plugin. Design is now one function of Whiskers. See [architecture](architecture.md) and [decisions](decisions.md).

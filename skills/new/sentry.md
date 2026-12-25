@@ -114,7 +114,29 @@ The `Dockerfile` from `whiskers site` takes the token as a build secret and the 
 
 ## 4. API and MCP server
 
-`@sentry/nestjs` for the API: `instrument.ts` with the same settings is the first import of `main.ts`, `SentryModule.forRoot()` is the first import of the root module, and `SentryGlobalFilter` the first filter. The MCP server uses `@sentry/node`. The API receives passwords and tokens, so `httpBodies: []` matters most here. In the `Dockerfile` accept `SENTRY_RELEASE` and the secret `SENTRY_AUTH_TOKEN` as the web does, and upload the source maps after the build with `sentry-cli sourcemaps inject` and `upload`.
+Both are in Go and use `github.com/getsentry/sentry-go` with its `http` middleware. The API receives passwords and tokens, so the settings matter most here. Once `DataCollection` is set, everything that is not named in it is collected, so name every category:
+
+```go
+off := &sentry.KeyValueCollectionBehavior{Mode: sentry.CollectionOff}
+err := sentry.Init(sentry.ClientOptions{
+	Dsn:              "https://…", // not a secret
+	Environment:      "production",
+	Release:          os.Getenv("SENTRY_RELEASE"), // demo-api@1.2.0
+	EnableTracing:    true,
+	TracesSampleRate: 0.1,
+	DataCollection: &sentry.DataCollection{
+		UserInfo:    sentry.Set(false),
+		Cookies:     off,
+		HTTPHeaders: &sentry.HeaderCollectionConfig{Request: off, Response: off},
+		HTTPBodies:  []sentry.BodyType{},
+		QueryParams: off,
+	},
+})
+```
+
+Start Sentry only in production. Call `sentry.Flush(2 * time.Second)` before the process ends. The `Dockerfile` puts `SENTRY_RELEASE` into the image. A Go program has the file names and lines in itself, so there is nothing to upload.
+
+A service that is still in TypeScript uses `@sentry/nestjs` or `@sentry/node` with the same settings as the web, `httpBodies: []` among them, and uploads its source maps with `sentry-cli sourcemaps inject` and `upload`.
 
 ## 5. Apps
 

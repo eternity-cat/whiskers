@@ -143,6 +143,19 @@ export function checkProject(dir) {
   return findings;
 }
 
+/** A command line tool may be in Go too, so its module does not count as a backend. */
+const GO_MODULE = /^(?!(.*\/)?cli\/)(.*\/)?go\.mod$/;
+const MCP_SDK = '@modelcontextprotocol/sdk';
+/** A direct dependency in go.mod: the module itself, its major version (/v5) or a module below it. */
+const goRequires = (mod, name) =>
+  mod.split('\n').some((line) => {
+    const [path, version] = line
+      .trim()
+      .replace(/^require\s+/, '')
+      .split(/\s+/);
+    return version?.startsWith('v') && !line.includes('// indirect') && (path === name || path.startsWith(`${name}/`));
+  });
+
 function checkStack(dir, p, files, read, add) {
   const packages = packageFiles(dir).map((f) => {
     const { dependencies = {}, devDependencies = {} } = JSON.parse(read(f));
@@ -160,8 +173,13 @@ function checkStack(dir, p, files, read, add) {
   forbid(STACK.otherInfra, `infrastructure is ${STACK.common}`);
   for (const f of files ?? [])
     if (STACK.otherHosting.includes(f.split('/').pop())) add('stack', 'error', f, 'the web, the API and the MCP server run on Cloud Run');
-  if (p.platforms.includes('api') && !packages.some((x) => '@nestjs/core' in x.deps))
-    add('stack', 'error', 'package.json', 'platform "api", but no package uses @nestjs/core');
+  const modules = (files ?? []).filter((f) => GO_MODULE.test(f));
+  for (const f of modules) for (const n of STACK.otherGoDatabase) if (goRequires(read(f) ?? '', n)) add('stack', 'error', f, `${n}: the database is Firestore`);
+  // A live service in TypeScript stays until the owner asks to rewrite it, so it is a warning.
+  const old = packages.filter((x) => (p.platforms.includes('api') && '@nestjs/core' in x.deps) || (p.platforms.includes('mcp') && MCP_SDK in x.deps));
+  for (const { f } of old) add('stack', 'warning', f, 'a backend in TypeScript; new services are in Go');
+  if (p.platforms.includes('api') && !modules.length && !packages.some((x) => '@nestjs/core' in x.deps))
+    add('stack', 'error', 'project.json', 'platform "api", but there is no go.mod');
   const routes = (files ?? []).filter((f) => /(^|\/)app\/api\/(.*\/)?route\.[jt]s$/.test(f) && existsSync(join(dir, f)));
   if (routes.length)
     add(
@@ -202,8 +220,8 @@ const ANALYTICS = {
 const SENTRY = {
   web: [/(^|\/)package\.json$/, /"@sentry\/nextjs"/],
   admin: [/(^|\/)package\.json$/, /"@sentry\/nextjs"/],
-  api: [/(^|\/)package\.json$/, /"@sentry\/nestjs"/],
-  mcp: [/(^|\/)package\.json$/, /"@sentry\/(node|nestjs)"/],
+  api: [/(^|\/)(package\.json|go\.mod)$/, /"@sentry\/nestjs"|github\.com\/getsentry\/sentry-go\b/],
+  mcp: [/(^|\/)(package\.json|go\.mod)$/, /"@sentry\/(node|nestjs)"|github\.com\/getsentry\/sentry-go\b/],
   ios: [APPLE_FILES, /sentry-cocoa|^\s*import Sentry\b/m],
   macos: [APPLE_FILES, /sentry-cocoa|^\s*import Sentry\b/m],
   android: [GRADLE_FILES, /\bio\.sentry\b/],
@@ -236,7 +254,8 @@ function checkEmails(dir, files, read, add) {
     for (const n of STACK.otherMail) if (n in dependencies || n in devDependencies) add('emails', 'error', f, `${n}: email goes through Resend`);
   }
   for (const f of files ?? []) {
-    const text = /\.m?[jt]s$/.test(f) ? read(f) : null;
+    const text = /\.(m?[jt]s|go)$/.test(f) ? read(f) : null;
+    if (GO_MODULE.test(f)) for (const n of STACK.otherGoMail) if (goRequires(read(f) ?? '', n)) add('emails', 'error', f, `${n}: email goes through Resend`);
     if (text && /accounts:sendOobCode\b/.test(text) && !/\breturnOobLink\b/.test(text))
       add('emails', 'error', f, 'accounts:sendOobCode without returnOobLink: Firebase sends its own email');
   }

@@ -49,6 +49,7 @@ test('the product preset has no errors once the apps exist', () => {
   init(dir, { name: 'demo', summary: 'A demo.', preset: 'product' });
   put(dir, 'apps/web/package.json', web);
   put(dir, 'apps/api/package.json', { dependencies: { '@nestjs/core': '12' }, devDependencies: { vite: '8' } });
+  put(dir, 'apps/api/go.mod', 'module demo/api\n');
   sync(dir);
   assert.deepEqual(errors(dir), []);
   assert.match(get(dir, 'apps/web/package.json'), /@eternity-cat\/whiskers@/);
@@ -153,7 +154,34 @@ test('stack: other frameworks and hosting are errors', () => {
   put(dir, 'vercel.json', '{}');
   assert.equal(errors(dir, 'stack').length, 3);
   const api = project({ platforms: 'api' }, { dependencies: { fastify: '5' }, scripts: { check: 'x' } });
-  assert.match(errors(api, 'stack')[0].message, /@nestjs\/core/);
+  assert.match(errors(api, 'stack')[0].message, /no go\.mod/);
+});
+
+test('stack: the backend is in Go, a live one in TypeScript is a warning', () => {
+  const dir = project({ platforms: 'api,mcp' }, { scripts: { check: 'x' } });
+  const found = () => checkProject(dir).filter((f) => f.rule === 'stack');
+  put(dir, 'clients/cli/go.mod', 'module demo/cli\n');
+  assert.match(errors(dir, 'stack')[0].message, /no go\.mod/); // the command line tool is not the API
+  put(dir, 'apps/api/go.mod', 'module demo/api\n\nrequire (\n\tcloud.google.com/go/firestore v1.30.0\n\tgithub.com/jackc/pgx/v5 v5.12.0 // indirect\n)\n');
+  assert.deepEqual(found(), []);
+  put(dir, 'apps/api/go.mod', 'module demo/api\n\nrequire github.com/jackc/pgx/v5 v5.12.0\n');
+  assert.match(errors(dir, 'stack')[0].message, /pgx: the database is Firestore/);
+  put(dir, 'apps/api/go.mod', 'module demo/api\n\nrequire github.com/sendgrid/sendgrid-go v3.16.1+incompatible\n');
+  assert.match(errors(dir, 'emails')[0].message, /Resend/);
+
+  const old = project({ platforms: 'api,mcp' }, { dependencies: { '@nestjs/core': '12' }, scripts: { check: 'x' } });
+  put(old, 'apps/mcp/package.json', { dependencies: { '@modelcontextprotocol/sdk': '1' } });
+  assert.deepEqual(errors(old, 'stack'), []);
+  assert.equal(checkProject(old).filter((f) => f.rule === 'stack' && /new services are in Go/.test(f.message)).length, 2);
+});
+
+test('sentry: a Go service has it in go.mod', () => {
+  const dir = project({ platforms: 'api,mcp', 'sentry-org': 'my-org' }, { scripts: { check: 'x' } });
+  const blind = () => checkProject(dir).some((f) => f.rule === 'sentry' && /no Sentry: api, mcp/.test(f.message));
+  put(dir, 'apps/api/go.mod', 'module demo/api\n');
+  assert.ok(blind());
+  put(dir, 'apps/api/go.mod', 'module demo/api\n\nrequire github.com/getsentry/sentry-go v0.50.1\n');
+  assert.ok(!blind());
 });
 
 test('stack: an API inside Next.js is an error', () => {

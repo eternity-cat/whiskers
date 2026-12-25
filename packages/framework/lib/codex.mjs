@@ -4,7 +4,7 @@ import { readJsonFile, write, writeJson } from './files.mjs';
 import { REPO, ROOT } from './rules.mjs';
 
 /** What needs something in Google Cloud or a release from GitHub. */
-const SETUP_PLATFORMS = ['web', 'admin', 'api', 'mcp', 'ios', 'android', 'macos', 'windows'];
+const SETUP_PLATFORMS = ['web', 'app', 'admin', 'api', 'mcp', 'ios', 'android', 'macos', 'windows'];
 const CONFIG = '.codex/hooks.json';
 const HOOKS = [
   {

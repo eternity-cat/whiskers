@@ -2,6 +2,7 @@
   "common": "Google Cloud and Firebase, Sentry",
   "platforms": {
     "web": "Next.js (TypeScript) on Firebase App Hosting, TanStack Query",
+    "app": "Next.js (TypeScript) on Firebase App Hosting, TanStack Query",
     "admin": "Next.js (TypeScript) on Firebase App Hosting, TanStack Query",
     "api": "Go on Cloud Run, Firestore, Firebase Authentication and Storage, Resend for email",
     "mcp": "MCP server in Go on Cloud Run",

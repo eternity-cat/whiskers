@@ -2,6 +2,8 @@
 
 Do this once for each web part, after the Google Cloud project exists and before the first tag. `$P` is the Google Cloud project id, `$REGION` the region, for example `europe-west4`. The project needs the Blaze plan.
 
+The site (`web`), the web app (`app`) and the admin panel (`admin`) are three backends, each with its own `apphosting.yaml`, block in `firebase.json`, workflow and domain. The commands below are for the site.
+
 `whiskers site` has already added `apphosting.yaml` (limits, variables, secrets) to the app and the backend to `firebase.json` in the root. A release tag starts `deploy-web.yml`: it uploads the source of this commit and Firebase builds it.
 
 ## 1. The backend

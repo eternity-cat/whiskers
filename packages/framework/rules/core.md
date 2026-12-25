@@ -59,7 +59,9 @@ Create only those the project needs. Another name needs the owner's word: it goe
 
 ## domains: The same addresses in every project
 
-Every project has a site, also when the product is only an app. It is on `project.com`. Every other part has its own subdomain: `app.project.com` the web app, `api.project.com` the API, `mcp.project.com` the MCP server, `admin.project.com` the admin panel. The MCP endpoint is the root, `https://mcp.project.com`, without `/mcp` at the end. All clients, also the web app, call the API at `api.project.com`, never at a path like `app.project.com/api`. When an address moves, the old one keeps answering until the installed app versions that use it are gone.
+Every project has a site, also when the product is only an app. It is on `project.com`. Every other part has its own subdomain: `app.project.com` the web app (platform `app` in `project.json`), `api.project.com` the API, `mcp.project.com` the MCP server, `admin.project.com` the admin panel. The MCP endpoint is the root, `https://mcp.project.com`, without `/mcp` at the end. All clients, also the web app, call the API at `api.project.com`, never at a path like `app.project.com/api`. When an address moves, the old one keeps answering until the installed app versions that use it are gone.
+
+The public site and the web app are two separate Next.js apps, `apps/web` and `apps/app`, each with its own App Hosting backend and release workflow. The site has only public pages: what the product is, prices, documentation, blog, legal pages. Everything about an account is on `app.project.com`: sign-up, sign-in, password reset, invitations, links from emails and the product itself, from the root `/`, not from `/app` or `/dashboard`. The site only links to it, has no session and does not know who is signed in. The web app is closed to search engines (`noindex`) and has no `sitemap.xml` or `llms.txt`. If the two were together, the old paths on `project.com` redirect to `app.project.com` for good, because they are in emails and bookmarks.
 
 ## worktree: One task, one worktree
 

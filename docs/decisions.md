@@ -2,6 +2,16 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-25: The site and the web app are separate (Ilya)
+
+The public site is on `project.com`, the web app on `app.project.com`. The addresses were in the first set of rules, but nothing said that they are two apps, and in some projects the product lived in the site under `/app` or `/dashboard`.
+
+- **Two Next.js apps with their own backends and releases.** The site stays static and fast, and a mistake in the product cannot break it. This is a proposal of the agent, as is everything below.
+- **All account pages are in the web app,** also sign-in and links from emails. So the session cookie never belongs to the site.
+- **A new platform `app` in `project.json`.** Before, `web` meant both, and the rules promised an address that many projects do not have.
+
+Cost: two builds and two workflows, and the common components need a shared package. Links to the old addresses need redirects for good.
+
 ## 2026-12-25: The web is on Firebase App Hosting (Ilya)
 
 In every project, not on Cloud Run. This replaces the decision of 2026-12-20. What showed the difference is a big site whose pages are made on the first visit: App Hosting has a CDN in front of the site, and on Cloud Run the same needs a load balancer, which is paid for every month. App Hosting also keeps the certificates and needs no `Dockerfile`.

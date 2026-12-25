@@ -6,7 +6,9 @@ Updated: 24.12.2026. The repository was recreated with a clean history, translat
 
 The rule `stack` now asks for Firebase App Hosting instead of Cloud Run for the site, the web app and the admin panel. `whiskers site` adds `apphosting.yaml` and the backend in `firebase.json` instead of a `Dockerfile`, `deploy-web.yml` deploys the source with the Firebase CLI, and `whiskers check` reports a web workflow that deploys to Cloud Run and a site without `apphosting.yaml`.
 
-- Checked by tests: the files that `whiskers site` adds and the checks of `stack`.
+The rule `domains` now separates the site (`web`, `project.com`) and the web app (`app`, `app.project.com`). `whiskers check` reports pages under `/app` or `/dashboard` inside another Next.js app and links to `project.com/app`. Projects with a web app need `app` in `platforms`.
+
+- Checked by tests: the files that `whiskers site` adds and the checks of `stack` and `domains`.
 - Checked on a real project: a deploy from GitHub with the Firebase CLI and Workload Identity.
 - Not checked: the new `deploy-web.yml` itself, the step with `SENTRY_RELEASE`, the build with the token from Secret Manager.
 

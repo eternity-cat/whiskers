@@ -196,7 +196,7 @@ test('stack: an API inside Next.js is an error', () => {
 });
 
 test('domains: addresses in the rules, and a path instead of a subdomain is an error', () => {
-  const dir = project({ platforms: 'web,api,mcp,admin', domain: 'demo.com' }, { ...web, dependencies: { ...web.dependencies, '@nestjs/core': '12' } });
+  const dir = project({ platforms: 'web,app,api,mcp,admin', domain: 'demo.com' }, { ...web, dependencies: { ...web.dependencies, '@nestjs/core': '12' } });
   assert.match(get(dir, 'AGENTS.md'), /site `demo\.com`, web app `app\.demo\.com`, admin `admin\.demo\.com`, api `api\.demo\.com`, mcp `mcp\.demo\.com`/);
   put(dir, 'apps/ios/Good.swift', 'let a = "https://api.demo.com/v1"; let b = "https://demo.com/apiary"; let c = "https://notdemo.com/api"');
   assert.deepEqual(errors(dir), []);
@@ -212,6 +212,29 @@ test('domains: addresses in the rules, and a path instead of a subdomain is an e
     ['uses app.demo.com/api; the address is api.demo.com', 'uses demo.com/mcp; the address is mcp.demo.com'],
   );
   assert.match(validatePassport({ whiskers: '1', name: 'a', summary: 'b', check: 'c', platforms: [], domain: 'https://demo.com' })[0], /bare domain/);
+});
+
+test('domains: the site and the web app are two apps', () => {
+  const dir = project({ domain: 'demo.com' });
+  assert.match(get(dir, 'AGENTS.md'), /^- Addresses: site `demo\.com`\.$/m, 'no web app in the project, no address for it');
+  put(dir, 'apps/app/src/app/page.tsx', 'export default () => null;\n');
+  put(dir, 'apps/web/src/app/docs/app/page.tsx', 'export default () => null;\n');
+  put(dir, 'apps/web/src/app/apps/page.tsx', 'const a = "https://demo.com/apps"; const b = "https://app.demo.com/settings";\n');
+  assert.deepEqual(errors(dir, 'domains'), []);
+  put(dir, 'apps/web/src/app/(main)/dashboard/billing/page.tsx', 'export default () => null;\n');
+  put(dir, 'apps/web/src/app/app/(shell)/page.tsx', 'export default () => null;\n');
+  put(dir, 'apps/web/src/app/app/team/page.tsx', 'export default () => null;\n');
+  put(dir, 'apps/api/src/mail.ts', 'const link = "https://demo.com/app/billing";\n');
+  assert.deepEqual(
+    errors(dir, 'domains')
+      .map((f) => `${f.file} ${f.message.split(';')[0]}`)
+      .sort(),
+    [
+      'apps/api/src/mail.ts uses demo.com/app',
+      'apps/web/src/app/app/ the web app is inside another one',
+      'apps/web/src/app/dashboard/ the web app is inside another one',
+    ],
+  );
 });
 
 const git = (dir, ...args) =>

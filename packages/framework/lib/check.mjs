@@ -77,7 +77,7 @@ export function checkProject(dir) {
     if (on.pull_request || on.pull_request_target) add('no-ci-tests', 'error', file, 'runs on pull_request');
     for (const c of testCommands(text)) add('no-ci-tests', 'error', `${file}:${c.line}`, `runs a check in CI: ${c.text}`);
     if (on.push && !(on.push.tags && !on.push.branches)) add('release-by-tag', 'error', file, 'runs on a push to a branch; only a tag may start it');
-    if (/^deploy-(web|site|website|admin)\.ya?ml$/.test(name) && /\bgcloud (beta )?run deploy\b/.test(text))
+    if (/^deploy-(web|app|site|website|admin)\.ya?ml$/.test(name) && /\bgcloud (beta )?run deploy\b/.test(text))
       add('stack', 'error', file, 'deploys the web to Cloud Run; the web is on Firebase App Hosting');
     if (/appdistribution:distribute|firebase-distribution/i.test(text))
       add('release-by-tag', 'error', file, 'uses Firebase App Distribution; Android goes only to Internal testing in Google Play');
@@ -218,12 +218,14 @@ const GRADLE_FILES = /\.(gradle|gradle\.kts|versions\.toml)$/;
 const DOTNET_FILES = /\.(csproj|props)$/;
 const ANALYTICS = {
   web: [/\.(m?[jt]sx?)$/, /firebase\/analytics/],
+  app: [/\.(m?[jt]sx?)$/, /firebase\/analytics/],
   ios: [APPLE_FILES, /Firebase\/?Analytics/],
   macos: [APPLE_FILES, /Firebase\/?Analytics/],
   android: [GRADLE_FILES, /firebase[-.]analytics/],
 };
 const SENTRY = {
   web: [/(^|\/)package\.json$/, /"@sentry\/nextjs"/],
+  app: [/(^|\/)package\.json$/, /"@sentry\/nextjs"/],
   admin: [/(^|\/)package\.json$/, /"@sentry\/nextjs"/],
   api: [/(^|\/)(package\.json|go\.mod)$/, /"@sentry\/nestjs"|github\.com\/getsentry\/sentry-go\b/],
   mcp: [/(^|\/)(package\.json|go\.mod)$/, /"@sentry\/(node|nestjs)"|github\.com\/getsentry\/sentry-go\b/],
@@ -266,12 +268,23 @@ function checkEmails(dir, files, read, add) {
   }
 }
 
+/** The web app behind the sign-in, inside another Next.js app. `apps/app` and `apps/admin` have no such folder: they start at the root. */
+const APP_PAGES = /^(.*\/)?app\/(?:\([^/]+\)\/)*(app|dashboard)\/(?:.+\/)?page\.[jt]sx?$/;
+
 function checkDomains(p, files, read, add) {
+  const inside = new Set((files ?? []).flatMap((f) => (APP_PAGES.test(f) ? [f.replace(APP_PAGES, (_, root = '', name) => `${root}app/${name}/`)] : [])));
+  for (const at of inside)
+    add(
+      'domains',
+      'error',
+      at,
+      `the web app is inside another one; it is a separate app on app.${p.domain ?? 'project.com'}, and the site is only public pages`,
+    );
   if (p.platforms.some((x) => x !== 'cli') && !p.platforms.includes('web'))
     add('domains', 'warning', 'project.json', 'no "web" in platforms: every project has a site');
   if (!p.platforms.some((x) => HOSTED.includes(x))) return;
   if (!p.domain) return add('domains', 'warning', 'project.json', 'no "domain"');
-  const path = new RegExp(`(?<![\\w.-])(?:(?:app|www)\\.)?${p.domain.replaceAll('.', '\\.')}/(api|mcp|admin)(?![\\w-])`);
+  const path = new RegExp(`(?<![\\w.-])(?:(?:app|www)\\.)?${p.domain.replaceAll('.', '\\.')}/(api|mcp|admin|app)(?![\\w-])`);
   const mcpPath = new RegExp(`(?<![\\w.-])mcp\\.${p.domain.replaceAll('.', '\\.')}/mcp(?![\\w-])`);
   for (const f of files ?? []) {
     if (!/\.(m?[jt]sx?|json|ya?ml|swift|kts?|cs|plist|xml|xcconfig|env\.example)$/.test(f) || /(^|\/)(pnpm-lock\.yaml|package-lock\.json)$/.test(f)) continue;

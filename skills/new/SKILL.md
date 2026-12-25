@@ -13,7 +13,7 @@ In one message, and skip what the owner has already said:
 
 1. What is the product and who is it for? One sentence.
 2. Name: lowercase, with dashes. It becomes the folder and package name.
-3. What there is besides the site, which every project has: web app, admin, api, mcp, ios, android, macos, windows, cli. In `--platforms` both the site and the web app are `web`, so `web` is always there.
+3. What there is besides the site, which every project has: web app, admin, api, mcp, ios, android, macos, windows, cli. In `--platforms` the site is `web`, so `web` is always there, and the web app behind the sign-in is `app`.
 4. Is there anything besides the site? If yes, it is a product (monorepo with apps), else a single site.
 5. Domain, if it is known. The subdomains follow the rules.
 6. Figma file, if there is one.
@@ -30,6 +30,7 @@ Run `whiskers help` for the options. If the command is not found, run `bin/whisk
 2. `whiskers init --preset product --name <name> --summary "<sentence>" --platforms web,api [--domain <domain>] [--figma <url>] [--build-host <user@computer>] [--sentry-org <name>]`
 3. `mkdir apps`: the generators do not create it. Create only the apps the owner asked for, with the official generators at their current versions, without their own git repository:
    - web: `pnpm create next-app@latest apps/web --ts --app --src-dir --tailwind --no-eslint --use-pnpm --skip-install --disable-git`, then add `@tanstack/react-query`. Keep the exact version of `next` in its `package.json`, without `^` and without `catalog:`: Firebase App Hosting refuses a version it cannot read;
+   - app: the web app on `app.project.com`, a separate Next.js app and never a part of the site. The same as web, in `apps/app`, with its own `apphosting.yaml`, the backend `app` and a deploy workflow made from those of the web. The product starts at `/`; sign-in and links from emails are here too; `robots: { index: false }` in the root layout;
    - admin: the same as web, in `apps/admin`, with its own `apphosting.yaml`, the backend `admin` and a deploy workflow made from those of the web;
    - api: Go. In `apps/api` run `go mod init` with the address of the repository, put the start in `cmd/api` and the rest in `internal/`. Routes with `net/http`, logs in JSON with `log/slog`. Add `firebase.google.com/go/v4` when the API has data, files or accounts (clients get all of them through the API), and the Go library of Resend when it sends email. `GET /health`, the port from `PORT`, and on `SIGTERM` it ends the open requests and saves what is running. The `Dockerfile` is built from the repository root: one static binary (`CGO_ENABLED=0`) in a small image with certificates, run by a user that is not root. Add `gofmt -l`, `go vet ./...` and `go test ./...` to the project check;
    - mcp: a Go service with `github.com/modelcontextprotocol/go-sdk`, made and deployed like the API; it answers at the root `/`, not at `/mcp` as most examples do;
@@ -38,7 +39,7 @@ Run `whiskers help` for the options. If the command is not found, run `bin/whisk
    - windows: WinUI 3 and C#.
      Web, iOS, Android and macOS get the client Firebase SDK with Analytics, and nothing else from it, except Messaging on Android when the app has push notifications. Every part gets Sentry: [sentry.md](sentry.md).
 4. A generator may write its own `AGENTS.md`, `CLAUDE.md`, `.gitignore`, lock file or workspace file inside the app. Keep useful framework notes in the app's `AGENTS.md`; put `CLAUDE.md` with `@AGENTS.md` next to it; remove the app's lock file and workspace file.
-5. Run `whiskers site <folder of the app>`: it adds what search engines and AI agents need, the page `/releases`, `apphosting.yaml` and the backend in `firebase.json`. Then finish the site by [seo.md](seo.md).
+5. Run `whiskers site apps/web`, only for the site: it adds what search engines and AI agents need, the page `/releases`, `apphosting.yaml` and the backend in `firebase.json`. Then finish the site by [seo.md](seo.md).
 6. Name packages `@<name>/<app>`. Give each one `typecheck` and `build` scripts, and `test` when it has tests.
 
 **Site:**

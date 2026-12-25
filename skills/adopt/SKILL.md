@@ -30,6 +30,7 @@ Before you change anything else, show:
 - **Deploys:** every workflow that starts on a push to `main` or on a pull request, and what starting it on a tag will change for them.
 - The rule `push-main` is safe only when a push to `main` deploys nothing. Until then agents would release without knowing it. So move the deploys to a tag in the same change, or add exceptions for both rules.
 - **Addresses:** what is not on its subdomain. Moving an address can break installed apps: the old one must keep answering, so it is a separate task.
+- **Site and web app:** if one Next.js app has both, the signed-in part moves to `apps/app` on `app.project.com`. Before that find every place with the old address: OAuth callbacks and origins, links in emails already sent, universal links of the apps, payment return pages, the referrers of the web API key, the session cookie. The old paths redirect for good. People sign in once more if the cookie belonged only to the old address: tell the owner.
 - **Stack:** what differs. Do not rewrite a working product for the rule: offer an exception or a separate task.
 - **Firebase API keys:** names and limits, see [firebase-keys.md](../new/firebase-keys.md). If installed apps still use Authentication, Firestore or Storage directly, the keys stay as they are until those versions are gone.
 - **Errors and analytics:** which parts have Crashlytics, Performance, another tracker or nothing. Sentry comes first, [sentry.md](../new/sentry.md), then the old SDK goes away. Tell the owner that the history stays in Firebase.

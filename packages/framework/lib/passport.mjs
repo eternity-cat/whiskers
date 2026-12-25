@@ -3,8 +3,8 @@ import { dirname, join, resolve } from 'node:path';
 import { REQUIRED, STACK, loadRules } from './rules.mjs';
 
 export const PASSPORT = 'project.json';
-export const PLATFORMS = ['web', 'admin', 'api', 'mcp', 'ios', 'android', 'macos', 'windows', 'cli'];
-export const UI_PLATFORMS = ['web', 'admin', 'ios', 'android', 'macos', 'windows'];
+export const PLATFORMS = ['web', 'app', 'admin', 'api', 'mcp', 'ios', 'android', 'macos', 'windows', 'cli'];
+export const UI_PLATFORMS = ['web', 'app', 'admin', 'ios', 'android', 'macos', 'windows'];
 
 /** Nearest folder with a whiskers passport, from `from` up. Other tools also use the name project.json, so look inside. */
 export function findProject(from) {
@@ -71,20 +71,14 @@ export function stackOf(p) {
   return [STACK.common, ...p.platforms.flatMap((x) => (STACK.platforms[x] ? [`${x}: ${STACK.platforms[x]}`] : [])), ...own];
 }
 
-/** Platforms that people or clients open by an address. */
-export const HOSTED = ['web', 'admin', 'api', 'mcp'];
+/** Platforms that people or clients open by an address. `web` is the public site, `app` the web app behind the sign-in. */
+export const HOSTED = ['web', 'app', 'admin', 'api', 'mcp'];
 
 /** [['site', 'project.com'], ['api', 'api.project.com'], ...] */
 export function addressesOf(p) {
   if (!p.domain || hasException(p, 'domains')) return [];
-  return HOSTED.filter((x) => p.platforms.includes(x)).flatMap((x) =>
-    x === 'web'
-      ? [
-          ['site', p.domain],
-          ['web app', `app.${p.domain}`],
-        ]
-      : [[x, `${x}.${p.domain}`]],
-  );
+  const names = { web: ['site', p.domain], app: ['web app', `app.${p.domain}`] };
+  return HOSTED.filter((x) => p.platforms.includes(x)).map((x) => names[x] ?? [x, `${x}.${p.domain}`]);
 }
 
 export const hasException = (p, rule) => (p.exceptions ?? []).some((e) => e.rule === rule && e.reason?.trim());

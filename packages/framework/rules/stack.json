@@ -4,7 +4,7 @@
     "web": "Next.js (TypeScript) on Firebase App Hosting, TanStack Query",
     "app": "Next.js (TypeScript) on Firebase App Hosting, TanStack Query",
     "admin": "Next.js (TypeScript) on Firebase App Hosting, TanStack Query",
-    "api": "Go on Cloud Run, Firestore, Firebase Authentication and Storage, Resend for email",
+    "api": "Go on Cloud Run, Firestore, Firebase Authentication and Storage, Gmail API for email",
     "mcp": "MCP server in Go on Cloud Run",
     "ios": "Swift, SwiftUI, XcodeGen",
     "macos": "Swift, SwiftUI, XcodeGen",
@@ -48,6 +48,8 @@
     "gopkg.in/gomail.v2",
     "github.com/aws/aws-sdk-go-v2/service/sesv2"
   ],
+  "oldMail": ["resend"],
+  "oldGoMail": ["github.com/resend/resend-go"],
   "otherMail": [
     "nodemailer",
     "@nestjs-modules/mailer",

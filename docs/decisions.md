@@ -2,6 +2,26 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-26: All email goes through the Gmail API (Ilya)
+
+Automatic emails too. This replaces the decision of 2026-12-20 about Resend; our own templates stay. There is one way for all emails, they are in the Sent folder of a normal mailbox, and the limit of domains in Resend does not matter. Newsletters are forbidden; a project that needs mass mail has an exception. Everything below is a proposal of the agent, except the number of mailboxes.
+
+- **One mailbox for a project (Ilya).** It is cheaper, and there are few emails now. Cost: the limit of about 2,000 messages a day and a possible block are common for automatic emails and letters from people. A second mailbox is for later, when there is more mail.
+- **From 1,500 a day only emails about access go out.** A late notification is better than a person who cannot sign in.
+- **The mailbox agrees through OAuth, no domain-wide delegation.** Google limits delegation by scope, not by mailbox, so a leak would open the mail of the whole Workspace. A leaked token opens one mailbox, for one scope. Cost: the token stops when the password of the mailbox changes, and delegation does not have this problem. So there is a check every day.
+- **Resend is a warning in `whiskers check`.** Live projects use it by the old rule, and an update must not stop their releases. It becomes an error in a later version, when the live projects have moved.
+
+Cost: a paid Workspace user for each project, a daily limit, no protection from repeats and no reports about letters that did not arrive. The API protects from repeats itself, and the notices are in the sending mailbox.
+
+## 2026-12-26: Every project has an admin MCP server that sends letters (Ilya)
+
+The owner talks to users from the same place where an agent works, without copying addresses by hand. A project can have an exception. Everything below is a proposal of the agent.
+
+- **A separate server.** Tools for the team are never one mistake away from the users of the public server.
+- **Two steps, `prepare_email` and `send_email`.** With a preview as an option of one tool, an agent can forget it or change the text after it. Now the letter that was shown is the letter that goes out. This does not prove that a person said yes: the client can be set to always ask.
+
+Not decided: the address of this server. `whiskers check` does not look for the server yet.
+
 ## 2026-12-26: What the first releases on App Hosting taught
 
 Everything here is a proposal of the agent, except the language of command line tools.

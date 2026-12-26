@@ -169,7 +169,7 @@ test('stack: the backend is in Go, a live one in TypeScript is a warning', () =>
   put(dir, 'apps/api/go.mod', 'module demo/api\n\nrequire github.com/jackc/pgx/v5 v5.12.0\n');
   assert.match(errors(dir, 'stack')[0].message, /pgx: the database is Firestore/);
   put(dir, 'apps/api/go.mod', 'module demo/api\n\nrequire github.com/sendgrid/sendgrid-go v3.16.1+incompatible\n');
-  assert.match(errors(dir, 'emails')[0].message, /Resend/);
+  assert.match(errors(dir, 'emails')[0].message, /Gmail API/);
 
   const old = project({ platforms: 'api,mcp' }, { dependencies: { '@nestjs/core': '12' }, scripts: { check: 'x' } });
   put(old, 'apps/mcp/package.json', { dependencies: { '@modelcontextprotocol/sdk': '1' } });
@@ -1015,7 +1015,22 @@ test('firebase and sentry: the client SDK is only for Analytics, errors go to Se
   assert.equal(errors(dir, 'stack').filter((f) => /posthog|bugsnag/.test(f.message)).length, 2);
 });
 
-test('emails: only Resend, and Firebase sends nothing itself', () => {
+test('emails: Resend in a live project is a warning, not an error', () => {
+  const found = (dir) => checkProject(dir).filter((f) => f.rule === 'emails');
+  const levels = (dir) => found(dir).map((f) => f.level);
+  const node = project({ platforms: 'api' }, { dependencies: { '@nestjs/core': '12', resend: '6' }, scripts: { check: 'x' } });
+  assert.deepEqual(levels(node), ['warning']);
+  const go = project({ platforms: 'api' });
+  put(go, 'apps/api/go.mod', 'module x\n\nrequire github.com/resend/resend-go/v3 v3.1.0\n');
+  put(go, 'apps/api/mail.go', `const endpoint = "https://api.${'resend'}.com/emails"`);
+  assert.deepEqual(levels(go), ['warning']);
+  put(go, 'apps/api/go.mod', 'module x\n');
+  assert.equal(found(go)[0].file, 'apps/api/mail.go');
+  put(go, 'apps/api/mail.go', 'const endpoint = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"');
+  assert.deepEqual(levels(go), []);
+});
+
+test('emails: only the Gmail API, and Firebase sends nothing itself', () => {
   const dir = project({ platforms: 'api' }, { dependencies: { '@nestjs/core': '12', resend: '6' }, scripts: { check: 'x' } });
   const url = `https://identitytoolkit.googleapis.com/v1/accounts${':sendOob'}Code`; // in two parts, or the check finds this file too
   put(dir, 'src/ok.ts', `post('${url}', { requestType: 'PASSWORD_RESET', returnOobLink: true })`);

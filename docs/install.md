@@ -13,7 +13,7 @@ The project check is the `design:check` script in `package.json`. The `design`, 
 Without a dependency, with a pinned version:
 
 ```json
-"design:check": "npx --yes @eternity-cat/whiskers@1.5.0 detect src"
+"design:check": "npx --yes @eternity-cat/whiskers@1.6.0 detect src"
 ```
 
 Or as a dependency:

@@ -1,8 +1,17 @@
 # Project handoff
 
-Updated: 26.12.2026. The last released version is 1.4.0. Version 1.5.0 is on `main` and waits for the tag, which Ilya sets.
+Updated: 26.12.2026. The last released version is 1.5.0.
 
-## After the first releases on App Hosting, 26.12.2026 (version 1.5.0, not released yet)
+## Email through the Gmail API, 26.12.2026 (version 1.6.0)
+
+The rule `emails` now asks for the Gmail API instead of Resend, for all emails, with one mailbox for a project. The new rule `admin-mcp` asks for a second MCP server for the owner that sends letters in two steps. The setup is in `skills/new/email.md`, the reasons are in [decisions.md](decisions.md). `whiskers check` has a new warning for a project that sends through Resend. It is not an error, so releases do not stop.
+
+- Checked by tests: the check of `emails`.
+- Checked on real projects: the old and the new `whiskers check` were compared on 13 projects. The only new finding is the warning about Resend.
+- Not checked: sending through Gmail in a live project, and whether normal users see a warning at sign-in when the app is External and asks our mailbox for a Gmail scope. Correct `email.md` after the first project has done it.
+- Not decided: the address of the admin MCP server. `whiskers check` does not look for this server.
+
+## After the first releases on App Hosting, 26.12.2026 (version 1.5.0)
 
 New in the rules: pictures and fonts are ready before the release, and command line tools are native. The reasons are in [decisions.md](decisions.md). `whiskers site` adds a script that makes smaller copies of pictures, `deploy-web.yml` checks the domain of the project and does not look for pnpm, and the skill `new` creates the bucket for the source.
 
@@ -120,7 +129,6 @@ The skill `copy`, the rule `writing`, `whiskers text` and the text hook are read
 
 ## Next step
 
-1. Release 1.5.0: the tag.
-2. Italic word in a headline (WH-V09) in render mode.
-3. Run `whiskers figma` on 2–3 real designs (needs `FIGMA_TOKEN`) and tune the thresholds.
-4. Repeat the skill check on 3–5 tasks of different types: an app screen, a pricing page, an edit of an existing page.
+1. Italic word in a headline (WH-V09) in render mode.
+2. Run `whiskers figma` on 2–3 real designs (needs `FIGMA_TOKEN`) and tune the thresholds.
+3. Repeat the skill check on 3–5 tasks of different types: an app screen, a pricing page, an edit of an existing page.

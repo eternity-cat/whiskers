@@ -105,10 +105,23 @@ function connectPlugin(dir, log) {
   log('updated .claude/settings.json: whiskers is enabled');
 }
 
+/** Only the version changes: the rest of the command and the formatting of the file belong to the project. */
+function updateDetector(file, name, log) {
+  const text = readFileSync(file, 'utf8');
+  const next = text.replace(/("design:check"\s*:\s*"[^"\n]*@eternity-cat\/whiskers@)(\d+\.\d+\.\d+)(?=[\s"])/g, (all, before, version) =>
+    compareVersions(version, DETECTOR.version) < 0 ? before + DETECTOR.version : all,
+  );
+  if (next === text) return;
+  write(file, next);
+  log(`"design:check" in ${name} uses the detector ${DETECTOR.version}`);
+}
+
 /** "design:check" goes to the first package with a web framework. */
 function addDesignCheck(dir, log) {
   const files = packageFiles(dir);
-  if (files.some((f) => readJsonFile(join(dir, f)).scripts?.['design:check'])) return;
+  const ready = files.filter((f) => readJsonFile(join(dir, f)).scripts?.['design:check']);
+  for (const f of ready) updateDetector(join(dir, f), f, log);
+  if (ready.length) return;
   // Only real dependencies count: an API may have vite among its test tools.
   const web = ['next', 'astro'].map((d) => files.find((f) => d in (readJsonFile(join(dir, f)).dependencies ?? {}))).find(Boolean);
   if (!web) return log('no web package yet: run `whiskers sync` again after you create it, to get "design:check"');

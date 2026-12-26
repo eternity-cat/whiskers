@@ -1084,3 +1084,98 @@ test('one version in the plugin, the framework and the detector', () => {
   );
   assert.equal(new Set(versions).size, 1, versions.join(', '));
 });
+
+test('the git hook may be called from the hooks of the project', () => {
+  const dir = project();
+  const call = '#!/bin/sh\n.githooks/pre-push "$@" || exit 1\n';
+  const found = () => checkProject(dir).filter((f) => f.rule === 'push-main');
+  git(dir, 'config', '--unset', 'core.hooksPath');
+  put(dir, '.git/hooks/pre-push', '#!/bin/sh\n# .githooks/pre-push is not called\ngit lfs pre-push "$@"\n');
+  assert.equal(found().length, 1);
+  put(dir, '.git/hooks/pre-push', call);
+  assert.deepEqual(found(), []);
+  const lines = [];
+  sync(dir, (line) => lines.push(line));
+  assert.deepEqual(lines, []);
+  assert.throws(() => git(dir, 'config', 'core.hooksPath'));
+
+  git(dir, 'config', 'core.hooksPath', '.husky/_');
+  assert.equal(found().length, 1);
+  put(dir, '.husky/pre-push', call);
+  assert.deepEqual(found(), []);
+});
+
+test('sync moves only the version of the detector in "design:check"', () => {
+  const dir = project();
+  const command = (version) => `npx --yes @eternity-cat/whiskers@${version} detect src --taste own.json`;
+  const text = (version) => `{ "name": "x",\n    "scripts": { "check": "x", "prepare": "x", "design:check": "${command(version)}" } }\n`;
+  put(dir, 'package.json', text('1.0.1'));
+  sync(dir);
+  assert.equal(get(dir, 'package.json'), text(DETECTOR.version));
+  put(dir, 'package.json', text('99.0.0'));
+  sync(dir);
+  assert.equal(get(dir, 'package.json'), text('99.0.0'));
+});
+
+test('github: a job that calls another workflow has no environment', () => {
+  const dir = project({ platforms: 'api' });
+  const found = (job) => {
+    put(dir, '.github/workflows/x.yml', `on:\n  push:\n    tags: ['v[0-9]+.[0-9]+.[0-9]+']\npermissions:\n  contents: read\njobs:\n  a:\n${job}`);
+    return errors(dir, 'github').map((f) => f.message);
+  };
+  const call = '    permissions:\n      id-token: write\n    uses: ./.github/workflows/y.yml\n';
+  assert.deepEqual(found(call), []);
+  assert.match(found(`${call}    with:\n      region: \${{ vars.REGION }}\n`).join(), /passes vars\.REGION/);
+  assert.match(found('    permissions:\n      id-token: write\n    steps:\n      - uses: actions/checkout@v5\n').join(), /without `environment/);
+});
+
+test('setup-node@v5 does not look for pnpm on the runner', () => {
+  const dir = project({}, { ...web, packageManager: 'pnpm@12.0.0' });
+  const found = (steps) => {
+    put(dir, '.github/workflows/x.yml', `on:\n  push:\n    tags: ['v[0-9]+.[0-9]+.[0-9]+']\npermissions:\n  contents: read\njobs:\n  a:\n    steps:\n${steps}`);
+    return errors(dir, 'release-by-tag').length;
+  };
+  const node = '      - uses: actions/setup-node@v5\n        with:\n          node-version: 24\n';
+  assert.equal(found(node), 1);
+  assert.equal(found(`${node}          package-manager-cache: false\n`), 0);
+  assert.equal(found(`      - uses: pnpm/action-setup@v4\n${node}`), 0);
+  assert.equal(found(node.replace('@v5', '@v6')), 0);
+  edit(dir, () => {});
+  put(dir, 'package.json', { ...JSON.parse(get(dir, 'package.json')), packageManager: 'npm@11.0.0' });
+  assert.equal(found(node), 0);
+});
+
+test('stack: pictures and fonts are ready before the release', async () => {
+  const dir = project({ domain: 'demo.com' });
+  const found = () =>
+    checkProject(dir)
+      .filter((f) => /next\/image|next\/font/.test(f.message))
+      .map((f) => [f.level, f.file]);
+  put(dir, 'src/app/page.tsx', "import Image from 'next/image';\nimport { Inter } from 'next/font/google';\n");
+  put(dir, 'next.config.ts', 'export default { images: { unoptimized: false } };\n');
+  assert.deepEqual(found(), [
+    ['warning', 'src/app/page.tsx'],
+    ['warning', 'src/app/page.tsx'],
+  ]);
+  put(dir, 'src/app/page.tsx', "import Image from 'next/image';\nimport localFont from 'next/font/local';\n");
+  put(dir, 'next.config.ts', "export default { images: { loader: 'custom', loaderFile: './src/lib/image-loader.ts' } };\n");
+  assert.deepEqual(found(), []);
+
+  addSite(dir, dir, () => {});
+  assert.match(get(dir, 'scripts/images.mjs'), /src\/lib\/image-widths\.json/);
+  const load = get(dir, 'src/lib/image-loader.ts').match(/return (.*);/)[1];
+  const loader = new Function('src', 'width', `return ${load}`);
+  assert.equal(loader('/images/a/b.png', 640), '/resized/images/a/b.png-640.webp');
+  for (const src of ['/images/logo.svg', '/_next/static/media/a.png', 'https://demo.com/images/a.png']) assert.equal(loader(src, 640), src);
+});
+
+test('the workflow of the site checks its own domain', () => {
+  const step = (options) => get(project({ preset: 'site', ...options }), '.github/workflows/deploy-web.yml');
+  assert.match(step({ domain: 'demo.com' }), /domain="demo\.com"/);
+  assert.match(step({}), /domain="" /);
+  assert.match(step({}), /package-manager-cache: false/);
+});
+
+test('stack: a command line tool is native', () => {
+  assert.match(get(project({ platforms: 'web,cli' }), 'AGENTS.md'), /cli: native for each system: Swift on macOS, C# on Windows/);
+});

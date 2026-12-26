@@ -1,8 +1,25 @@
 # Project handoff
 
-Updated: 24.12.2026. The repository was recreated with a clean history, translated to English and opened under the MIT license. Version 1.1.0.
+Updated: 26.12.2026. The last released version is 1.4.0. Version 1.5.0 is on `main` and waits for the tag, which Ilya sets.
 
-## The web on Firebase App Hosting, 25.12.2026 (version 1.4.0, not released yet)
+## After the first releases on App Hosting, 26.12.2026 (version 1.5.0, not released yet)
+
+New in the rules: pictures and fonts are ready before the release, and command line tools are native. The reasons are in [decisions.md](decisions.md). `whiskers site` adds a script that makes smaller copies of pictures, `deploy-web.yml` checks the domain of the project and does not look for pnpm, and the skill `new` creates the bucket for the source.
+
+`whiskers check`:
+
+- new warnings: `next/image` without a loader, `next/font/google`;
+- new error: `setup-node@v5` in a pnpm project on a runner without pnpm, because this job always fails;
+- no more false findings: `id-token` in a job that calls another workflow, and a git hook that is called from the project's own `pre-push` (Git LFS, husky).
+
+`whiskers sync` now also moves the version of the detector in `design:check`.
+
+- Checked by tests: all of the above.
+- Checked on real projects: the old and the new `whiskers check` were compared on 12 projects. There are no new errors, except that the block in `AGENTS.md` needs `whiskers sync`. The script for pictures ran on 19 real pictures. Its approach, the bucket, `package-manager-cache` and the check of the domain work in live releases.
+- Not checked: `deploy-web.yml` from the template as a whole, and the commands for the bucket on a new project.
+- Not done: `whiskers build` is only in the plugin, not in the npm package.
+
+## The web on Firebase App Hosting, 25.12.2026 (version 1.4.0)
 
 The rule `stack` now asks for Firebase App Hosting instead of Cloud Run for the site, the web app and the admin panel. `whiskers site` adds `apphosting.yaml` and the backend in `firebase.json` instead of a `Dockerfile`, `deploy-web.yml` deploys the source with the Firebase CLI, and `whiskers check` reports a web workflow that deploys to Cloud Run and a site without `apphosting.yaml`.
 
@@ -10,7 +27,7 @@ The rule `domains` now separates the site (`web`, `project.com`) and the web app
 
 - Checked by tests: the files that `whiskers site` adds and the checks of `stack` and `domains`.
 - Checked on a real project: a deploy from GitHub with the Firebase CLI and Workload Identity.
-- Not checked: the new `deploy-web.yml` itself, the step with `SENTRY_RELEASE`, the build with the token from Secret Manager.
+- Not checked: the step with `SENTRY_RELEASE`, the build with the token from Secret Manager.
 
 ## Backend in Go, 25.12.2026 (version 1.3.0)
 
@@ -103,7 +120,7 @@ The skill `copy`, the rule `writing`, `whiskers text` and the text hook are read
 
 ## Next step
 
-1. Release the framework: raise the version in all places, then the tag.
+1. Release 1.5.0: the tag.
 2. Italic word in a headline (WH-V09) in render mode.
 3. Run `whiskers figma` on 2–3 real designs (needs `FIGMA_TOKEN`) and tune the thresholds.
 4. Repeat the skill check on 3–5 tasks of different types: an app screen, a pricing page, an edit of an existing page.

@@ -9,7 +9,8 @@
     "ios": "Swift, SwiftUI, XcodeGen",
     "macos": "Swift, SwiftUI, XcodeGen",
     "windows": "WinUI 3, C#",
-    "android": "Kotlin, Jetpack Compose"
+    "android": "Kotlin, Jetpack Compose",
+    "cli": "native for each system: Swift on macOS, C# on Windows"
   },
   "otherWeb": ["astro", "nuxt", "@remix-run/react", "@sveltejs/kit", "gatsby", "@angular/core"],
   "otherQuery": ["swr", "@apollo/client", "@reduxjs/toolkit", "urql"],

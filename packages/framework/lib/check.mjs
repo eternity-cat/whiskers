@@ -64,6 +64,7 @@ export function checkProject(dir) {
   if (pkg && script && !JSON.parse(pkg).scripts?.[script])
     add('no-ci-tests', 'error', 'package.json', `no "${script}" script, but project.json says the check is \`${p.check}\``);
 
+  const usesPnpm = Boolean(pkg) && /^pnpm@/.test(JSON.parse(pkg).packageManager ?? '');
   let usesReady = false;
   const wfDir = join(dir, '.github/workflows');
   for (const name of existsSync(wfDir)
@@ -97,8 +98,25 @@ export function checkProject(dir) {
       const apple = p.platforms.some((x) => x === 'ios' || x === 'macos') && appleProblem(job, APPLE);
       if (apple) add('apple-sdk', apple.level, `${file}:${job.line}`, `the job "${job.name}" ${apple.message}`);
       const uses = job.text.match(/\bsecrets\.(?!GITHUB_TOKEN\b)\w+|\bvars\.\w+|id-token:\s*write/)?.[0];
-      if (uses && jobKey(job, 'environment') === undefined)
+      // GitHub does not allow `environment` in a job that calls another workflow: the jobs there have it, and this one only passes the permission on.
+      if (jobKey(job, 'uses') !== undefined) {
+        const passed = job.text.match(/\bsecrets\.(?!GITHUB_TOKEN\b)\w+|\bvars\.\w+/)?.[0];
+        if (passed)
+          add(
+            'github',
+            'error',
+            `${file}:${job.line}`,
+            `the job "${job.name}" passes ${passed} to another workflow, but it cannot read the environment \`production\`; read it in the jobs of that workflow`,
+          );
+      } else if (uses && jobKey(job, 'environment') === undefined)
         add('github', 'error', `${file}:${job.line}`, `the job "${job.name}" uses ${uses} without \`environment: production\``);
+      if (/actions\/setup-node@v5\b/.test(job.text) && usesPnpm && !/package-manager-cache:\s*['"]?false|pnpm\/action-setup|corepack enable/.test(job.text))
+        add(
+          'release-by-tag',
+          'error',
+          `${file}:${job.line}`,
+          `the job "${job.name}" fails in setup-node@v5: it looks for pnpm, which the runner does not have; set \`package-manager-cache: false\``,
+        );
       if (/\bvars\./.test(jobKey(job, 'if') ?? ''))
         add(
           'github',
@@ -127,6 +145,7 @@ export function checkProject(dir) {
 
   checkGit(dir, add);
   checkStack(dir, p, files, read, add);
+  checkPictures(dir, files ?? [], read, add);
   checkFirebase(p, files, read, add);
   checkEmails(dir, files, read, add);
   checkDomains(p, files, read, add);
@@ -199,6 +218,30 @@ function checkStack(dir, p, files, read, add) {
   for (const { f, deps } of next) if (!('typescript' in deps)) add('stack', 'error', f, 'Next.js without TypeScript');
   if (next.length && !packages.some((x) => '@tanstack/react-query' in x.deps))
     add('stack', 'warning', next[0].f, 'no @tanstack/react-query; needed as soon as the browser loads server data');
+}
+
+/** What the small server of App Hosting should not do on a visit, and what should not be downloaded during a release. */
+function checkPictures(dir, files, read, add) {
+  const apps = packageFiles(dir)
+    .filter((f) => 'next' in (JSON.parse(read(f)).dependencies ?? {}))
+    .map((f) => dirname(f))
+    .sort((a, b) => b.length - a.length);
+  const seen = { image: new Map(), font: new Map() };
+  for (const f of files) {
+    if (!/\.[jt]sx?$/.test(f)) continue;
+    const app = apps.find((a) => a === '.' || f.startsWith(`${a}/`));
+    const text = app !== undefined && read(f);
+    if (!text) continue;
+    if (/\bfrom\s+['"]next\/image['"]/.test(text) && !seen.image.has(app)) seen.image.set(app, f);
+    if (/\bfrom\s+['"]next\/font\/google['"]/.test(text) && !seen.font.has(app)) seen.font.set(app, f);
+  }
+  for (const [app, f] of seen.image) {
+    const config = files.find((x) => dirname(x) === app && /(^|\/)next\.config\.\w+$/.test(x));
+    if (!/\bloaderFile\b/.test((config && read(config)) || ''))
+      add('stack', 'warning', f, 'next/image without a `loaderFile`: make smaller copies during the build, see app-hosting.md in the skill `new`');
+  }
+  for (const f of seen.font.values())
+    add('stack', 'warning', f, 'next/font/google downloads the font during the build, and a failed download stops the release; use next/font/local');
 }
 
 /** Signs of a client Firebase SDK other than Analytics (and Messaging on Android): [file name, text]. `firebase-admin` is the server one and is fine. */

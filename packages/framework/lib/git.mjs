@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, resolve, sep } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { readJsonFile, write, writeJson } from './files.mjs';
 import { ROOT } from './rules.mjs';
 
@@ -28,6 +28,20 @@ function ownHooks(dir) {
   return existsSync(at) ? readdirSync(at).filter((f) => !f.endsWith('.sample') && !f.startsWith('.')) : [];
 }
 
+/** The project keeps its hooks in another place, for example for Git LFS or husky, and its own pre-push calls ours. */
+function callsOurs(dir, path) {
+  const folders = path
+    ? [resolve(dir, path), dirname(resolve(dir, path))] // husky: the setting is .husky/_, the files of the project are in .husky
+    : [join(resolve(dir, git(dir, 'rev-parse', '--git-common-dir')), 'hooks')];
+  return folders.some((at) => {
+    const file = join(at, 'pre-push');
+    if (!existsSync(file)) return false;
+    return readFileSync(file, 'utf8')
+      .split('\n')
+      .some((line) => !line.trim().startsWith('#') && line.includes(HOOK));
+  });
+}
+
 /** A git hook, not an agent hook: it works the same in Claude Code, Codex, other agents and a plain terminal. */
 export function protectMain(dir, log) {
   const own = textOf(dir, HOOK);
@@ -39,9 +53,13 @@ export function protectMain(dir, log) {
   chmodSync(join(dir, HOOK), 0o755);
   if (!isRepo(dir)) return;
   const path = git(dir, 'config', 'core.hooksPath');
+  if (path !== HOOKS && callsOurs(dir, path)) return;
   if (path && path !== HOOKS) return log(`git hooks of this project are in ${path}: call ${HOOK} from its pre-push (not changed)`);
   const old = path ? [] : ownHooks(dir);
-  if (old.length) return log(`.git/hooks has its own ${old.join(', ')}: git would stop running them, so ${HOOK} is not turned on (not changed)`);
+  if (old.length)
+    return log(
+      `.git/hooks has its own ${old.join(', ')}: git would stop running them, so ${HOOK} is not turned on: call it from .git/hooks/pre-push (not changed)`,
+    );
   if (!path) git(dir, 'config', 'core.hooksPath', HOOKS);
   const file = join(dir, 'package.json');
   if (!existsSync(file)) return;
@@ -82,8 +100,9 @@ export function checkGit(dir, add) {
   const path = git(dir, 'config', 'core.hooksPath');
   if (text === null) add('push-main', 'error', HOOK, 'missing; run `whiskers sync`');
   else if (text.includes('From Whiskers:') && text !== template(HOOK)) add('push-main', 'error', HOOK, 'out of date or edited by hand; run `whiskers sync`');
-  if (!path) add('push-main', 'error', HOOK, 'git does not run it in this clone; run `whiskers sync`');
-  else if (path !== HOOKS) add('push-main', 'warning', HOOK, `git hooks of this project are in ${path}; call it from the pre-push there`);
+  const called = path === HOOKS || callsOurs(dir, path);
+  if (!called && !path) add('push-main', 'error', HOOK, 'git does not run it in this clone; run `whiskers sync`');
+  else if (!called) add('push-main', 'warning', HOOK, `git hooks of this project are in ${path}; call it from the pre-push there`);
 
   if (!ignored(dir)) add('worktree', 'error', '.gitignore', `${WORKTREES}/ is not ignored; run \`whiskers sync\``);
   const [main, ...others] = (git(dir, 'worktree', 'list', '--porcelain') ?? '')

@@ -2,17 +2,21 @@
 
 `whiskers site <folder of the app>` adds the files below and does not overwrite anything. `project.json` must have `domain`.
 
-| File                           | What it does                                                            |
-| ------------------------------ | ----------------------------------------------------------------------- |
-| `src/lib/site.ts`              | The name, the address and the list of all public pages. Edit this one   |
-| `src/lib/json-ld.tsx`          | Structured data, and the description of the organization for every page |
-| `src/app/sitemap.ts`           | `/sitemap.xml` from the list                                            |
-| `src/app/llms.txt/route.ts`    | `/llms.txt` from the list                                               |
-| `src/app/robots.ts`            | `/robots.txt`, open to everyone                                         |
-| `src/app/opengraph-image.tsx`  | The picture for links, a plain card until there is a mockup             |
-| `src/lib/releases.ts`          | Reads `docs/releases/v*.md` during the build                            |
-| `src/app/releases`             | The page `/releases`, only its structure                                |
-| `src/app/releases.md/route.ts` | The same as Markdown                                                    |
+| File                           | What it does                                                             |
+| ------------------------------ | ------------------------------------------------------------------------ |
+| `src/lib/site.ts`              | The name, the address and the list of all public pages. Edit this one    |
+| `src/lib/json-ld.tsx`          | Structured data, and the description of the organization for every page  |
+| `src/app/sitemap.ts`           | `/sitemap.xml` from the list                                             |
+| `src/app/llms.txt/route.ts`    | `/llms.txt` from the list                                                |
+| `src/app/robots.ts`            | `/robots.txt`, open to everyone                                          |
+| `src/app/opengraph-image.tsx`  | The picture for links, a plain card until there is a mockup              |
+| `src/lib/releases.ts`          | Reads `docs/releases/v*.md` during the build                             |
+| `src/app/releases`             | The page `/releases`, only its structure                                 |
+| `src/app/releases.md/route.ts` | The same as Markdown                                                     |
+| `scripts/images.mjs`           | Makes smaller copies of the pictures in `public/images` before the build |
+| `src/lib/image-*`              | Give these copies to `next/image`                                        |
+
+How to connect the pictures: [app-hosting.md](app-hosting.md#4-pictures-and-fonts).
 
 The folder also gets `apphosting.yaml`, and the site is added to `firebase.json` in the root. Do not put `docs` into `ignore` of `firebase.json`: without `docs/releases` the page `/releases` would be empty. How to create the backend: [app-hosting.md](app-hosting.md).
 

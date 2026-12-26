@@ -2,6 +2,17 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-26: What the first releases on App Hosting taught
+
+Everything here is a proposal of the agent, except the language of command line tools.
+
+- **Pictures are made smaller during the build.** The optimizer of Next.js does it on the first visit. On a server with 512 MiB a page with dozens of pictures took all the memory, and a part of the pictures did not load. Cost: a longer build, and WebP only, so pictures can be about a fifth heavier than AVIF.
+- **Font files are in the repository.** `next/font/google` downloads them during the build, and one release failed on it. The same build passed a minute later. Cost: the project updates the font itself.
+- **Both are warnings.** Live sites work as they are, and an update must not stop them.
+- **The bucket for the source is made in the setup.** The deploy account may not create buckets, and a backend that was built from GitHub before has none.
+- **The workflow checks the domain of the project.** The address at `hosted.app` can be switched off, and then a good release ends in a failed run.
+- **A command line tool is native (Ilya, 2026-12-25):** Swift on macOS, C# on Windows. Linux was not decided, so the rule says to ask.
+
 ## 2026-12-25: The site and the web app are separate (Ilya)
 
 The public site is on `project.com`, the web app on `app.project.com`. The addresses were in the first set of rules, but nothing said that they are two apps, and in some projects the product lived in the site under `/app` or `/dashboard`.

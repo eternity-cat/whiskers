@@ -10,9 +10,11 @@ Code, comments, docs, commit messages and release notes are in English. Localize
 
 ## stack: One stack for every project
 
-Infrastructure: Google Cloud and Firebase, with Sentry for errors and speed. Web: Next.js in TypeScript on Firebase App Hosting, not Cloud Run or Vercel, with TanStack Query for server data in the browser. Backend: Go on Cloud Run. The API and the MCP server are separate services, not route handlers of Next.js, on the standard library (`net/http`, `log/slog`) without a web framework. Database: Firestore, the API works with it through the Admin SDK; no SQL database and no ORM. macOS and iOS: Swift. Windows: WinUI 3 and C#. Android: Kotlin. No cross-platform frameworks for apps. Do not bring in another framework, database or hosting without the owner's decision in `docs/decisions.md`.
+Infrastructure: Google Cloud and Firebase, with Sentry for errors and speed. Web: Next.js in TypeScript on Firebase App Hosting, not Cloud Run or Vercel, with TanStack Query for server data in the browser. Backend: Go on Cloud Run. The API and the MCP server are separate services, not route handlers of Next.js, on the standard library (`net/http`, `log/slog`) without a web framework. Database: Firestore, the API works with it through the Admin SDK; no SQL database and no ORM. macOS and iOS: Swift. Windows: WinUI 3 and C#. Android: Kotlin. A command line tool is native too: Swift on macOS, C# on Windows; for Linux ask the owner. No cross-platform frameworks for apps. Do not bring in another framework, database or hosting without the owner's decision in `docs/decisions.md`.
 
 A live backend in another language keeps working and gets fixes in its own language until the owner asks to rewrite it. New services are in Go.
+
+The web server has little memory and does no heavy work. Smaller copies of pictures are made during the build, not by the image optimizer of Next.js on the first visit. Font files are in the repository (`next/font/local`), because `next/font/google` downloads them during the build, and a failed download stops the release.
 
 ## firebase: Clients reach Firebase only through the API
 

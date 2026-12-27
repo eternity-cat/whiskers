@@ -28,7 +28,7 @@ What does not need motion: text that a person came to read, blocks that only app
 
 ## Limits
 
-- An answer to a press starts at once, with no fade in, and settles in 80-200 ms. A panel, a dialog, a change of place: 200-400 ms. Only the signature motion may be longer. Leaving takes about 300 ms, not 200: a thing that goes away too fast feels cut off.
+- An answer to a press starts at once, with no fade in, and settles in 80-200 ms. A panel, a dialog, a change of place: 200-400 ms. Only the signature motion may be longer. Leaving is faster than coming, about 200 ms.
 - What a person does many times a day, or starts from the keyboard, is quick or does not move at all. Nobody waits for the end of an animation to do the next thing.
 - What moves or changes its size ends with a small bounce: it goes about 4% too far and comes back. Color and opacity never go past their end value.
 - What opened from a button closes back into it, on the same side.

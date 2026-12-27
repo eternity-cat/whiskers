@@ -23,10 +23,10 @@ Pairs of made-up screens and controls, one thing changed, the sides mixed. A rul
 | A quiet menu and space, or frames, lines and panels          | 20 of 20 for the quiet one         | `design`                       |
 | A pressed button darker and smaller, or only darker          | 20 of 20 for darker and smaller    | `design`, `interaction.md`     |
 | A small bounce at the end, or an even stop                   | 20 of 20 for the bounce            | `motion`                       |
-| Leaving in 200 ms, or in 300 ms                              | 18 of 20 for 300 ms                | `motion`, replaces "faster"    |
+| Leaving in 200 ms, or in 300 ms                              | 2, then 20 of 20 for 200 ms        | `motion`, the last round       |
 | Three sizes of text, or five                                 | 0, then 3, then 19 of 20 for three | `design`, chosen by Ilya after |
 
-In the first round of the bounce 4 pairs were broken and got "no difference"; the table has the second round. In the first round of the sizes the large numbers were also smaller, so it was not fair. It is not certain that the second round already had the corrected pairs. The answers disagree, so Ilya chose three sizes directly, and this is the weakest of the six. The judge knew the questions in all repeated rounds.
+In the first round of the bounce 4 pairs were broken and got "no difference"; the table has the second round. In the first round of the sizes the large numbers were also smaller, so it was not fair. It is not certain that the second round already had the corrected pairs. The answers disagree, so Ilya chose three sizes directly. The two rounds about leaving are opposite too; Ilya went through it again to replace the first answer, so the last round counts. These two are the weakest of the six. The judge knew the questions in all repeated rounds.
 
 ## 2026-12-26: All email goes through the Gmail API (Ilya)
 

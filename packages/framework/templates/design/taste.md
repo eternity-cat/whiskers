@@ -23,6 +23,13 @@
 - Text:
 - Accent and what it is spent on:
 
+## Sample sites
+
+<!-- 3-5 sites the person likes, with links. For pages that present a product: study one, do not copy it. -->
+
+- Likes, and what exactly:
+- Does not like, and why:
+
 ## Motion
 
 - Character:

@@ -1,6 +1,6 @@
 # Project handoff
 
-Updated: 27.12.2026. The last released version is 1.8.0.
+Updated: 27.12.2026. The last released version is 1.8.1.
 
 ## Pages that present a product, 27.12.2026 (version 1.8.0)
 
@@ -26,7 +26,8 @@ The rule `emails` now asks for the Gmail API instead of Resend, for all emails, 
 
 - Checked by tests: the check of `emails`.
 - Checked on real projects: the old and the new `whiskers check` were compared on 13 projects. The only new finding is the warning about Resend.
-- Not checked: sending through Gmail in a live project, and whether normal users see a warning at sign-in when the app is External and asks our mailbox for a Gmail scope. Correct `email.md` after the first project has done it.
+- Checked in live projects, as their agents reported: sending through Gmail, the sign-in of the mailbox with the warning "unverified app", and that a retry with the same key sends no second letter. `email.md` is corrected after that in version 1.8.1.
+- Not checked: whether normal users see a warning at sign-in when the app is External and asks our mailbox for a Gmail scope, and the counter of emails at its limit.
 - Not decided: the address of the admin MCP server. `whiskers check` does not look for this server.
 
 ## After the first releases on App Hosting, 26.12.2026 (version 1.5.0)

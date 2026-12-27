@@ -20,6 +20,13 @@ export { staticRules } from "./rules/index.js";
 export { compareFacts, type FactDiff } from "./text/facts.js";
 export { renderFindings, renderRules } from "./render/index.js";
 export {
+  compareContents,
+  pageContents,
+  parseContents,
+  type ContentsChange,
+  type PageContents,
+} from "./render/contents.js";
+export {
   fetchFigma,
   figmaFindings,
   figmaRules,

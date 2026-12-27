@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Warm bread</title>
+    <meta name="description" content="Bread to your door" />
+    <script type="application/ld+json">{ "@type": "Bakery", "name": "Warm bread" }</script>
+  </head>
+  <body>
+    <h1>Bread that is still warm</h1>
+    <h2 id="delivery">Questions about delivery</h2>
+    <a href="/prices/">Prices</a> <a href="/terms">Terms</a>
+    <form action="/order" method="post">
+      <input type="hidden" name="token" value="secret-value" />
+      <label>Email <input type="email" name="email" required /></label>
+      <label>Phone <input type="tel" name="phone" autocomplete="tel" required /></label>
+      <button data-testid="order">Order for tomorrow</button>
+    </form>
+  </body>
+</html>

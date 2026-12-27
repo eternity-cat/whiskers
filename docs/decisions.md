@@ -2,6 +2,18 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-27: Ideas from six open design projects (Ilya)
+
+The agent read Hallmark, ui-ux-pro-max, taste-skill, ppt-master, diagram-design (all MIT) and archify (Apache 2.0) and proposed eight things. Ilya took all eight. The ideas are written in our own words; no code and no text is copied.
+
+- **Skills:** pictures of the real product instead of drawn ones, a review by an agent that does not know the plan, what a visitor looks for first, photos, diagrams and charts, and more rules about behavior (unsaved changes, dragging, maps, typing in Asian languages).
+- **Two new checks, `WH-U10` and `WH-U11`:** the headline or the first button below 1280×800, and a page that is empty without JavaScript. `WH-U05` and `WH-U06` now look at more widths and at large text, and `WH-U06` also finds text that goes under a picture. All of them are `P2`, so no live project stops.
+- **A new command, `whiskers contents`.** It compares a page before and after a redesign. It always ends with 0, because removing a link can be right.
+- **What we did not take:** ready themes, palettes and first screens, a ban on drawings, a limit of words. Themes give the same page to everyone, and the pages that won our blind test had many drawings. The projects themselves are not added to Whiskers.
+- **Not proven.** None of the six projects has a published blind comparison of its result. So this is good practice, not a fact about taste, and a sample that the person likes is still the first step.
+
+Cost: `whiskers render` opens the page at four more widths and once more without scripts, so a check of a real site is several seconds longer. A review with fresh eyes takes more time and tokens; a small change does not need it.
+
 ## 2026-12-27: A page that presents a product starts from a sample (Ilya)
 
 A new file in the skill `design`, `presentation.md`: first study one site that the person likes, then show the product large and with a working demo. Samples are in the taste file of the project, and `taste-init` asks for them.

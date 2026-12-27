@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Warm bread</title>
+  </head>
+  <body>
+    <a href="/prices">See the prices</a>
+    <h1>Bread that is still warm</h1>
+    <h2>How it gets to you</h2>
+    <form action="/order" method="post">
+      <input type="hidden" name="token" value="secret-value" />
+      <label>Email <input type="email" name="email" required /></label>
+      <button>Order for tomorrow</button>
+    </form>
+  </body>
+</html>

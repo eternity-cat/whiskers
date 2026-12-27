@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root { color-scheme: only light; }
+      body { margin: 0; padding: 0 0 24px; background: #ffffff; color: #22252b; font-family: sans-serif; }
+      .cover { height: 760px; background: #dfe5ea; }
+      h1 { margin: 0; padding: 24px; font-size: 40px; }
+      .button { display: inline-block; margin: 0 24px; padding: 12px 20px; background: #22252b; color: #ffffff; }
+      .story { position: relative; padding: 24px; height: 200px; }
+      .story p { margin: 0; width: 260px; }
+      .story img { position: absolute; left: 180px; top: 0; width: 100px; height: 160px; }
+      .wide { width: 14rem; margin: 24px; }
+      .reveal { opacity: 0; }
+      .almost { opacity: 0.001; }
+    </style>
+  </head>
+  <body>
+    <div class="cover"></div>
+    <h1>Bread that is still warm at your door</h1>
+    <a class="button" href="#order">Order for tomorrow</a>
+    <div class="story">
+      <p>The oven starts at four in the morning and the first loaf is ready at six.</p>
+      <img alt="A loaf" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' fill='%23c98f4e'/%3E%3C/svg%3E" />
+    </div>
+    <p class="wide">Rye, wheat and oat</p>
+    <div class="reveal">
+      <p>We bake in small batches, so a loaf never waits on a shelf. The flour comes from a mill forty kilometres away, and the baker knows the farmer by name.</p>
+    </div>
+    <div class="reveal almost">
+      <p>Orders close at nine in the evening. A courier brings the bread between seven and nine, and leaves it in the box at the gate if nobody is home.</p>
+    </div>
+    <script>
+      // Like animation libraries: the script starts after the page has loaded, and a part
+      // appears when a person scrolls to it.
+      const seen = new IntersectionObserver((entries) => {
+        for (const { isIntersecting, target } of entries) if (isIntersecting) target.style.opacity = 1;
+      });
+      addEventListener("load", () =>
+        setTimeout(() => document.querySelectorAll(".reveal").forEach((el) => seen.observe(el)), 200),
+      );
+    </script>
+  </body>
+</html>

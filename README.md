@@ -48,9 +48,10 @@ The plugin adds the `whiskers` command to Claude Code. Without the plugin run `b
 | `whiskers build [windows\|android]`                    | builds and tests these apps on the build computer                                                                                  |
 | `whiskers site`, `whiskers seo`                        | adds the files for search engines and AI agents, checks a live site                                                                |
 | `whiskers detect`, `whiskers render`, `whiskers figma` | look for templated design in code, on a page, in a Figma design; `detect` and `render` also show what breaks a page for its reader |
+| `whiskers contents`                                    | lists the links, forms, fields and headings of a page, and shows what is gone after a redesign                                     |
 | `whiskers text`                                        | finds template writing in any text and compares facts after an edit                                                                |
 
-The npm package `@eternity-cat/whiskers` has only the four commands of the detector: `detect`, `render`, `figma`, `text`.
+The npm package `@eternity-cat/whiskers` has only the five commands of the detector: `detect`, `render`, `contents`, `figma`, `text`.
 
 ## project.json
 

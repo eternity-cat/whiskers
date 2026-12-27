@@ -24,7 +24,7 @@ describe("problems of use on a rendered page", () => {
     const text = findings.map((f) => `${f.rule} ${f.message} ${f.excerpt}`);
     expect(text).toEqual(
       expect.arrayContaining([
-        expect.stringMatching(/WH-U05 .* at 390 px .*table/),
+        expect.stringMatching(/WH-U05 .* at 390 px.*table/),
         expect.stringMatching(/WH-U06 .*cut off.*badge/),
         expect.stringMatching(/WH-U06 .*Total 1,240 kg \/ Changed/),
         expect.stringMatching(/WH-U08 .*Weights are rounded/),
@@ -32,8 +32,31 @@ describe("problems of use on a rendered page", () => {
         expect.stringMatching(/WH-U04 .*stays light/),
       ]),
     );
-    // At 1440 px the table fits.
+    // At 1440 px the table fits. The other small widths are in the same finding.
     expect(text.filter((t) => t.startsWith("WH-U05"))).toHaveLength(1);
+  });
+
+  it("finds a bad first screen, covered text, large text that does not fit and a page that needs scripts", async () => {
+    const report = toReport(
+      await renderFindings(fixture("screen-broken.html")),
+    );
+    expect(report.signs).toEqual([]);
+    expect(report.failed).toBe(false);
+    const text = report.findings.map(
+      (f) => `${f.rule} ${f.message} ${f.excerpt}`,
+    );
+    expect(text).toHaveLength(4);
+    expect(text).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/WH-U05 .* at 320 px with large text .*Rye/),
+        expect.stringMatching(
+          /WH-U06 .*under a picture.* at every width .*oven/,
+        ),
+        expect.stringMatching(/WH-U10 2 .* at 1280 px .*Bread.*Order/),
+        // One hidden part has opacity 0, the other 0.001.
+        expect.stringMatching(/WH-U11 .*shows 147 of \d+ characters/),
+      ]),
+    );
   });
 
   it("finds nothing in a page that works on a phone and in the dark theme", async () => {

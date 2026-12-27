@@ -10,6 +10,7 @@ description: Reviews a finished page, a Figma design, a screenshot or a PR for s
 - Code: take the detector findings. If the project's `package.json` has a `design:check` script, run it: `npm run design:check` or `pnpm design:check`. If not, run `npx --no-install whiskers detect <folder> --json`. Do not run plain `whiskers` from npm (`npx whiskers` without `--no-install`): a different package has this name on npm. The detector is the `@eternity-cat/whiskers` package.
 - Figma design: if `FIGMA_TOKEN` is set, run `npx --no-install whiskers figma "<frame link>" --json` (or `npx --yes @eternity-cat/whiskers@<version> figma …`). The detector checks the signs with `figma: yes` in the catalog. Check the rest (`figma: no`) by hand, from a screenshot and the frame structure. Without a token, check the whole catalog by hand.
 - Screenshot: the detector does not read it. Go through the `catalog/rules/` catalog by hand.
+- A page in the browser or a screenshot: before you read the taste file and the code, write what the page is, for whom, what you can do there and what you saw first. If you made this page yourself, give this step to an agent that did not. If the answer is wrong, this is the first problem in the output.
 - In all cases read `design/taste.md` and `design/taste.json`. If the project allowed a sign with a reason, it is not a violation.
 
 ## How to score

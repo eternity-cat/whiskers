@@ -2,6 +2,16 @@
 
 Updated: 27.12.2026. The last released version is 1.8.1.
 
+## Eight ideas from other design projects, 27.12.2026 (not released)
+
+New files in the skill `design`: `pictures.md`, `charts.md`, `review.md`. New parts in `presentation.md`, `interaction.md`, `web.md` and in the skill `critique`. New checks `WH-U10` and `WH-U11`, more widths and covered text in `WH-U05` and `WH-U06`, the command `whiskers contents`. The reasons are in [decisions.md](decisions.md).
+
+- Implemented: all of the above.
+- Checked by tests: both new checks, large text, covered text and `whiskers contents`, on synthetic pages.
+- Checked on real pages: `whiskers render` on 28 public sites. `WH-U11` fired on four: three are drawn only by scripts, the fourth shows almost only empty places without them. The first version missed text that animation libraries send with opacity 0.001; it is fixed and tested. `WH-U10` fired on none, so its use on real pages is not confirmed. Some findings of `WH-U05` and `WH-U06` were compared with screenshots or measured and were right. Arrows and buttons over a strip gave false findings, and this is fixed.
+- Not checked: the new text of the skills on a real task, and `whiskers contents` on a real redesign (it ran only on two different public sites).
+- Known gaps: `WH-U06` does not see text under a CSS background picture, under a picture with transparent parts, or text that is covered as a whole. `whiskers contents` reads one page, right after it loads.
+
 ## Pages that present a product, 27.12.2026 (version 1.8.0)
 
 New file `skills/design/presentation.md`, a part about sample sites in the taste file and a question about them in `taste-init`. The reasons and the limits of the test are in [decisions.md](decisions.md).
@@ -84,9 +94,9 @@ The common rules, their commands, hooks and the skills `new`, `adopt` and `sync`
 
 | Part               | State                                                                                                                                                                                     |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Catalog            | 47 rules: 38 signs of a template (17 visual, 21 text), 9 problems of use                                                                                                                  |
+| Catalog            | 49 rules: 38 signs of a template (17 visual, 21 text), 11 problems of use                                                                                                                 |
 | Detector, static   | 28 rules, `whiskers detect`, JSON, `taste.json`. Checked by tests                                                                                                                         |
-| Detector, render   | 13 rules, `whiskers render` (Playwright, Chromium: 1440×900 light, 390×844, dark theme). Checked by tests                                                                                 |
+| Detector, render   | 15 rules, `whiskers render` (Playwright, Chromium: 1440×900 light, phone, other widths, large text, dark theme, no JavaScript). Checked by tests                                          |
 | Detector, Figma    | 30 rules (`figma: yes` in the catalog), `whiskers figma <link>` through the Figma REST API or a saved JSON. Checked by tests on synthetic designs and one run on a real file              |
 | Skills             | `taste-init`, `design`, `critique`, `copy`, checked in Claude Code and Codex, see below. `motion` is new (24.12.2026), not tried on a real project                                        |
 | Claude Code plugin | Installed from the marketplace: `claude plugin marketplace add eternity-cat/whiskers` and `claude plugin install whiskers@whiskers --scope project`. Checked in 11 projects on 18.12.2026 |

@@ -20,7 +20,7 @@ Or as a dependency:
 
 ```sh
 pnpm add -D @eternity-cat/whiskers
-pnpm add -D playwright   # only for whiskers render
+pnpm add -D playwright   # only for whiskers render and contents
 ```
 
 ```json

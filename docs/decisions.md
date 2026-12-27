@@ -15,6 +15,16 @@ The reason is a blind test: 20 pairs of landing pages for made-up products. In a
 
 Cost: a page takes longer to make, and the person has to name sites they like.
 
+## 2026-12-27: Motion 15 and videos that the owner can edit (Ilya)
+
+Ilya sent five projects: the Remotion skills, Motion, Anime.js, Lottie and Lume. The agent read them and proposed two changes in the skill `motion`. Ilya took both. No code and no text is copied.
+
+- **The rules for `motion` are written for version 15:** which part of the library to load, lists that are put in order from the keyboard, a separate time for leaving, and what changed for SVG. An upgrade of a live project is a separate task.
+- **Scenes in Remotion are written so that Remotion Studio can edit them.** The owner wants to correct a video in place and not to describe every correction in words. Cost: colors and sizes are written as numbers in each scene and not taken from tokens, so a change of the design has to be repeated there by hand.
+- **Not taken: Anime.js.** It does almost the same as `motion`, and one library is enough. Its new visual editor works only with its own animations and has a closed license.
+- **Not taken: Lottie.** It plays files from After Effects. Without a designer who gives such a file there is nothing to play.
+- **Not taken: Lume.** It is a layer over Three.js, still an alpha version, and its last release was in June 2025.
+
 ## 2026-12-27: Problems of use are checked apart from signs of a template
 
 Ilya chose to add rules that can be checked, as warnings only, and to decide taste in a blind test. The details are a proposal of the agent.

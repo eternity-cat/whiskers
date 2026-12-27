@@ -42,10 +42,17 @@ Do not take over the scroll of the page and do not slow it down.
 
 ## Motion
 
-- Import from `motion/react`. Put `<MotionConfig reducedMotion="user">` around the app once: then movement is off for whoever asked for it, and opacity stays.
-- On public pages use `m` from `motion/react-m` with `LazyMotion`: about 5 KB at the start in place of 33 KB.
-- `initial={{ opacity: 0 }}` goes into the HTML from the server, and the text stays invisible until JavaScript runs. Never use it on the first screen or on text for search engines; `initial={false}` is the way out.
+These rules are for version 15. A project with an older one: read the [upgrade guide](https://motion.dev/docs/react-upgrade-guide) and upgrade in a separate task. Before you write a drag, a layout animation or a list, look at the documentation, not only at what you remember: the API grows every month.
 
+- Import from `motion/react`. Put `<MotionConfig reducedMotion="user">` around the app once: then movement is off for whoever asked for it, and opacity stays.
+- On public pages use `m` from `motion/react-m` with `LazyMotion`: about 5 KB at the start in place of 33 KB. Give it the smallest set that is enough: `domAnimation`, then `domDrag` or `domLayout`, and `domMax` only when dragging and layout animation work together, as in `Reorder`.
+- Inside an app plain `motion` is fine: it loads the code of `drag` and `layout` by itself, the first time a component needs it. A test that expects them at once calls `await preloadFeatures()` first.
+- A list that a person puts in order is `Reorder.Group` with `Reorder.Item`. It also works from the keyboard: Space takes and drops, arrows move, Escape puts everything back. Do not write your own dragging for it, show the focus, and go through it once without a mouse.
+- Leaving has its own time. For an element that goes away it is `transition` inside `exit`. For the end of a hover or a press it is `out`: `whileHover={{ scale: 1.02, transition: { out: { duration: 0.2 } } }}`.
+- `AnimatePresence` makes a leaving element `inert`: it takes no clicks and no focus. So an "Undo" button cannot be inside the element that goes away.
+- `initial={{ opacity: 0 }}` goes into the HTML from the server, and the text stays invisible until JavaScript runs. In version 15 it is written there as `0.001`, so look for that too, not only for `0`. Never use it on the first screen or on text for search engines; `initial={false}` is the way out.
+
+- Values of an SVG, such as `fill` and `r`, are now written into `style` and are stronger than the stylesheet. Change such a color in the animation, not in CSS.
 - What a finger drags or what can be interrupted needs a spring with `visualDuration` and `bounce`, or with `stiffness` and `damping`. The default is `visualDuration: 0.38, bounce: 0.28`; for color and opacity `bounce: 0`. A spring set by `duration` forgets the speed.
 - A menu or a tooltip grows from its button: `transform-origin` on that side, `scale(.98)` and a fade.
 

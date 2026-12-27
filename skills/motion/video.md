@@ -21,7 +21,29 @@ Inside the folder of the video you may add the official skills, `npx remotion sk
 3. Show the real product: its components, colors and fonts, realistic data. No invented numbers, reviews or logos, and nothing the product cannot do yet. Real data of users never gets into the video.
 4. The first second already shows the product. No logo at the start.
 5. Look at still frames of every scene, then at the whole video.
+   `npx remotion render <id> out/frames --frames=0,30,90 --image-format=png` draws several at once.
 6. Voice and music: only what the project has the rights to. Write the source and the license next to the file. Do not download other people's videos for it.
+
+## The owner can edit it by hand
+
+The owner changes the text, the place and the time of things with the mouse in Remotion Studio (`npx remotion studio`), and the change is saved into the code. This works only if the code is written for it, so write it this way from the first scene. It needs Remotion 4.0.534 or later.
+
+- Everything the owner may want to change is its own element, `<Interactive.Div>` and the like, with a clear `name`: "Title", "Price", not "Div 3". What only holds the layout stays plain HTML.
+- Values are written in place. The text is inside the element, `style` is a plain object with no constants, no spread and no math. An animation is `interpolate()` right in the property that changes, with numbers for the output.
+- Use `translate`, `scale` and `rotate`, not `transform`: Studio cannot edit `transform`.
+- Two cards that should be edited apart are two elements, not a loop.
+- Scenes that must stay next to each other go into `TransitionSeries`: when one gets longer, the next ones move. Scenes with their own start time go on one named `Track`.
+- `defaultProps` of a composition are an object written in place.
+- What comes from data or is counted for every frame cannot be edited there. Say so to the owner, and say where to change it.
+- Before you change the code again, read the file: the owner may have moved something. Keep it.
+
+Check it: open Studio, move one title, change its text, see both changes in `git diff`, then undo them. Studio saves in its own code style, so run the formatter before a commit. When you give the video to the owner, name the command and what can be changed.
+
+The colors and sizes come from the design of the product as numbers in the scenes. When the design changes, look for them there too.
+
+## Size of text
+
+A video is not a page: in one scene there is one thing to look at. For a width of 1080 the authors of Remotion advise at least 84 px for a headline and 44 px for other important text, 80 px free on the sides, 100 px above and below. For another width change the numbers in proportion. It is their advice, not a fact from a study; the project's taste file is stronger.
 
 ## Two kinds
 

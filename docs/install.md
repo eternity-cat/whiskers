@@ -13,7 +13,7 @@ The project check is the `design:check` script in `package.json`. The `design`, 
 Without a dependency, with a pinned version:
 
 ```json
-"design:check": "npx --yes @eternity-cat/whiskers@1.9.0 detect src"
+"design:check": "npx --yes @eternity-cat/whiskers@1.10.0 detect src"
 ```
 
 Or as a dependency:
@@ -41,7 +41,7 @@ FIGMA_TOKEN=... npx --yes @eternity-cat/whiskers@<version> figma "https://www.fi
 
 ### Videos
 
-`whiskers video <file>` checks a finished video, with `--loop` a silent loop for a page. It needs FFmpeg on the computer. It is in versions after 1.9.0.
+`whiskers video <file>` checks a finished video, with `--loop` a silent loop for a page. It needs FFmpeg on the computer. It is in version 1.10.0 and later.
 
 ## 2. Taste file
 

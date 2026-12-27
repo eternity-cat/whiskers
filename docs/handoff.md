@@ -1,8 +1,8 @@
 # Project handoff
 
-Updated: 27.12.2026. The last released version is 1.9.0.
+Updated: 27.12.2026. The last released version is 1.10.0.
 
-## Videos and the first idea, 27.12.2026 (not released yet)
+## Videos and the first idea, 27.12.2026 (version 1.10.0)
 
 A new command `whiskers video`, new parts "Show the product at work" and "Sound" in `skills/motion/video.md`, a step about the first idea in `skills/design/SKILL.md`. The reasons are in [decisions.md](decisions.md).
 

@@ -23,7 +23,7 @@ Inside the folder of the video you may add the official skills, `npx remotion sk
 5. Look at still frames of every scene, at its start, middle and end, then at the whole video.
    `npx remotion render <id> out/frames --frames=0,30,90 --image-format=png` draws several at once.
 6. Add the sound when the picture is ready: see "Sound" below. Do not download other people's videos for it.
-7. Check the finished file: `whiskers video out/demo.mp4`, for a loop in a page with `--loop`. Without the plugin: `npx --yes @eternity-cat/whiskers@<version> video <file>`, with the version from `design:check`; the command came after 1.9.0. It finds a format that does not play everywhere, a file that is too big, an empty start, places where nothing moves, and sound that is too loud or too quiet. A warning is a place to look at: a calm video may stand still on purpose. Fix it or say in the report why it stays.
+7. Check the finished file: `whiskers video out/demo.mp4`, for a loop in a page with `--loop`. Without the plugin: `npx --yes @eternity-cat/whiskers@<version> video <file>`, with the version from `design:check`; the command is in 1.10.0 and later. It finds a format that does not play everywhere, a file that is too big, an empty start, places where nothing moves, and sound that is too loud or too quiet. A warning is a place to look at: a calm video may stand still on purpose. Fix it or say in the report why it stays.
 
 ## Show the product at work
 

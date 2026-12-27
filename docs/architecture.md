@@ -8,7 +8,7 @@ Whiskers has two parts. The framework holds the rules and keeps projects to them
 | `packages/framework/lib`       | The code of `init`, `sync`, `check`, `build`, `site`, `seo`. No dependencies                                        |
 | `packages/framework/presets`   | Files for a new project: `product` (monorepo), `site`, deploy workflows                                             |
 | `packages/framework/templates` | Files that every project gets: docs, the taste file, the git hook, the base of the site                             |
-| `packages/detector`            | `detect`, `render`, `contents`, `figma`, `text`. The npm package `@eternity-cat/whiskers`                           |
+| `packages/detector`            | `detect`, `render`, `contents`, `video`, `figma`, `text`. The npm package `@eternity-cat/whiskers`                  |
 | `catalog/rules`                | The signs of templated design and the problems of use (`WH-U`), the source of truth for the detector and the skills |
 | `skills`                       | `new`, `adopt`, `sync` for projects; `taste-init`, `design`, `critique`, `copy`, `motion` for design and text       |
 | `bin/whiskers`                 | One command for both parts. Claude Code puts it into `PATH`                                                         |
@@ -20,6 +20,10 @@ Whiskers has two parts. The framework holds the rules and keeps projects to them
 ## The page in the browser
 
 `packages/detector/src/render` opens a page in Chromium with Playwright. `page.ts` reads signs of a template once, at 1440×900 in the light theme. `use.ts` looks for problems of use in several passes: on a phone, at 320 px with usual and large text, at 768, 1280×800 and 1920 px, in the dark theme and without JavaScript. The same problem at several widths is one finding. The extra widths change the size of a page that is already open, so a site gets four visits, not eight. `contents.ts` lists what a page has and compares two lists; it never fails and has no levels.
+
+## A finished video
+
+`packages/detector/src/video.ts` starts `ffprobe` and `ffmpeg`, which must be on the computer; the package does not bring them. It reads the format, then ten small gray frames a second, then the loudness. A frame is compared with the first frame of the same still place, not with the frame before it, so a slow zoom counts as movement. The findings have no ids in the catalog: they are about a file, not about signs of a template. An error is only a format that does not play everywhere or sound in a loop.
 
 ## Signs of template writing
 

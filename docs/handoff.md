@@ -2,6 +2,17 @@
 
 Updated: 27.12.2026. The last released version is 1.9.0.
 
+## Videos and the first idea, 27.12.2026 (not released yet)
+
+A new command `whiskers video`, new parts "Show the product at work" and "Sound" in `skills/motion/video.md`, a step about the first idea in `skills/design/SKILL.md`. The reasons are in [decisions.md](decisions.md).
+
+- Implemented: all of the above.
+- Checked by tests: `whiskers video` on videos made by FFmpeg: a good one, an empty start, a frozen place, a slow zoom, a moving cursor, a wrong format, loops with and without a jump.
+- Checked by hand: notes from Tone.js 15.1.22 through `Tone.Offline` in Chromium, saved as WAV and measured.
+- Checked on a real project: `whiskers video` on one demo of 115 seconds. It found a file that is too big, a video that is too long and quiet sound; the loudness is the same in a second FFmpeg filter. No false findings on the places that we looked at. The check took 8 seconds.
+- Not checked: the new text of the skills on a real task, and whether the first-idea step makes better pages.
+- Known gaps: a background that moves hides an interface that stands still. A change between two colors of the same brightness is not seen as movement. Limits for still places and loop jumps are chosen by the agent.
+
 ## Ready-made components and fonts, 27.12.2026 (version 1.9.0)
 
 A new part in `skills/design/SKILL.md`: read the license, take an effect only if it shows the product, check the letters of a font, write down the source. The reasons are in [decisions.md](decisions.md).

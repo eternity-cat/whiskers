@@ -2,6 +2,19 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-27: Checks and rules for videos, and a step against the first idea (Ilya)
+
+Ilya sent 27 tools for video, sound and drawing. The agent read their pages, licenses and part of their rules, did not run them, and proposed four things. Ilya took all four. They are written in our own words; no code and no text is copied.
+
+- **A new command, `whiskers video`.** The skill already had limits for a video, but nobody checked them. The idea is from huashu-motion, huashu-art-motion and Cinetic. It uses FFmpeg, which the skill already asks for. It fails only on a format that does not play everywhere and on sound in a loop. An empty or still place can be right, so it is a warning.
+- **Sound:** where notes, music and effects come from, and how loud they are. The sources do not agree: Barty-Bart forbids sound made in code, huashu-motion makes music in code. We allow quiet notes from Tone.js and ask for a recording when it is music. The limits of loudness are what these projects use (-16 to -14 LUFS), not a standard.
+- **How a video shows a product.** From Barty-Bart, bang-motion and video-shotcraft. Good practice, not a result of a test.
+- **The first idea is named and left,** in the skill `design`. From antialgorithm. Its samples were picked by its author, so the gain is not proven.
+- **A look at five places of a page that moves on scroll,** in the skill `motion`. Ilya sent one more project, ai-studio-skill, and agreed to this line. Its ready sites may not be given out as templates, so nothing else is taken.
+- **Not taken:** the skills themselves, for the same reason as on 24.12.2026. HyperFrames still does the same as Remotion. It is free for a company of any size, so it is the way out if a Remotion license becomes a problem. Not open for our use: the texts of lemo-opuscar and all of anything2explainer (noncommercial), blender-mcp (GPL), collections of other people's prompts without a clear license.
+
+Cost: `whiskers video` needs FFmpeg, also in CI, where it is installed before the tests. It sees that nothing moves, but not that a movement is boring, and it does not hear if the sound is pleasant.
+
 ## 2026-12-27: Ready-made components and fonts (Ilya)
 
 Ilya sent six sites with components, templates, fonts and samples, and agreed to a short rule about what a project may take from such places. It is a part of the skill `design`.

@@ -45,6 +45,13 @@ The full list with explanations is in the `catalog/rules/` catalog. An exception
 - A stat strip, made-up reviews and logos, Acme and Jane Doe.
 - Fade-in on every section and a lift on every card on hover. Motion goes to the main object, to a change of page and to a change of state: the `motion` skill.
 
+## Ready-made components and fonts
+
+- **Read the license before you copy.** Open the license page of the library itself, not the words "free" or "copy code" on the first page. No license means no permission: look at the idea and write your own code. Some licenses allow a site but not a template, a starter project or a library. Do not go around a sign-in, a paid part or a limit of copies.
+- **A ready-made effect has a job.** Take it only if it shows the product, for example turns it or opens it. Not for a background, a cursor, a button or every headline: thousands of sites copy the same one. Then change it to the colors, sizes and motion of the project.
+- **A font needs an open license and all the letters.** Set a real headline and a paragraph in every language of the project, with its digits and currency signs, before you choose it. A missing letter silently comes from another font. The bans above are also for fonts from a collection.
+- **Write down what you took:** the name, the link and the license, in the file next to the code or the font.
+
 ## Copy
 
 The `copy` skill is for all text, also in the mockup. If it is not available, at least check every headline with the competitor test: could it be on another product's site?

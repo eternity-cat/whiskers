@@ -2,6 +2,16 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-27: Ready-made components and fonts (Ilya)
+
+Ilya sent six sites with components, templates, fonts and samples, and agreed to a short rule about what a project may take from such places. It is a part of the skill `design`.
+
+- **Why the license comes first.** The terms on these sites were very different: free for any site but not for templates and libraries; no automatic collecting and no training of AI; no license at all next to a "Copy code" button.
+- **Why an effect needs a job.** A popular effect is on thousands of sites, so it makes a page look like the others. This is our opinion, not a result of a test.
+- **Why the letters are checked.** 13 of 29 open fonts that we looked up in Google Fonts have no Cyrillic there.
+- **It is in a skill and not in the detector.** Code cannot see where a component came from.
+- **What we did not take:** the components themselves, and a list of good fonts or libraries. A list in Whiskers would give the same choice to every project.
+
 ## 2026-12-27: Ideas from six open design projects (Ilya)
 
 The agent read Hallmark, ui-ux-pro-max, taste-skill, ppt-master, diagram-design (all MIT) and archify (Apache 2.0) and proposed eight things. Ilya took all eight. The ideas are written in our own words; no code and no text is copied.

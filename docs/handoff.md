@@ -2,6 +2,13 @@
 
 Updated: 27.12.2026. The last released version is 1.8.1.
 
+## Ready-made components and fonts, 27.12.2026 (not released)
+
+A new part in `skills/design/SKILL.md`: read the license, take an effect only if it shows the product, check the letters of a font, write down the source. The reasons are in [decisions.md](decisions.md).
+
+- Implemented: the text of the skill.
+- Not checked: the text on a real task.
+
 ## Eight ideas from other design projects, 27.12.2026 (not released)
 
 New files in the skill `design`: `pictures.md`, `charts.md`, `review.md`. New parts in `presentation.md`, `interaction.md`, `web.md` and in the skill `critique`. New checks `WH-U10` and `WH-U11`, more widths and covered text in `WH-U05` and `WH-U06`, the command `whiskers contents`. The reasons are in [decisions.md](decisions.md).

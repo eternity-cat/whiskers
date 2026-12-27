@@ -28,11 +28,13 @@ What does not need motion: text that a person came to read, blocks that only app
 
 ## Limits
 
-- An answer to a press or a hover: 100-200 ms. A panel, a dialog, a change of place: 200-400 ms. Only the signature motion may be longer. Leaving is faster than coming.
-- In a web app, what a person does many times a day is quick or does not move at all.
+- An answer to a press starts at once, with no fade in, and settles in 80-200 ms. A panel, a dialog, a change of place: 200-400 ms. Only the signature motion may be longer. Leaving is faster than coming.
+- What a person does many times a day, or starts from the keyboard, is quick or does not move at all. Nobody waits for the end of an animation to do the next thing.
+- Color and opacity never go past their end value. A bounce is only for something that a finger threw.
+- What opened from a button closes back into it, on the same side.
 - Animate `transform` and `opacity`. Width, height and position on the page make the browser count the layout again in every frame.
 - The content is there without the animation: in the HTML, visible with JavaScript off, and never waits for a scroll to appear.
-- Whoever turned on "reduce motion" in the system sees no movement across the screen, no parallax and no video that starts by itself. A soft change of opacity may stay.
+- Whoever turned on "reduce motion" in the system sees no movement across the screen, no parallax and no video that starts by itself. Put a short fade in place of a slide, take the bounce away, and keep the answer in color: a control that stopped answering is worse.
 - What moves by itself for longer than 5 seconds can be paused.
 - Nothing flashes more than three times a second.
 

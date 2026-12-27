@@ -51,10 +51,14 @@ const DEFAULT_IGNORE = ["design/taste.md", "design/taste.json"];
 
 export interface Report {
   findings: Finding[];
-  /** Distinct rules found, the number the Krebs audit counts. */
+  /** Distinct signs of a template, the number the Krebs audit counts. */
   signs: string[];
+  /** Distinct rules about use (WH-U): what breaks a page for its reader. They say nothing about a template. */
+  defects: string[];
   failed: boolean;
 }
+
+const isDefect = (rule: string) => rule.startsWith("WH-U");
 
 /** Builds a report from findings: distinct signs and whether the check fails. */
 export function toReport(
@@ -64,9 +68,13 @@ export function toReport(
   const sorted = [...findings].sort(
     (a, b) => a.file.localeCompare(b.file) || a.line - b.line,
   );
-  const signs = [...new Set(sorted.map((finding) => finding.rule))].sort();
-  const failed = sorted.some((finding) => taste.failOn.includes(finding.level));
-  return { findings: sorted, signs, failed };
+  const rules = [...new Set(sorted.map((finding) => finding.rule))].sort();
+  return {
+    findings: sorted,
+    signs: rules.filter((rule) => !isDefect(rule)),
+    defects: rules.filter(isDefect),
+    failed: sorted.some((finding) => taste.failOn.includes(finding.level)),
+  };
 }
 
 /** Runs every static rule over in-memory files. */
@@ -91,12 +99,7 @@ export function checkFiles(
       }
     }
   }
-  findings.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
-  const signs = [...new Set(findings.map((finding) => finding.rule))].sort();
-  const failed = findings.some((finding) =>
-    taste.failOn.includes(finding.level),
-  );
-  return { findings, signs, failed };
+  return toReport(findings, taste);
 }
 
 async function collect(

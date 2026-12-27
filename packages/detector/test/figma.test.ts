@@ -55,6 +55,22 @@ describe("figma detector", () => {
     );
   });
 
+  it("lets the system bars of Apple be glass, and nothing else", () => {
+    const glass = (id: string, name: string): FigmaNode => ({
+      id,
+      name,
+      type: "FRAME",
+      absoluteBoundingBox: { x: 0, y: 0, width: 390, height: 60 },
+      effects: [{ type: "BACKGROUND_BLUR", radius: 20 }],
+    });
+    const found = (name: string) =>
+      inspectFigma(page([glass("1:2", name)])).map((hit) => hit.rule);
+    expect(found("Tab Bar - iPhone")).toEqual([]);
+    expect(found("macOS / Toolbar")).toEqual([]);
+    expect(found("Tab bar")).toEqual(["WH-V06"]);
+    expect(found("Card - iPhone")).toEqual(["WH-V06"]);
+  });
+
   it("reports one colour pair once for the whole selection", () => {
     const grey = (id: string): FigmaNode => ({
       id,

@@ -23,9 +23,10 @@ const USAGE = `Usage:
   whiskers text <file-or-folder-or-> [--before <old-text>] [--taste design/taste.json] [--json]
 
 detect reads source files; render opens the page in Chromium (needs playwright)
-and checks computed styles; figma reads frames through the Figma REST API
+and checks computed styles, also on a phone and in the dark theme; figma reads frames through the Figma REST API
 (needs FIGMA_TOKEN, a personal access token with file_content:read) or from a
-saved API answer. All look for signs of templated AI design.
+saved API answer. All look for signs of templated AI design. detect and render also
+show what breaks a page for its reader (WH-U).
 text reads any text, "-" is standard input, and shows places to rewrite. It does
 not say who wrote the text. With --before it also compares numbers, names, links
 and limits ("may", "from 5") with the text before the edit.
@@ -49,6 +50,8 @@ function printText(report: Report): void {
   console.log(
     `\n${report.signs.length} sign${report.signs.length === 1 ? "" : "s"}: ${report.signs.join(", ") || "none"}`,
   );
+  if (report.defects.length)
+    console.log(`Problems of use: ${report.defects.join(", ")}`);
 }
 
 function printExtras({ notes, facts }: TextReport): void {

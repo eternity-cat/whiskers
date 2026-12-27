@@ -2,6 +2,19 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-27: Problems of use are checked apart from signs of a template
+
+Ilya chose to add rules that can be checked, as warnings only, and to decide taste in a blind test. The details are a proposal of the agent.
+
+- **A new kind in the catalog, `use`, ids `WH-U`.** Cut text, small buttons, a removed focus outline or a theme that is not declared break a page for its reader, but they are not signs of a template. So they are in `defects`, not in `signs`, and the score of the `critique` skill stays comparable with the Krebs audit.
+- **All of them are `P2`.** New checks turn on by themselves in live projects, and an update must not stop them. A project can make `P2` blocking in `failOn`.
+- **`whiskers render` opens the page three times:** on a computer, on a phone (390 px), and in the dark theme with "reduce motion" on. Signs of a template are still read only from the first one. Cost: a check takes a few seconds longer.
+- **The skill `design` has a short file for each platform and one about how the interface answers.** An agent opens only what it needs. In published tests of skills short ones helped more than complete ones.
+- **Glass that the system draws in apps for Apple platforms is not a sign.** Apps built for iOS 27 and macOS 27 cannot turn it off. Glass on content is still `WH-V06`.
+- **Confirmed by studies or by the rules of a platform:** people stop reading repeated questions, errors after submit, no bounce for color, movement replaced by a fade. **Not confirmed, so not in the rules as facts:** that a skeleton feels faster, an exact time for a transition of 150-400 ms, the scale of a pressed button.
+
+Not decided: a main object twice as large, a quiet menu, three sizes of text, a bounce, the time of a transition. They wait for the blind test and are not in the skills as rules.
+
 ## 2026-12-26: All email goes through the Gmail API (Ilya)
 
 Automatic emails too. This replaces the decision of 2026-12-20 about Resend; our own templates stay. There is one way for all emails, they are in the Sent folder of a normal mailbox, and the limit of domains in Resend does not matter. Newsletters are forbidden; a project that needs mass mail has an exception. Everything below is a proposal of the agent, except the number of mailboxes.

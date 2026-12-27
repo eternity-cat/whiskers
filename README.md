@@ -40,15 +40,15 @@ To use only the design skills in a project, make `project.json` with `{ "whisker
 
 The plugin adds the `whiskers` command to Claude Code. Without the plugin run `bin/whiskers` from this repository.
 
-| Command                                                | What it does                                                        |
-| ------------------------------------------------------ | ------------------------------------------------------------------- |
-| `whiskers init`                                        | creates `project.json`, the rules in `AGENTS.md` and the docs       |
-| `whiskers sync`                                        | updates the rules in a project; does not overwrite its own files    |
-| `whiskers check`                                       | shows where the project differs from the rules                      |
-| `whiskers build [windows\|android]`                    | builds and tests these apps on the build computer                   |
-| `whiskers site`, `whiskers seo`                        | adds the files for search engines and AI agents, checks a live site |
-| `whiskers detect`, `whiskers render`, `whiskers figma` | look for templated design in code, on a page, in a Figma design     |
-| `whiskers text`                                        | finds template writing in any text and compares facts after an edit |
+| Command                                                | What it does                                                                                                                       |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `whiskers init`                                        | creates `project.json`, the rules in `AGENTS.md` and the docs                                                                      |
+| `whiskers sync`                                        | updates the rules in a project; does not overwrite its own files                                                                   |
+| `whiskers check`                                       | shows where the project differs from the rules                                                                                     |
+| `whiskers build [windows\|android]`                    | builds and tests these apps on the build computer                                                                                  |
+| `whiskers site`, `whiskers seo`                        | adds the files for search engines and AI agents, checks a live site                                                                |
+| `whiskers detect`, `whiskers render`, `whiskers figma` | look for templated design in code, on a page, in a Figma design; `detect` and `render` also show what breaks a page for its reader |
+| `whiskers text`                                        | finds template writing in any text and compares facts after an edit                                                                |
 
 The npm package `@eternity-cat/whiskers` has only the four commands of the detector: `detect`, `render`, `figma`, `text`.
 

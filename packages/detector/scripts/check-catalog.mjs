@@ -1,5 +1,6 @@
 // Checks that the catalog and the detector agree: every rule file is well formed,
 // every rule marked `detect: static` has an implementation with the same level,
+// every rule marked `detect: render` has a check in the browser with the same level,
 // and the rules marked `figma: yes` are exactly the ones the Figma check implements, at the same level.
 import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -38,6 +39,8 @@ for (const name of (await readdir(root))
   }
   if (!name.startsWith(`${meta.id}-`))
     errors.push(`${name}: file name must start with ${meta.id}`);
+  const kind = { V: "visual", T: "text", U: "use" }[meta.id?.[3]];
+  if (meta.kind !== kind) errors.push(`${name}: kind must be ${kind}`);
   if (!["P0", "P1", "P2"].includes(meta.level))
     errors.push(`${name}: bad level ${meta.level}`);
   if (!["static", "render", "manual"].includes(meta.detect))
@@ -56,11 +59,20 @@ for (const name of (await readdir(root))
   const rule = byId.get(meta.id);
   if (meta.detect === "static" && !rule)
     errors.push(`${name}: marked static, no implementation`);
+  if (meta.detect === "render" && !rendered.has(meta.id))
+    errors.push(`${name}: marked render, no implementation`);
+  if (rendered.has(meta.id) && rendered.get(meta.id) !== meta.level)
+    errors.push(
+      `${name}: level ${meta.level}, render check says ${rendered.get(meta.id)}`,
+    );
   if (rule && rule.level !== meta.level)
     errors.push(`${name}: level ${meta.level}, code says ${rule.level}`);
 }
 for (const id of figma.keys())
   if (!seen.has(id)) errors.push(`${id}: Figma check has it, catalog does not`);
+for (const id of rendered.keys())
+  if (!seen.has(id))
+    errors.push(`${id}: render check has it, catalog does not`);
 for (const id of byId.keys())
   if (!seen.has(id)) errors.push(`${id}: implemented but not in the catalog`);
 

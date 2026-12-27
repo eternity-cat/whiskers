@@ -12,17 +12,21 @@ A model with no limits picks the most common solution from its training data. Th
 1. **Read the taste file.** `design/taste.md` and `design/taste.json` in the project root. If they do not exist, stop and run the `taste-init` skill: without the project's decisions, the agent goes back to the average.
 2. **Find the main object.** One thing only this product has: a real screen, log, table or data. Write in one sentence what a person sees on the first screen. If there is no such thing, ask the person. Do not make it up.
 3. **Build the page around the object.** There is one main section, and the others are quieter. Vary the rhythm of sections: a table, a list, a screen, text. Not “label → H2 → paragraph → cards” every time.
-4. **Decide what moves.** The main object is at work, not a still picture. The `motion` skill says what should move and with which tool.
-5. **Check yourself against the bans below** before you write code.
-6. **Run the detector:** if the project's `package.json` has a `design:check` script, run it with the project's package manager: `npm run design:check` or `pnpm design:check`. If not, run `npx --no-install whiskers detect <folder>`. Fix until there are no findings at a level from `failOn`. Do not silence a finding by editing `taste.json`: only a person adds an exception, with a reason. Do not run plain `whiskers` from npm (`npx whiskers` without `--no-install`): a different package has this name on npm. The detector is the `@eternity-cat/whiskers` package. If there is no script and no command, ask the person to add `@eternity-cat/whiskers`. Do not look for a workaround.
-7. **Hand it in with a report:** the main object, what the detector checked, which P2 findings are left and why.
+   Keep what people already know: where the menu is, how a table sorts, what a link looks like. Be original in the main object and in the character, not in the way to use the page. The menu is quieter than the work.
+4. **Read the file for the platform:** [web.md](web.md), [phones.md](phones.md) or [desktop.md](desktop.md). Read only the one you need. If the person can do something here, not only read, read [interaction.md](interaction.md) too.
+5. **Draw the states, not only the full screen:** loading, empty, an error, one item, too many items, a very long name.
+6. **Decide what moves.** The main object is at work, not a still picture. The `motion` skill says what should move and with which tool.
+7. **Check yourself against the bans below** before you write code.
+8. **Run the detector:** if the project's `package.json` has a `design:check` script, run it with the project's package manager: `npm run design:check` or `pnpm design:check`. If not, run `npx --no-install whiskers detect <folder>`. Fix until there are no findings at a level from `failOn`. Do not silence a finding by editing `taste.json`: only a person adds an exception, with a reason. Do not run plain `whiskers` from npm (`npx whiskers` without `--no-install`): a different package has this name on npm. The detector is the `@eternity-cat/whiskers` package. If there is no script and no command, ask the person to add `@eternity-cat/whiskers`. Do not look for a workaround.
+9. **Look at the real screen**, not at the code: wide, on a phone, in both themes. Run `whiskers render <url>` the same way as the detector: it also finds cut text, small buttons and pale fields (`WH-U`). Name each defect and its place, fix the main one, look again. At most three rounds, and keep the best version, not the last one.
+10. **Hand it in with a report:** the main object, what the detector checked, what was looked at on the screen, which P2 findings are left and why.
 
 ## Default bans
 
 The full list with explanations is in the `catalog/rules/` catalog. An exception is allowed only if it is written in the project's taste file.
 
 - A centered first screen with two buttons. A “New · Early access” pill above the headline.
-- Gradient text, a purple accent (#8b5cf6, #a855f7), glass and glow.
+- Gradient text, a purple accent (#8b5cf6, #a855f7), glow and glass. The only glass allowed is the one the system draws on bars and controls in an app for Apple platforms.
 - Space Grotesk, Instrument Serif, Geist, Inter without a decision in the taste file; one headline word in an italic serif.
 - An almost black background with one acid accent, unless the project recorded it as a decision.
 - Spaced-out uppercase labels above every section, 01 / 02 / 03 numbering, “·” separators and arrows in every link.

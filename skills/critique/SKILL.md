@@ -16,9 +16,11 @@ description: Reviews a finished page, a Figma design, a screenshot or a PR for s
 
 The score is the number of different signs from the catalog, as in the Krebs audit: 0–1 is clean, 2–3 is noticeable, 4 or more means the page reads as generated. One sign proves nothing; the total matters.
 
+Problems of use (`WH-U`, `defects` in the JSON) are not in the score: cut text, small buttons or a pale field can be on any page. List them separately and first, because a person cannot use what they cannot see or press. For a running page add the findings of `whiskers render <url>`.
+
 ## Output
 
-1. The score and the list of signs with their place: file and line, or a Figma frame.
+1. Problems of use, if there are any, then the score and the list of signs with their place: file and line, or a Figma frame.
 2. What on the page is already its own and should stay.
 3. Fixes in three groups: can be done now; needs a person's decision (font, palette, theme, anything written in the taste file); open to debate.
 4. Do not silently change what the taste file records as a decision. Suggest the change and ask.

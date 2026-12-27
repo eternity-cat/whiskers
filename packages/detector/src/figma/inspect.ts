@@ -274,6 +274,23 @@ function collectFrame(frame: FigmaNode): Group[] {
     }
     return [255, 255, 255];
   };
+  /**
+   * A bar of the system from a design kit for Apple platforms: "Tab Bar - iPhone",
+   * "macOS / Toolbar", "Liquid Glass". The system draws these bars in glass itself.
+   */
+  const systemGlass = (node: FigmaNode) => {
+    for (let n: FigmaNode | undefined = node; n; n = parent.get(n)) {
+      if (/\bliquid glass\b/i.test(n.name)) return true;
+      if (
+        /\b(iphone|ipad|ios|ipados|mac|macos)\b/i.test(n.name) &&
+        /\b(tab ?bar|tool ?bar|nav(igation)? ?bar|side ?bar|status ?bar|menu ?bar|search (bar|field))\b/i.test(
+          n.name,
+        )
+      )
+        return true;
+    }
+    return false;
+  };
   const fb = box(frame);
   const width = fb?.width ?? 1440;
   const originX = fb?.x ?? 0;
@@ -331,7 +348,7 @@ function collectFrame(frame: FigmaNode): Group[] {
     // WH-V06 glass and glow.
     for (const effect of node.effects ?? []) {
       if (effect.visible === false) continue;
-      if (effect.type === "BACKGROUND_BLUR")
+      if (effect.type === "BACKGROUND_BLUR" && !systemGlass(node))
         add("WH-V06", "Glass effect (background blur)", node);
       if (
         (effect.type === "DROP_SHADOW" || effect.type === "INNER_SHADOW") &&

@@ -2,6 +2,32 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-27: Problems of use are checked apart from signs of a template
+
+Ilya chose to add rules that can be checked, as warnings only, and to decide taste in a blind test. The details are a proposal of the agent.
+
+- **A new kind in the catalog, `use`, ids `WH-U`.** Cut text, small buttons, a removed focus outline or a theme that is not declared break a page for its reader, but they are not signs of a template. So they are in `defects`, not in `signs`, and the score of the `critique` skill stays comparable with the Krebs audit.
+- **All of them are `P2`.** New checks turn on by themselves in live projects, and an update must not stop them. A project can make `P2` blocking in `failOn`.
+- **`whiskers render` opens the page three times:** on a computer, on a phone (390 px), and in the dark theme with "reduce motion" on. Signs of a template are still read only from the first one. Cost: a check takes a few seconds longer.
+- **The skill `design` has a short file for each platform and one about how the interface answers.** An agent opens only what it needs. In published tests of skills short ones helped more than complete ones.
+- **Glass that the system draws in apps for Apple platforms is not a sign.** Apps built for iOS 27 and macOS 27 cannot turn it off. Glass on content is still `WH-V06`.
+- **Confirmed by studies or by the rules of a platform:** people stop reading repeated questions, errors after submit, no bounce for color, movement replaced by a fade. **Not confirmed, so not in the rules as facts:** that a skeleton feels faster, an exact time for a transition of 150-400 ms, the scale of a pressed button.
+
+## 2026-12-27: Default taste comes from a blind test (Ilya)
+
+Pairs of made-up screens and controls, one thing changed, the sides mixed. A rule needs 15 of 20; by chance this happens about once in 48 tries. One judge, so this is a taste and not a fact, and the taste file of a project is stronger.
+
+| Question                                                     | Result                             | In the skills                  |
+| ------------------------------------------------------------ | ---------------------------------- | ------------------------------ |
+| The main object twice as large, or the same size as the rest | 20 of 20 for the large one         | `design`                       |
+| A quiet menu and space, or frames, lines and panels          | 20 of 20 for the quiet one         | `design`                       |
+| A pressed button darker and smaller, or only darker          | 20 of 20 for darker and smaller    | `design`, `interaction.md`     |
+| A small bounce at the end, or an even stop                   | 20 of 20 for the bounce            | `motion`                       |
+| Leaving in 200 ms, or in 300 ms                              | 2, then 20 of 20 for 200 ms        | `motion`, the last round       |
+| Three sizes of text, or five                                 | 0, then 3, then 19 of 20 for three | `design`, chosen by Ilya after |
+
+In the first round of the bounce 4 pairs were broken and got "no difference"; the table has the second round. In the first round of the sizes the large numbers were also smaller, so it was not fair. It is not certain that the second round already had the corrected pairs. The answers disagree, so Ilya chose three sizes directly. The two rounds about leaving are opposite too; Ilya went through it again to replace the first answer, so the last round counts. These two are the weakest of the six. The judge knew the questions in all repeated rounds.
+
 ## 2026-12-26: All email goes through the Gmail API (Ilya)
 
 Automatic emails too. This replaces the decision of 2026-12-20 about Resend; our own templates stay. There is one way for all emails, they are in the Sent folder of a normal mailbox, and the limit of domains in Resend does not matter. Newsletters are forbidden; a project that needs mass mail has an exception. Everything below is a proposal of the agent, except the number of mailboxes.

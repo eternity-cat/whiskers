@@ -1,16 +1,16 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseTaste, renderFindings } from "../src/index.js";
+import { parseTaste, renderFindings, toReport } from "../src/index.js";
 
 const fixture = (name: string) =>
   fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
 
 describe("render detector", () => {
   it("finds layout and colour signs in a templated page", async () => {
-    const rules = (await renderFindings(fixture("render-slop.html")))
-      .map((f) => f.rule)
-      .sort();
-    expect(rules).toEqual([
+    const { signs } = toReport(
+      await renderFindings(fixture("render-slop.html")),
+    );
+    expect(signs).toEqual([
       "WH-V02",
       "WH-V04",
       "WH-V05",
@@ -21,7 +21,8 @@ describe("render detector", () => {
   });
 
   it("finds nothing in a light page built around the product", async () => {
-    expect(await renderFindings(fixture("clean.html"))).toEqual([]);
+    const findings = await renderFindings(fixture("clean.html"));
+    expect(toReport(findings).signs).toEqual([]);
   });
 
   it("skips rules the taste file allows", async () => {

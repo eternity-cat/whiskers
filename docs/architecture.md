@@ -2,18 +2,18 @@
 
 Whiskers has two parts. The framework holds the rules and keeps projects to them. The detector finds templated AI design and template writing. The framework uses the detector; the detector knows nothing about the framework and works alone.
 
-| Folder                         | What it is                                                                                                    |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `packages/framework/rules`     | The rules: text (`core.md`) and data (`stack.json`, `docs.json`, `apple.json`, `build-computer.json`)         |
-| `packages/framework/lib`       | The code of `init`, `sync`, `check`, `build`, `site`, `seo`. No dependencies                                  |
-| `packages/framework/presets`   | Files for a new project: `product` (monorepo), `site`, deploy workflows                                       |
-| `packages/framework/templates` | Files that every project gets: docs, the taste file, the git hook, the base of the site                       |
-| `packages/detector`            | `detect`, `render`, `figma`, `text`. The npm package `@eternity-cat/whiskers`                                 |
-| `catalog/rules`                | The signs of templated design, the source of truth for the detector and the skills                            |
-| `skills`                       | `new`, `adopt`, `sync` for projects; `taste-init`, `design`, `critique`, `copy`, `motion` for design and text |
-| `bin/whiskers`                 | One command for both parts. Claude Code puts it into `PATH`                                                   |
-| `hooks`                        | Hooks of the Claude Code plugin                                                                               |
-| `templates`                    | The taste file for the `taste-init` skill                                                                     |
+| Folder                         | What it is                                                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `packages/framework/rules`     | The rules: text (`core.md`) and data (`stack.json`, `docs.json`, `apple.json`, `build-computer.json`)               |
+| `packages/framework/lib`       | The code of `init`, `sync`, `check`, `build`, `site`, `seo`. No dependencies                                        |
+| `packages/framework/presets`   | Files for a new project: `product` (monorepo), `site`, deploy workflows                                             |
+| `packages/framework/templates` | Files that every project gets: docs, the taste file, the git hook, the base of the site                             |
+| `packages/detector`            | `detect`, `render`, `figma`, `text`. The npm package `@eternity-cat/whiskers`                                       |
+| `catalog/rules`                | The signs of templated design and the problems of use (`WH-U`), the source of truth for the detector and the skills |
+| `skills`                       | `new`, `adopt`, `sync` for projects; `taste-init`, `design`, `critique`, `copy`, `motion` for design and text       |
+| `bin/whiskers`                 | One command for both parts. Claude Code puts it into `PATH`                                                         |
+| `hooks`                        | Hooks of the Claude Code plugin                                                                                     |
+| `templates`                    | The taste file for the `taste-init` skill                                                                           |
 
 `bin/whiskers` runs the framework from this folder. For the design and text commands it starts the detector: the built one if it is here, else the same version from npm, because an installed plugin has no build.
 

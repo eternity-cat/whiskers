@@ -20,6 +20,8 @@ They work in the App Router of Next.js 16 with React 19.3, with no settings. `<L
 - The same `name` on the thumbnail and on the large picture makes one grow into the other. A name is unique on the page.
 - Sliding pages mean forward and back. Tabs in the same place get a crossfade, not a slide.
 
+- A transition of the whole page cannot be interrupted: a second one makes the first jump to its end, and while it runs its layer can take the clicks. So it is for a change of place, up to 300 ms. For sorting, filters and opening a card use `motion`, or free the page: `::view-transition { pointer-events: none; }`. Press something in the middle of it and see if it works.
+
 ## Scroll
 
 Chrome 115, Safari 26 and Firefox 159 have scroll-driven animations. In older browsers the block must simply be visible, so the whole animation, with its hidden start, is inside both conditions:
@@ -44,6 +46,9 @@ Do not take over the scroll of the page and do not slow it down.
 - On public pages use `m` from `motion/react-m` with `LazyMotion`: about 5 KB at the start in place of 33 KB.
 - `initial={{ opacity: 0 }}` goes into the HTML from the server, and the text stays invisible until JavaScript runs. Never use it on the first screen or on text for search engines; `initial={false}` is the way out.
 
+- What a finger drags or what can be interrupted needs a spring with `visualDuration` and `bounce`, or with `stiffness` and `damping`. The default is `visualDuration: 0.38, bounce: 0.28`; for color and opacity `bounce: 0`. A spring set by `duration` forgets the speed.
+- A menu or a tooltip grows from its button: `transform-origin` on that side, `scale(.98)` and a fade.
+
 ## 3D
 
 Only if the product has an object with a volume: a thing, a room, a globe, a model. Not as decoration in the background.
@@ -58,11 +63,26 @@ Only if the product has an object with a volume: a thing, a room, a globe, a mod
 
 ```css
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
   ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
+    animation: none !important;
+  }
+  ::view-transition-old(*) {
+    animation: 120ms ease both fade-out !important;
+  }
+  ::view-transition-new(*) {
+    animation: 120ms ease both fade-in !important;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
 ```

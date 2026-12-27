@@ -1,6 +1,15 @@
 # Project handoff
 
-Updated: 26.12.2026. The last released version is 1.5.0.
+Updated: 27.12.2026. The last released version is 1.6.0.
+
+## Problems of use and how an interface answers, 27.12.2026 (not released)
+
+Nine new checks, `WH-U01` to `WH-U09`, all warnings: focus outline, zoom, names of fields and buttons, declared theme, page wider than a phone, cut text, small buttons, pale text and fields, movement with "reduce motion" on. `whiskers render` now also opens the page on a phone and in the dark theme. New files in the skill `design`: `interaction.md`, `web.md`, `phones.md`, `desktop.md`. The reasons are in [decisions.md](decisions.md).
+
+- Checked by tests: all nine checks on synthetic pages, one page with every problem and one without; the exception for system bars of Apple in Figma.
+- Checked on real pages: `whiskers render` on 12 public sites. The first run gave false findings in WH-U03 and WH-U06 (moving strips, faded text, hidden words of icon buttons), and they are fixed. The other findings were read, not measured by hand.
+- Not checked: `WH-U01` and `WH-U02` on the source of live projects, the new skill files on a real task, the exception for Apple bars on a real Figma file.
+- Known gaps: WH-U06 can count two layers of one animation as text on text. A page is read right after it loads, so what opens later is not checked.
 
 ## Email through the Gmail API, 26.12.2026 (version 1.6.0)
 
@@ -65,9 +74,9 @@ The common rules, their commands, hooks and the skills `new`, `adopt` and `sync`
 
 | Part               | State                                                                                                                                                                                     |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Catalog            | 38 signs: 17 visual, 21 text                                                                                                                                                              |
-| Detector, static   | 26 rules, `whiskers detect`, JSON, `taste.json`. Checked by tests                                                                                                                         |
-| Detector, render   | 6 rules, `whiskers render` (Playwright, Chromium, 1440×900, light color scheme). Checked by tests                                                                                         |
+| Catalog            | 47 rules: 38 signs of a template (17 visual, 21 text), 9 problems of use                                                                                                                  |
+| Detector, static   | 28 rules, `whiskers detect`, JSON, `taste.json`. Checked by tests                                                                                                                         |
+| Detector, render   | 13 rules, `whiskers render` (Playwright, Chromium: 1440×900 light, 390×844, dark theme). Checked by tests                                                                                 |
 | Detector, Figma    | 30 rules (`figma: yes` in the catalog), `whiskers figma <link>` through the Figma REST API or a saved JSON. Checked by tests on synthetic designs and one run on a real file              |
 | Skills             | `taste-init`, `design`, `critique`, `copy`, checked in Claude Code and Codex, see below. `motion` is new (24.12.2026), not tried on a real project                                        |
 | Claude Code plugin | Installed from the marketplace: `claude plugin marketplace add eternity-cat/whiskers` and `claude plugin install whiskers@whiskers --scope project`. Checked in 11 projects on 18.12.2026 |

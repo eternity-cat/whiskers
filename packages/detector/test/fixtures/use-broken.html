@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <style>
+      :root { color-scheme: light dark; }
+      body { margin: 0; padding: 24px; background: #ffffff; color: #22252b; font-family: sans-serif; }
+      a:focus { outline: none; }
+      .table { width: 720px; border: 1px solid #22252b; }
+      .badge { width: 90px; height: 20px; overflow: hidden; white-space: nowrap; }
+      .total { position: relative; height: 24px; }
+      .total span { position: absolute; left: 0; top: 0; }
+      .tools button { width: 16px; height: 16px; margin: 0 1px; padding: 0; border: 0; background: #22252b; }
+      @keyframes drift { to { transform: translateX(40px); } }
+      .drift { width: 300px; animation: drift 4s linear infinite; }
+      .hint { color: oklch(0.8 0.02 250); }
+      input { border: 1px solid #e6e6ea; background: #ffffff; padding: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>Deliveries on Tuesday</h1>
+    <div class="table">Forty two boxes left the warehouse before noon</div>
+    <p class="badge">Waiting for the driver</p>
+    <div class="total"><span>Total 1,240 kg</span><span>Changed 5 min ago</span></div>
+    <div class="tools"><button></button><button></button><button></button></div>
+    <p class="drift">Truck 12 is on the way</p>
+    <p class="hint">Weights are rounded to the nearest kilogram.</p>
+    <input type="text" placeholder="Search" />
+  </body>
+</html>

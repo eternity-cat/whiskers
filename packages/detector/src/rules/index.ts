@@ -1,7 +1,14 @@
 import { firstSigns, textRules } from "../text/rules.mjs";
 import { TEXT_SOURCES, segments } from "../text/segments.mjs";
 import type { SourceFile, StaticRule } from "../types.js";
-import { ALL, MARKUP, TEXT, linesMatching, visibleText } from "./helpers.js";
+import {
+  ALL,
+  MARKUP,
+  TEXT,
+  linesMatching,
+  visibleText,
+  type Hit,
+} from "./helpers.js";
 
 /** Files where the reader's text has to be taken out of the code first: translations, content files, plain text. */
 const IN_STRINGS: string[] = TEXT_SOURCES.filter(
@@ -174,6 +181,67 @@ export const staticRules: readonly StaticRule[] = [
       );
       return hits.length >= 4 ? hits.slice(0, 1) : [];
     },
+  },
+  {
+    id: "WH-U01",
+    level: "P2",
+    extensions: ALL,
+    check: ({ path, text }) => {
+      const message = "Focus outline removed, nothing shown instead";
+      const hits: Hit[] = [];
+      const at = (index: number, excerpt: string) =>
+        hits.push({
+          line: text.slice(0, index).split("\n").length,
+          message,
+          excerpt: excerpt.replace(/\s+/g, " ").trim().slice(0, 160),
+        });
+      // CSS: another rule of the same file may draw the focus.
+      if (!/:focus-visible|:focus-within/.test(text)) {
+        for (const block of text.matchAll(/([^{};]*)\{([^{}]*)\}/g)) {
+          const [whole, , body = ""] = block;
+          if (
+            /(^|[\s;])outline(-style|-width)?:\s*(none|0(px)?)\s*(!important\s*)?(;|$)/.test(
+              body,
+            ) &&
+            !/box-shadow|border(-color)?:/.test(body)
+          )
+            at(block.index + whole.indexOf("{"), whole);
+        }
+      }
+      // Tailwind: the replacement stands in the same list of classes.
+      if ((MARKUP as readonly string[]).includes(extension(path))) {
+        for (const list of text.matchAll(
+          /(["'`])((?:(?!\1)[^\\])*?\boutline-(?:none|hidden)\b(?:(?!\1)[^\\])*)\1/g,
+        )) {
+          const classes = list[2] ?? "";
+          const tag = text.slice(
+            text.lastIndexOf("<", list.index),
+            list.index + 400,
+          );
+          if (
+            /\b(focus|focus-visible|focus-within|has-focus-visible|data-\[?(focus|highlighted)[\w-]*\]?|aria-selected):/.test(
+              classes,
+            ) ||
+            // A place that only a script gives focus to, such as a dialog.
+            /tabIndex=\{-1\}|tabindex="-1"/.test(tag.split(">")[0] ?? "")
+          )
+            continue;
+          at(list.index, classes);
+        }
+      }
+      return hits;
+    },
+  },
+  {
+    id: "WH-U02",
+    level: "P2",
+    extensions: [...MARKUP, "ts", "js"],
+    check: ({ text }) =>
+      linesMatching(
+        text,
+        /user-scalable\s*=\s*(no|0)\b|\bmaximum-scale\s*=\s*1(\.0*)?(?![\d.])|\buserScalable:\s*false\b|\bmaximumScale:\s*1(\.0*)?(?![\d.])/,
+        "Zoom is blocked on phones",
+      ),
   },
   firstSign("WH-T01"),
   firstSign("WH-T04"),

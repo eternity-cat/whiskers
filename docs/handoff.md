@@ -21,6 +21,15 @@ New file `skills/design/presentation.md`, a part about sample sites in the taste
 - Not checked on a real project.
 - Existing projects have no part about sample sites in `design/taste.md`. The skill then asks the person.
 
+## Motion 15 and videos that the owner can edit, 27.12.2026 (not released)
+
+New rules in `skills/motion/web.md` and `skills/motion/video.md`. The reasons are in [decisions.md](decisions.md).
+
+- Implemented: the text of the skill.
+- Checked: names and behavior against the source of Motion 15.0.3 and the documentation of Remotion 4.0.551.
+- Checked by hand: a test scene written by these rules, opened in Remotion Studio 4.0.551. A changed text, a dragged title and a shorter duration were all saved into the code.
+- Not checked: the rules on a real video and in a real project, `Track` and `TransitionSeries` in Studio, and the rules for Motion in a running app.
+
 ## Problems of use and how an interface answers, 27.12.2026 (version 1.7.0)
 
 Nine new checks, `WH-U01` to `WH-U09`, all warnings: focus outline, zoom, names of fields and buttons, declared theme, page wider than a phone, cut text, small buttons, pale text and fields, movement with "reduce motion" on. `whiskers render` now also opens the page on a phone and in the dark theme. New files in the skill `design`: `interaction.md`, `web.md`, `phones.md`, `desktop.md`. The reasons are in [decisions.md](decisions.md).

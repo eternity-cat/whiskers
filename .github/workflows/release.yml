@@ -32,6 +32,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @eternity-cat/whiskers exec playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg # tests of whiskers video
       - run: pnpm build
       - run: pnpm check
       # pnpm packs the license from the root, and only npm can publish without a token.

@@ -5,6 +5,7 @@ import {
   checkPath,
   checkText,
   checkTextPath,
+  checkVideo,
   compareContents,
   figmaFindings,
   findTaste,
@@ -25,6 +26,7 @@ const USAGE = `Usage:
   whiskers render <url-or-html-file> [--taste design/taste.json] [--json]
   whiskers contents <url-or-html-file> [--before <saved-json-url-or-html-file>] [--json]
   whiskers figma <figma-link-or-api-json> [--taste design/taste.json] [--json]
+  whiskers video <file> [--loop] [--json]
   whiskers text <file-or-folder-or-> [--before <old-text>] [--taste design/taste.json] [--json]
 
 detect reads source files; render opens the page in Chromium (needs playwright)
@@ -35,6 +37,9 @@ show what breaks a page for its reader (WH-U).
 contents lists what a page has: headings, links, buttons, forms, fields, meta tags,
 names for tests. With --before it shows what is gone after a redesign and what is new.
 It never fails: a person decides what may go.
+video checks a finished video (needs FFmpeg): format, size, empty and frozen places,
+loudness. --loop is for a silent loop in a page. Only a format that does not play
+everywhere and sound in a loop fail; the rest is a place to look at.
 text reads any text, "-" is standard input, and shows places to rewrite. It does
 not say who wrote the text. With --before it also compares numbers, names, links
 and limits ("may", "from 5") with the text before the edit.
@@ -124,8 +129,30 @@ async function showContents(
   console.log(`\nGone from the page: ${count}`);
 }
 
-const COMMANDS = ["detect", "render", "contents", "figma", "text"];
-const NEEDS_TARGET = ["contents", "figma", "text"];
+/** What is wrong in a finished video. */
+async function showVideo(
+  target: string,
+  loop: boolean,
+  json: boolean,
+): Promise<number> {
+  const report = await checkVideo(target, { loop });
+  if (json) console.log(JSON.stringify(report, null, 2));
+  else {
+    const { seconds, width, height, bytes, codec, sound, findings } = report;
+    console.log(
+      `${report.file}: ${seconds.toFixed(1)} s, ${width}×${height}, ${codec}, ${(bytes / 1e6).toFixed(1)} MB, ${sound ? `${sound.loudness} LUFS, peak ${sound.peak} dBTP` : "no sound measured"}`,
+    );
+    for (const { level, at, message } of findings)
+      console.log(
+        `  ${at === undefined ? "-" : `${at.toFixed(1)} s`}  ${level}  ${message}`,
+      );
+    if (!findings.length) console.log("clean");
+  }
+  return report.failed ? 2 : 0;
+}
+
+const COMMANDS = ["detect", "render", "contents", "video", "figma", "text"];
+const NEEDS_TARGET = ["contents", "video", "figma", "text"];
 
 async function main(): Promise<number> {
   const { values, positionals } = parseArgs({
@@ -134,6 +161,7 @@ async function main(): Promise<number> {
       taste: { type: "string" },
       before: { type: "string" },
       json: { type: "boolean" },
+      loop: { type: "boolean" },
       help: { type: "boolean" },
     },
   });
@@ -150,6 +178,8 @@ async function main(): Promise<number> {
     await showContents(target, values.before, values.json ?? false);
     return 0;
   }
+  if (command === "video")
+    return showVideo(target, values.loop ?? false, values.json ?? false);
   const taste = await loadTaste(
     values.taste ??
       (await findTaste(

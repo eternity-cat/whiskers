@@ -46,6 +46,6 @@ The time of leaving and the bounce are the taste of the owner of Whiskers from a
 - Turn on "reduce motion" and go through the same steps.
 - Press fast, twice, and go back in the middle of an animation.
 - On the site, the largest element still appears within 2.5 seconds and nothing jumps (LCP and CLS). Compare with the page before the change.
-- Run `design:check`.
+- Run `design:check`. For a finished video run `whiskers video <file>`, see [video.md](video.md).
 
 Report what moves and why, what was checked with "reduce motion", and how much the page grew.

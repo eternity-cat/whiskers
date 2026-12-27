@@ -26,6 +26,7 @@ export {
   type ContentsChange,
   type PageContents,
 } from "./render/contents.js";
+export { checkVideo, type VideoFinding, type VideoReport } from "./video.js";
 export {
   fetchFigma,
   figmaFindings,

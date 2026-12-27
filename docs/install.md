@@ -39,6 +39,10 @@ Do not call plain `whiskers` from npm: a different package has this name on publ
 FIGMA_TOKEN=... npx --yes @eternity-cat/whiskers@<version> figma "https://www.figma.com/design/<key>/<name>?node-id=12-34"
 ```
 
+### Videos
+
+`whiskers video <file>` checks a finished video, with `--loop` a silent loop for a page. It needs FFmpeg on the computer. It is in versions after 1.9.0.
+
 ## 2. Taste file
 
 Run the `taste-init` skill. It creates `design/taste.md` and `design/taste.json` and adds a line to `AGENTS.md`.

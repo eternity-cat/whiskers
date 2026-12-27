@@ -11,4 +11,5 @@
 - Speed for 75% of visits: LCP 2.5 s, INP 200 ms, CLS 0.1. Measure INP on the screens where people work, not on the landing page.
 - On a phone: `touch-action: manipulation` on controls, fields of 16 px or more, the right `inputmode` and `autocomplete`.
 - No web feature depends on vibration: Safari and Firefox do not have it.
-- Look at 390, 768 and 1440 px, in both themes, with long names and with no data. `whiskers render <url>` finds a part of the problems by itself.
+- The text is in the HTML from the server. An animation never hides text that waits for a script (`WH-U11`).
+- Look at 320, 390, 768, 1280×800 and 1920 px, in both themes, with large text in the settings of the browser, with long names and with no data. `whiskers render <url>` opens all of these sizes and finds a part of the problems by itself.

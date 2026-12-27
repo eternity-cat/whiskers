@@ -19,13 +19,18 @@
       .slides { display: grid; }
       .slides p { grid-area: 1 / 1; }
       .slides p + p { opacity: 0; }
-      input { border: 1px solid var(--edge); background: var(--page); color: inherit; padding: 12px; }
+      input { border: 1px solid var(--edge); background: var(--page); color: inherit; padding: 12px; box-sizing: border-box; max-width: 100%; }
       button { min-width: 44px; min-height: 44px; }
       @keyframes drift { to { transform: translateX(40px); } }
       @keyframes turn { to { transform: rotate(1turn); } }
       @media (prefers-reduced-motion: no-preference) {
-        .drift { width: 300px; animation: drift 4s linear infinite; }
+        .drift { width: 200px; animation: drift 4s linear infinite; }
       }
+      .stack { position: relative; height: 80px; width: 220px; }
+      .stack p { position: absolute; inset: 0; margin: 0; background: var(--page); }
+      .photo { position: relative; }
+      .photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .photo p { position: relative; margin: 0; width: 200px; color: #22252b; background: #ffffff; }
       .spinner { width: 24px; height: 24px; animation: turn 1s linear infinite; }
       header { position: sticky; top: 0; background: var(--page); }
     </style>
@@ -37,11 +42,15 @@
     <p class="name">Waiting for the driver</p>
     <span class="hidden">Only for screen readers</span>
     <div class="slides"><p>First slide of the tour</p><p>Second slide of the tour</p></div>
+    <div class="stack"><p>Lower card of the pile</p><p>Upper card of the pile</p></div>
+    <div class="photo"><img alt="A loaded truck" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' fill='%23cfd6dd'/%3E%3C/svg%3E" /><p>Text over a photo</p></div>
     <p class="drift">Truck 12 is on the way</p>
     <div class="spinner" role="status"></div>
     <p>The rules are in <a href="#a">the guide</a> and in <a href="#b">the plan</a>.</p>
     <label>Search <input type="text" /></label>
+    <button>Add a delivery</button>
     <button aria-label="Close"><svg width="16" height="16"></svg></button>
     <label><input type="checkbox" /> Only late deliveries, also those that arrived</label>
+    <p>The warehouse opens at six in the morning. Every driver gets a list of boxes, the address and the phone number of the shop. When a box is missing, the driver marks it in the list, and the shop sees it at once.</p>
   </body>
 </html>

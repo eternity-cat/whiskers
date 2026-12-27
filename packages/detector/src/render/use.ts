@@ -10,6 +10,8 @@ export interface UseOptions {
   layout?: boolean;
   /** Size of what a finger presses. */
   touch?: boolean;
+  /** The headline and the first button are seen without scrolling. */
+  firstScreen?: boolean;
   /** Contrast of text and of the edges of fields. */
   contrast?: boolean;
   /** Movement that stays although the reader asked the system for less motion. */
@@ -24,6 +26,8 @@ export interface UseResult {
   background: string;
   /** What the page says about its theme: "normal", "light", "light dark", "only light". */
   scheme: string;
+  /** How many characters of text a person sees on the page. */
+  letters: number;
 }
 
 /**
@@ -121,7 +125,9 @@ export function inspectUse(options: UseOptions): UseResult {
       // Text for screen readers only is one pixel large or cut away.
       rect.width > 1 &&
       rect.height > 1 &&
-      el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+      el.checkVisibility({ visibilityProperty: true }) &&
+      // Animation libraries start from 0.001 and not from 0, and nobody sees that either.
+      opacity(el) > 0.05 &&
       !el.closest("[aria-hidden='true'], [inert]")
     );
   };
@@ -226,7 +232,29 @@ export function inspectUse(options: UseOptions): UseResult {
     });
   }
 
+  // Layers that float above the page are not an accident.
+  const floats = (el: Element) => {
+    for (let n: Element | null = el; n; n = n.parentElement)
+      if (
+        ["fixed", "sticky"].includes(getComputedStyle(n).position) ||
+        n.matches("dialog, [popover], [role='dialog']")
+      )
+        return true;
+    return false;
+  };
+
   if (options.layout) {
+    const lineBoxes = (el: Element) => {
+      const range = document.createRange();
+      return Array.from(el.childNodes)
+        .filter((n) => n.nodeType === Node.TEXT_NODE)
+        .flatMap((n) => {
+          range.selectNodeContents(n);
+          return Array.from(range.getClientRects());
+        })
+        .filter((rect) => rect.width > 4 && rect.height > 4);
+    };
+
     // WH-U05 the page scrolls sideways.
     const root = document.documentElement;
     const wide = Math.max(root.scrollWidth, document.body.scrollWidth);
@@ -246,26 +274,25 @@ export function inspectUse(options: UseOptions): UseResult {
       const deepest = culprits.filter(
         (el) => !culprits.some((other) => other !== el && el.contains(other)),
       );
+      // A long word goes past the edge although its box does not.
+      const long = () =>
+        texts.filter(
+          (el) =>
+            !scrolls(el) &&
+            lineBoxes(el).some((line) => line.right > root.clientWidth + 1),
+        );
       hits.push({
         rule: "WH-U05",
         message:
           `The page is ${wide - root.clientWidth} px wider than the screen ${options.where}`.trim(),
-        excerpt: deepest.slice(0, 3).map(name).join("; "),
+        excerpt: (deepest.length ? deepest : long())
+          .slice(0, 3)
+          .map(name)
+          .join("; "),
       });
     }
 
     const hides = (value: string) => value === "hidden" || value === "clip";
-    const lineBoxes = (el: Element) => {
-      const range = document.createRange();
-      return Array.from(el.childNodes)
-        .filter((n) => n.nodeType === Node.TEXT_NODE)
-        .flatMap((n) => {
-          range.selectNodeContents(n);
-          return Array.from(range.getClientRects());
-        })
-        .filter((rect) => rect.width > 4 && rect.height > 4);
-    };
-
     // WH-U06 cut text. An ellipsis, a limit of lines and a fade are a decision, not an
     // accident. So are words moved out of sight, and a cut between two lines.
     const cut = texts.filter((el) => {
@@ -293,16 +320,6 @@ export function inspectUse(options: UseOptions): UseResult {
     });
     add("WH-U06", cut.map(name), "texts are cut off");
 
-    // WH-U06 text over text. Layers that float above the page are not an accident.
-    const floats = (el: Element) => {
-      for (let n: Element | null = el; n; n = n.parentElement)
-        if (
-          ["fixed", "sticky"].includes(getComputedStyle(n).position) ||
-          n.matches("dialog, [popover], [role='dialog']")
-        )
-          return true;
-      return false;
-    };
     const lines = texts
       .slice(0, 1500)
       .filter((el) => !floats(el))
@@ -338,10 +355,77 @@ export function inspectUse(options: UseOptions): UseResult {
           .map((rect) => ({ el, rect }));
       })
       .sort((a, b) => a.rect.top - b.rect.top);
+    // WH-U06 text partly under a picture or a filled box. Text that is covered as a whole
+    // is usually the lower slide of a stack, so only a visible beginning or end counts.
+    const opaque = new Map<Element, boolean>();
+    const picture = (el: Element) => {
+      let result = opaque.get(el);
+      if (result !== undefined) return result;
+      result = false;
+      const small = document.createElement("canvas");
+      small.width = small.height = 8;
+      const draw = small.getContext("2d");
+      if (
+        draw &&
+        (el instanceof HTMLImageElement ||
+          el instanceof HTMLVideoElement ||
+          el instanceof HTMLCanvasElement)
+      ) {
+        try {
+          draw.drawImage(el, 0, 0, 8, 8);
+          result = draw
+            .getImageData(0, 0, 8, 8)
+            .data.every((value, i) => i % 4 !== 3 || value === 255);
+        } catch {
+          // The browser does not let us read a picture from another site.
+          result =
+            el instanceof HTMLImageElement && /\.jpe?g\b/i.test(el.currentSrc);
+        }
+      }
+      opaque.set(el, result);
+      return result;
+    };
+    // A button over a strip or a list, for example an arrow, is there on purpose.
+    const hidesText = (el: Element) =>
+      !el.closest("button, [role='button']") &&
+      opacity(el) > 0.9 &&
+      (color(getComputedStyle(el).backgroundColor)[3] > 0.9 || picture(el));
+    const start = { left: scrollX, top: scrollY };
+    // elementsFromPoint does not see what the pointer passes through.
+    const solid = document.createElement("style");
+    solid.textContent = "* { pointer-events: auto !important }";
+    document.head.append(solid);
+    const points = new Map<Element, { seen: number; under: Element[] }>();
+    for (const { el, rect } of lines) {
+      const y = (rect.top + rect.bottom) / 2 + start.top;
+      if (y - scrollY > innerHeight - 1 || y < scrollY) {
+        scrollTo({ left: start.left, top: y - 10, behavior: "instant" });
+      }
+      const point = points.get(el) ?? { seen: 0, under: [] };
+      points.set(el, point);
+      for (const part of [0.05, 0.25, 0.5, 0.75, 0.95]) {
+        const x = rect.left + (rect.right - rect.left) * part;
+        const stack = document.elementsFromPoint(x, y - scrollY);
+        const own = stack.findIndex((n) => n === el || el.contains(n));
+        if (own < 0) continue;
+        const top = stack
+          .slice(0, own)
+          .find((n) => !n.contains(el) && !floats(n) && hidesText(n));
+        if (top) point.under.push(top);
+        else point.seen++;
+      }
+    }
+    solid.remove();
+    scrollTo({ ...start, behavior: "instant" });
+    // The lower card of a pile is not text over text: nobody sees it.
+    const open = lines.filter(({ el }) => {
+      const point = points.get(el);
+      return !point?.under.length || point.seen > 0;
+    });
     const covered = new Set<string>();
-    lines.forEach((a, index) => {
-      for (let i = index + 1; i < lines.length; i++) {
-        const b = lines[i];
+    open.forEach((a, index) => {
+      for (let i = index + 1; i < open.length; i++) {
+        const b = open[i];
         if (!b || b.rect.top >= a.rect.bottom) break;
         if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el))
           continue;
@@ -361,6 +445,56 @@ export function inspectUse(options: UseOptions): UseResult {
       }
     });
     add("WH-U06", [...covered], "texts lie on other text");
+
+    add(
+      "WH-U06",
+      [...points]
+        .filter(([, { seen, under }]) => seen && under.length)
+        .map(
+          ([el, { under }]) => `${words(el)} / ${name(under[0] as Element)}`,
+        ),
+      "texts go under a picture or a box",
+    );
+  }
+
+  if (options.firstScreen) {
+    // WH-U10 the headline or the first button is below the first screen.
+    const below: string[] = [];
+    const h1 = Array.from(document.querySelectorAll("h1")).find(
+      (el) => shown(el) && !clipped(el),
+    );
+    const bottom = (el: Element) => el.getBoundingClientRect().bottom + scrollY;
+    if (h1 && bottom(h1) > innerHeight) below.push(name(h1));
+    // Only what looks like a button. A cookie notice is not the point of the page.
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        "a[href], button, input[type='submit'], [role='button']",
+      ),
+    ).filter((el) => {
+      if (!shown(el) || clipped(el) || !(words(el) || el.matches("input")))
+        return false;
+      if (floats(el) && !el.closest("header, nav")) return false;
+      const style = getComputedStyle(el);
+      const { width, height } = el.getBoundingClientRect();
+      return (
+        height >= 28 &&
+        height <= 90 &&
+        width <= 480 &&
+        (color(style.backgroundColor)[3] > 0.5 ||
+          style.backgroundImage !== "none" ||
+          parseFloat(style.borderTopWidth) > 0)
+      );
+    });
+    const first = buttons.sort((a, b) => bottom(a) - bottom(b))[0];
+    // A button far down belongs to another part of the page, for example of an article.
+    if (
+      h1 &&
+      first &&
+      bottom(first) > innerHeight &&
+      bottom(first) < innerHeight * 2
+    )
+      below.push(name(first));
+    add("WH-U10", below, "main things are below the first screen");
   }
 
   if (options.touch) {
@@ -514,5 +648,13 @@ export function inspectUse(options: UseOptions): UseResult {
     );
   }
 
-  return { hits, background, scheme };
+  const letters = texts
+    .flatMap((el) => Array.from(el.childNodes))
+    .filter((n) => n.nodeType === Node.TEXT_NODE)
+    .reduce(
+      (sum, n) =>
+        sum + (n.textContent ?? "").replace(/\s+/g, " ").trim().length,
+      0,
+    );
+  return { hits, background, scheme, letters };
 }

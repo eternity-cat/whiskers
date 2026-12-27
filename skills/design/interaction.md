@@ -32,6 +32,9 @@ What a person feels between a press and a result. It is the same for sites, web 
 - Accept what people paste: spaces, dashes, a country code. Clean it in code.
 - A passkey is offered first to whoever has one. A one-time code is one field with `autocomplete="one-time-code"`.
 - Steps keep the answers on Back and after a reload.
+- An error goes away as soon as the value is right, not after the next submit.
+- Leaving with changes that are not saved: save a draft by itself. If that is impossible, ask before the page or the layer closes, and only when something was really changed.
+- Enter that chooses a word while a person types Chinese, Japanese or Korean does not send the form: check `event.isComposing`.
 
 ## Keyboard and going back
 
@@ -41,6 +44,12 @@ What a person feels between a press and a result. It is the same for sites, web 
 - Back closes the open layer or takes off the last filter. A list comes back with the same place, filters and loaded rows.
 - In a search field an old answer never replaces a newer one, and the list does not change its order under the cursor.
 
+## Dragging, maps, things that move by themselves
+
+- What can be dragged can also be done with single presses: "Move up", "Move to…", a field with a number. The keyboard can do it too, and Escape puts the thing back.
+- A map has the same places as a list or an address in text. Its zoom buttons and points work with a keyboard, and a page that scrolls past the map does not get stuck in it.
+- What changes by itself for more than five seconds (slides, a moving line, a demo that repeats) has a pause button. It also stops under the cursor and on focus.
+
 ## Check by hand
 
-Press twice fast. Press and slide the finger away. Turn the network off in the middle. Go through the main task with the keyboard only. Go into an item and back. Delete and undo.
+Press twice fast. Press and slide the finger away. Turn the network off in the middle. Go through the main task with the keyboard only. Go into an item and back. Delete and undo. Change a field and close the page.

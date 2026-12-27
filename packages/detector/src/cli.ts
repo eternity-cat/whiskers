@@ -5,12 +5,16 @@ import {
   checkPath,
   checkText,
   checkTextPath,
+  compareContents,
   figmaFindings,
   findTaste,
   loadTaste,
+  pageContents,
+  parseContents,
   renderFindings,
   toReport,
   type Finding,
+  type PageContents,
   type Taste,
   type Report,
   type TextReport,
@@ -19,14 +23,18 @@ import {
 const USAGE = `Usage:
   whiskers detect [path] [--taste design/taste.json] [--json]
   whiskers render <url-or-html-file> [--taste design/taste.json] [--json]
+  whiskers contents <url-or-html-file> [--before <saved-json-url-or-html-file>] [--json]
   whiskers figma <figma-link-or-api-json> [--taste design/taste.json] [--json]
   whiskers text <file-or-folder-or-> [--before <old-text>] [--taste design/taste.json] [--json]
 
 detect reads source files; render opens the page in Chromium (needs playwright)
-and checks computed styles, also on a phone and in the dark theme; figma reads frames through the Figma REST API
-(needs FIGMA_TOKEN, a personal access token with file_content:read) or from a
-saved API answer. All look for signs of templated AI design. detect and render also
+and checks computed styles, also on a phone, at other widths, without JavaScript
+and in the dark theme; figma reads frames through the Figma REST API (needs
+FIGMA_TOKEN, a personal access token with file_content:read) or from a saved API answer. All look for signs of templated AI design. detect and render also
 show what breaks a page for its reader (WH-U).
+contents lists what a page has: headings, links, buttons, forms, fields, meta tags,
+names for tests. With --before it shows what is gone after a redesign and what is new.
+It never fails: a person decides what may go.
 text reads any text, "-" is standard input, and shows places to rewrite. It does
 not say who wrote the text. With --before it also compares numbers, names, links
 and limits ("may", "from 5") with the text before the edit.
@@ -77,7 +85,47 @@ async function checkAnyText(
     : checkTextPath(target, taste, old);
 }
 
-const COMMANDS = ["detect", "render", "figma", "text"];
+/** What a page has, or what changed on it since `before`. */
+async function showContents(
+  target: string,
+  before: string | undefined,
+  json: boolean,
+): Promise<void> {
+  const old = !before
+    ? undefined
+    : before.endsWith(".json")
+      ? parseContents(readFileSync(before, "utf8"))
+      : await pageContents(before);
+  const page = await pageContents(target);
+  if (!old) {
+    if (json) return console.log(JSON.stringify(page, null, 2));
+    for (const [kind, list] of Object.entries(page) as [
+      keyof PageContents,
+      PageContents[keyof PageContents],
+    ][]) {
+      if (typeof list === "string") continue;
+      console.log(`${kind}: ${list.length}`);
+      for (const item of list)
+        console.log(
+          `  ${typeof item === "string" ? item : `${item.href} (${item.text})`}`,
+        );
+    }
+    return;
+  }
+  const changes = compareContents(old, page);
+  if (json) return console.log(JSON.stringify(changes, null, 2));
+  for (const { kind, gone, added } of changes) {
+    if (!gone.length && !added.length) continue;
+    console.log(kind);
+    for (const item of gone) console.log(`  gone  ${item}`);
+    for (const item of added) console.log(`  new   ${item}`);
+  }
+  const count = changes.reduce((sum, { gone }) => sum + gone.length, 0);
+  console.log(`\nGone from the page: ${count}`);
+}
+
+const COMMANDS = ["detect", "render", "contents", "figma", "text"];
+const NEEDS_TARGET = ["contents", "figma", "text"];
 
 async function main(): Promise<number> {
   const { values, positionals } = parseArgs({
@@ -90,13 +138,17 @@ async function main(): Promise<number> {
     },
   });
   const [command, target = "."] = positionals;
-  if ((command === "figma" || command === "text") && positionals.length < 2) {
+  if (command && NEEDS_TARGET.includes(command) && positionals.length < 2) {
     console.log(USAGE);
     return 1;
   }
   if (values.help || !command || !COMMANDS.includes(command)) {
     console.log(USAGE);
     return values.help ? 0 : 1;
+  }
+  if (command === "contents") {
+    await showContents(target, values.before, values.json ?? false);
+    return 0;
   }
   const taste = await loadTaste(
     values.taste ??

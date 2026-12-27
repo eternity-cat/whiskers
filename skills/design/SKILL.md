@@ -13,7 +13,7 @@ A model with no limits picks the most common solution from its training data. Th
 2. **Find the main object.** One thing only this product has: a real screen, log, table or data. Write in one sentence what a person sees on the first screen. If there is no such thing, ask the person. Do not make it up.
 3. **Build the page around the object.** There is one main section, and the others are quieter. Vary the rhythm of sections: a table, a list, a screen, text. Not “label → H2 → paragraph → cards” every time.
    Keep what people already know: where the menu is, how a table sorts, what a link looks like. Be original in the main object and in the character, not in the way to use the page.
-4. **Read the file for the platform:** [web.md](web.md), [phones.md](phones.md) or [desktop.md](desktop.md). Read only the one you need. If the person can do something here, not only read, read [interaction.md](interaction.md) too.
+4. **Read the file for the platform:** [web.md](web.md), [phones.md](phones.md) or [desktop.md](desktop.md). Read only the one you need. If the person can do something here, not only read, read [interaction.md](interaction.md) too. If the page presents a product, a shop, a person or a place, read [presentation.md](presentation.md) **before step 3**: there you study one site that the person likes.
 5. **Draw the states, not only the full screen:** loading, empty, an error, one item, too many items, a very long name.
 6. **Decide what moves.** The main object is at work, not a still picture. The `motion` skill says what should move and with which tool.
 7. **Check yourself against the bans below** before you write code.
@@ -26,6 +26,7 @@ A model with no limits picks the most common solution from its training data. Th
 Chosen by the owner of Whiskers in a blind test, not proven by studies. The project's taste file is stronger.
 
 - **The main object is about twice as wide and twice as high as what stands next to it.** A grid of equal blocks hides it.
+- **A page that presents something starts from a sample.** Study one site that the person likes, then show the product large and working: [presentation.md](presentation.md).
 - **The rest is quiet.** The menu has no panel behind it and its text is softer than the content; the open section is stronger. Space makes the groups, not frames, lines and colored panels. This is not about fields: their border is still visible (`WH-U08`).
 - **Three sizes of text on a screen:** small text, large numbers, the title; for example 13, 21 and 29 px in a dense app. Show other differences with weight, color and space, not with a fourth size. Text to read keeps the sizes of its platform, and text still grows with the system setting.
 

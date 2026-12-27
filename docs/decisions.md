@@ -2,6 +2,19 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-27: A page that presents a product starts from a sample (Ilya)
+
+A new file in the skill `design`, `presentation.md`: first study one site that the person likes, then show the product large and with a working demo. Samples are in the taste file of the project, and `taste-init` asks for them.
+
+The reason is a blind test: 20 pairs of landing pages for made-up products. In a pair the text and the function of the demo were the same. One page was made by the skill of version 1.7.0, the other after studying one site that the judge had liked before. The sides were mixed. The second page won 20 of 20, the limit was 15.
+
+- **What the test does not show.** One judge. The same agent made both pages and knew which was which. The winning pages had more drawings, more color and more work in them, so it is not known what helped: the sample, the drawings or the effort. The first five pairs were a trial and are counted in the 20. After them the judge knew that one method had won all five, but not which one.
+- **Only for pages that present something.** App screens were not in the test. For them the default taste stays.
+- **What did not work.** Before this, the agent looked for common features of 114 liked and not liked sites and tried to guess the answers for new ones: 23 of 37 and 25 of 40, both below the limits set before. So there is no rule about the number of colors, the amount of space or “a style of its own”.
+- **It is taste, so it is in a skill and not in the detector.** The detector found almost no signs on the losing pages: it catches a template, not a pale page.
+
+Cost: a page takes longer to make, and the person has to name sites they like.
+
 ## 2026-12-27: Problems of use are checked apart from signs of a template
 
 Ilya chose to add rules that can be checked, as warnings only, and to decide taste in a blind test. The details are a proposal of the agent.

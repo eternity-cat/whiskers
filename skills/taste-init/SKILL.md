@@ -14,6 +14,7 @@ The taste file holds the project's decisions. The `design`, `critique` and `copy
    - Product: who it is for, what it does, the one thing only it has.
    - Fonts: headings and body text. If the person picks a banned typeface (Space Grotesk, Inter, Geist, Instrument Serif), write it down as an exception with a reason.
    - Palette and theme: which world of the product the colors come from; dark, light or both.
+   - Sites: three to five sites that the person likes, with links, and what exactly they like in each. Also one or two that they do not like. A project with only app screens can skip this.
    - Voice: language, formal or informal address, three example phrases that sound like the product and three that do not. Ask for 3-5 real texts that the person likes (their own, or of another product): samples teach the voice better than adjectives. Write down one name for each main thing, in each language.
    - Motion: its character in one word (calm, quick, playful) and the signature motion, how the main object shows what it does. Suggest one, do not ask the person to invent it. Then one easing curve and up to three durations.
    - What is banned beyond the catalog.

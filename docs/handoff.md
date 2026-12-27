@@ -2,6 +2,15 @@
 
 Updated: 27.12.2026. The last released version is 1.7.0.
 
+## Pages that present a product, 27.12.2026 (not released)
+
+New file `skills/design/presentation.md`, a part about sample sites in the taste file and a question about them in `taste-init`. The reasons and the limits of the test are in [decisions.md](decisions.md).
+
+- Implemented: the text of the skills and both templates of the taste file.
+- Checked by a blind test: the method, on 20 pairs of made-up pages. The written file itself was made after the test and was not tried by a new agent.
+- Not checked on a real project.
+- Existing projects have no part about sample sites in `design/taste.md`. The skill then asks the person.
+
 ## Problems of use and how an interface answers, 27.12.2026 (version 1.7.0)
 
 Nine new checks, `WH-U01` to `WH-U09`, all warnings: focus outline, zoom, names of fields and buttons, declared theme, page wider than a phone, cut text, small buttons, pale text and fields, movement with "reduce motion" on. `whiskers render` now also opens the page on a phone and in the dark theme. New files in the skill `design`: `interaction.md`, `web.md`, `phones.md`, `desktop.md`. The reasons are in [decisions.md](decisions.md).

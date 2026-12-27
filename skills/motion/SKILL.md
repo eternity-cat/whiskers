@@ -43,6 +43,7 @@ The time of leaving and the bounce are the taste of the owner of Whiskers from a
 ## Check
 
 - Look at it in a real browser or simulator, at the start, in the middle and at the end, on a phone width too. A screenshot of the end proves nothing about motion.
+- If the page tells a story on scroll, stop at 0, 25, 50, 75 and 100% of the page, on a computer and on a phone. Look for a scene that got stuck: two stops with the same picture, an empty place, a page that became wider than the screen.
 - Turn on "reduce motion" and go through the same steps.
 - Press fast, twice, and go back in the middle of an animation.
 - On the site, the largest element still appears within 2.5 seconds and nothing jumps (LCP and CLS). Compare with the page before the change.

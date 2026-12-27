@@ -1,8 +1,8 @@
 # Project handoff
 
-Updated: 27.12.2026. The last released version is 1.7.0.
+Updated: 27.12.2026. The last released version is 1.8.0.
 
-## Pages that present a product, 27.12.2026 (not released)
+## Pages that present a product, 27.12.2026 (version 1.8.0)
 
 New file `skills/design/presentation.md`, a part about sample sites in the taste file and a question about them in `taste-init`. The reasons and the limits of the test are in [decisions.md](decisions.md).
 

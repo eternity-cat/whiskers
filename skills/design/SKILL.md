@@ -27,6 +27,7 @@ Chosen by the owner of Whiskers in a blind test, not proven by studies. The proj
 
 - **The main object is about twice as wide and twice as high as what stands next to it.** A grid of equal blocks hides it.
 - **The rest is quiet.** The menu has no panel behind it and its text is softer than the content; the open section is stronger. Space makes the groups, not frames, lines and colored panels. This is not about fields: their border is still visible (`WH-U08`).
+- **Three sizes of text on a screen:** small text, large numbers, the title; for example 13, 21 and 29 px in a dense app. Show other differences with weight, color and space, not with a fourth size. Text to read keeps the sizes of its platform, and text still grows with the system setting.
 
 ## Default bans
 

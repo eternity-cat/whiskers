@@ -1,15 +1,15 @@
 # Project handoff
 
-Updated: 27.12.2026. The last released version is 1.8.1.
+Updated: 27.12.2026. The last released version is 1.9.0.
 
-## Ready-made components and fonts, 27.12.2026 (not released)
+## Ready-made components and fonts, 27.12.2026 (version 1.9.0)
 
 A new part in `skills/design/SKILL.md`: read the license, take an effect only if it shows the product, check the letters of a font, write down the source. The reasons are in [decisions.md](decisions.md).
 
 - Implemented: the text of the skill.
 - Not checked: the text on a real task.
 
-## Eight ideas from other design projects, 27.12.2026 (not released)
+## Eight ideas from other design projects, 27.12.2026 (version 1.9.0)
 
 New files in the skill `design`: `pictures.md`, `charts.md`, `review.md`. New parts in `presentation.md`, `interaction.md`, `web.md` and in the skill `critique`. New checks `WH-U10` and `WH-U11`, more widths and covered text in `WH-U05` and `WH-U06`, the command `whiskers contents`. The reasons are in [decisions.md](decisions.md).
 
@@ -28,7 +28,7 @@ New file `skills/design/presentation.md`, a part about sample sites in the taste
 - Not checked on a real project.
 - Existing projects have no part about sample sites in `design/taste.md`. The skill then asks the person.
 
-## Motion 15 and videos that the owner can edit, 27.12.2026 (not released)
+## Motion 15 and videos that the owner can edit, 27.12.2026 (version 1.9.0)
 
 New rules in `skills/motion/web.md` and `skills/motion/video.md`. The reasons are in [decisions.md](decisions.md).
 

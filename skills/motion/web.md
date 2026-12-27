@@ -46,8 +46,8 @@ Do not take over the scroll of the page and do not slow it down.
 - On public pages use `m` from `motion/react-m` with `LazyMotion`: about 5 KB at the start in place of 33 KB.
 - `initial={{ opacity: 0 }}` goes into the HTML from the server, and the text stays invisible until JavaScript runs. Never use it on the first screen or on text for search engines; `initial={false}` is the way out.
 
-- What a finger drags or what can be interrupted needs a spring with `visualDuration` and `bounce: 0`, or with `stiffness` and `damping`. A spring set by `duration` forgets the speed.
-- A menu or a tooltip grows from its button: `transform-origin` on that side, `scale(.98)` and a fade, about 100 ms.
+- What a finger drags or what can be interrupted needs a spring with `visualDuration` and `bounce`, or with `stiffness` and `damping`. The default is `visualDuration: 0.38, bounce: 0.28`; for color and opacity `bounce: 0`. A spring set by `duration` forgets the speed.
+- A menu or a tooltip grows from its button: `transform-origin` on that side, `scale(.98)` and a fade.
 
 ## 3D
 

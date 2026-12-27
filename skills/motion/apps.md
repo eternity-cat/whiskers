@@ -15,6 +15,7 @@ Use what the system has. People know its motion from other apps, it follows the 
 - Add a light haptic to a finished action on a phone: `.sensoryFeedback` in SwiftUI, `HapticFeedback` in Compose. Not to every press.
 - Haptics follow the meaning: a choice, a thing that lands, success, an error. On Android `HapticFeedbackConstants`, never `vibrate` with milliseconds. A switch or a picker of the system already has its own.
 - A gesture leads the animation: the element follows the finger, and when it is let go it continues with the same speed. Where it lands depends on the speed too, not only on the place. A swipe can be turned back until the finger is lifted, and nothing is deleted before that.
+- The small bounce is `.spring(duration: 0.38, bounce: 0.28)` in SwiftUI and `MotionScheme.expressive()` on Android.
 - Do not carry the same numbers from one system to another. The default spring of SwiftUI is about twice as slow as the one of Material. On Android take it from `MaterialTheme.motionScheme`, on Windows from the system durations (83, 167, 250 ms).
 - Look at it in the simulator and, before a release, on a real device: a simulator does not show dropped frames. SSH to the build computer shows no windows, so for Windows say "motion not checked" until somebody sees it.
 - The signature motion is the same idea on all platforms, made with the means of each.

@@ -5,7 +5,7 @@ What a person feels between a press and a result. It is the same for sites, web 
 ## Every control
 
 - It has these states before it is done: normal, under the cursor, pressed, focused by the keyboard, selected, off, busy.
-- **Pressed shows at once**, with no fade in. Only the release fades, 120-150 ms. The action runs when the finger is lifted, and moving the finger away cancels it.
+- **Pressed shows at once**, with no fade in: the button gets darker and a little smaller, `scale(.96)`. Only the release fades, about 140 ms. A system button keeps its own effect. The action runs when the finger is lifted, and moving the finger away cancels it.
 - Hover on the web is inside `@media (hover: hover) and (pointer: fine)`, or it sticks after a tap on a phone. Nothing is reachable only by hover, by swipe or by a long press.
 - The finger area is larger than the picture: 44 on iOS, 48 on Android, at least 24 px anywhere.
 - Busy: the button keeps its words and its width and ignores a second press. The server also ignores the repeat.

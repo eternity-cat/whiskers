@@ -140,5 +140,4 @@ The skill `copy`, the rule `writing`, `whiskers text` and the text hook are read
 
 1. Italic word in a headline (WH-V09) in render mode.
 2. Run `whiskers figma` on 2–3 real designs (needs `FIGMA_TOKEN`) and tune the thresholds.
-3. Put the results of the blind test into the skill `design` and into `docs/decisions.md`.
-4. Repeat the skill check on 3–5 tasks of different types: an app screen, a pricing page, an edit of an existing page.
+3. Repeat the skill check on 3–5 tasks of different types: an app screen, a pricing page, an edit of an existing page.

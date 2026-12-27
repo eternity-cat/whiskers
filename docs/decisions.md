@@ -13,7 +13,20 @@ Ilya chose to add rules that can be checked, as warnings only, and to decide tas
 - **Glass that the system draws in apps for Apple platforms is not a sign.** Apps built for iOS 27 and macOS 27 cannot turn it off. Glass on content is still `WH-V06`.
 - **Confirmed by studies or by the rules of a platform:** people stop reading repeated questions, errors after submit, no bounce for color, movement replaced by a fade. **Not confirmed, so not in the rules as facts:** that a skeleton feels faster, an exact time for a transition of 150-400 ms, the scale of a pressed button.
 
-Not decided: a main object twice as large, a quiet menu, three sizes of text, a bounce, the time of a transition. They wait for the blind test and are not in the skills as rules.
+## 2026-12-27: Default taste comes from a blind test (Ilya)
+
+Pairs of made-up screens and controls, one thing changed, the sides mixed. A rule needs 15 of 20; by chance this happens about once in 48 tries. One judge, so this is a taste and not a fact, and the taste file of a project is stronger.
+
+| Question                                                     | Result                             | In the skills                 |
+| ------------------------------------------------------------ | ---------------------------------- | ----------------------------- |
+| The main object twice as large, or the same size as the rest | 20 of 20 for the large one         | `design`                      |
+| A quiet menu and space, or frames, lines and panels          | 20 of 20 for the quiet one         | `design`                      |
+| A pressed button darker and smaller, or only darker          | 20 of 20 for darker and smaller    | `design`, `interaction.md`    |
+| A small bounce at the end, or an even stop                   | 20 of 20 for the bounce            | `motion`                      |
+| Leaving in 200 ms, or in 300 ms                              | 18 of 20 for 300 ms                | `motion`, replaces "faster"   |
+| Three sizes of text, or five                                 | 0, then 3, then 19 of 20 for three | nowhere: the answers disagree |
+
+In the first round of the bounce 4 pairs were broken and got "no difference"; the table has the second round. In the first round of the sizes the large numbers were also smaller, so it was not fair; the next two were. The judge knew the questions in all repeated rounds.
 
 ## 2026-12-26: All email goes through the Gmail API (Ilya)
 

@@ -314,7 +314,17 @@ function checkEmails(dir, files, read, add) {
     if (text && /accounts:sendOobCode\b/.test(text) && !/\breturnOobLink\b/.test(text))
       add('emails', 'error', f, 'accounts:sendOobCode without returnOobLink: Firebase sends its own email');
   }
+  const own = (files ?? []).filter((f) => /\.(m?[jt]sx?|go|html?|tmpl|gohtml|mjml)$/.test(f) && !NOT_PRODUCT.test(f));
+  const sender = own.find((f) => /\.(m?[jt]s|go)$/.test(f) && /api\.resend\.com/.test(read(f) ?? ''));
+  if (sender && !own.some((f) => EMAIL_LOOK.test(read(f) ?? '')))
+    add('emails', 'warning', sender, 'no email layout found (a table with role="presentation"): emails go out as bare text, not in the look of the project');
 }
+
+/** Tests and tools of agents are not the product. */
+const NOT_PRODUCT = /(\.|_)(test|spec)\.|(^|\/)(tests?|docs|\.agents|\.claude)\//;
+
+/** The layout of an email: a table for looks only, or a library that makes one. */
+const EMAIL_LOOK = /<table[^>]*role=\\?["']presentation|<mjml\b|@react-email\//;
 
 /** Tools of the admin MCP server, with the name of the project in front or without it. */
 const SENDS_LETTERS = /['"`](?:\w+_)?send_email['"`]/;

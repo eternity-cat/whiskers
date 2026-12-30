@@ -1022,6 +1022,7 @@ test('emails: sending through Gmail is an error, Resend and reading Gmail are fi
   const go = project({ platforms: 'api' });
   put(go, 'apps/api/go.mod', 'module x\n\nrequire github.com/resend/resend-go/v3 v3.1.0\n');
   put(go, 'apps/api/mail.go', 'const endpoint = "https://api.resend.com/emails"');
+  put(go, 'apps/api/shell.go', 'const shell = `<table role="presentation">`');
   put(
     go,
     'apps/api/inbox.go',
@@ -1036,6 +1037,19 @@ test('emails: sending through Gmail is an error, Resend and reading Gmail are fi
       [['error', 'apps/api/mail.go']],
     );
   }
+});
+
+test('emails: a sender without a layout is a warning', () => {
+  const dir = project({ platforms: 'api' });
+  const found = () => checkProject(dir).filter((f) => f.rule === 'emails');
+  put(dir, 'apps/api/mail.go', 'const endpoint = "https://api.resend.com/emails"');
+  put(dir, 'apps/api/mail_test.go', 'const want = `<table role="presentation">`'); // a test is not a layout
+  assert.deepEqual(
+    found().map((f) => [f.level, f.file, /bare text/.test(f.message)]),
+    [['warning', 'apps/api/mail.go', true]],
+  );
+  put(dir, 'apps/api/email.html', '<table width="100%" role="presentation"><tr><td>{{.Body}}</td></tr></table>');
+  assert.deepEqual(found(), []);
 });
 
 test('emails: only Resend, and Firebase sends nothing itself', () => {

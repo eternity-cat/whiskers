@@ -1,6 +1,15 @@
 # Project handoff
 
-Updated: 30.12.2026. The last released version is 1.13.0.
+Updated: 30.12.2026. The last released version is 1.14.0.
+
+## Emails in the look of the project, 30.12.2026 (version 1.14.0)
+
+The rule `emails` asks for one shell around every email, also around letters from the admin MCP server. How to make it is in `skills/new/email.md`, the reasons are in [decisions.md](decisions.md).
+
+- Implemented: the rule, the guide and a warning in `whiskers check` for a project without any email layout.
+- Checked by tests: the warning.
+- Checked by reading: the email code of four live projects.
+- Not checked: the guide on a new project. The check does not see an email that goes past the shell.
 
 ## Releases without a computer, 30.12.2026 (first used for version 1.12.1)
 

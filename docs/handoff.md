@@ -1,6 +1,6 @@
 # Project handoff
 
-Updated: 30.12.2026. The last released version is 1.12.1.
+Updated: 30.12.2026. The last released version is 1.13.0.
 
 ## Releases without a computer, 30.12.2026 (first used for version 1.12.1)
 
@@ -20,6 +20,7 @@ The rule `admin-mcp` now names the tools and the address, the new file `skills/n
 - Checked by reading: the code and the documents of two live servers.
 - Not checked: the guide on a new server.
 - In 1.12.1: the guide says what to do in a project with only a site.
+- In 1.13.0: the server writes to any address that the owner names. This is only text, no check sees it.
 - Known gaps: `whiskers check` finds the tools by their names. It does not see who may call them, whether the server is on, or whether the mailbox is connected.
 
 ## Email through Resend, 30.12.2026 (versions 1.11.0 and 1.11.1)

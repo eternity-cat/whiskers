@@ -1,6 +1,16 @@
 # Project handoff
 
-Updated: 30.12.2026. The last released version is 1.11.1.
+Updated: 30.12.2026. The last released version is 1.12.0.
+
+## The admin MCP server with email, 30.12.2026 (version 1.12.0)
+
+The rule `admin-mcp` now names the tools and the address, the new file `skills/new/admin-mcp.md` says how to build the server. The reasons are in [decisions.md](decisions.md).
+
+- Implemented: the rule, the guide and a new warning in `whiskers check`.
+- Checked by tests: the warning.
+- Checked by reading: the code and the documents of two live servers.
+- Not checked: the guide on a new server.
+- Known gaps: `whiskers check` finds the tools by their names. It does not see who may call them, whether the server is on, or whether the mailbox is connected.
 
 ## Email through Resend, 30.12.2026 (versions 1.11.0 and 1.11.1)
 
@@ -9,7 +19,6 @@ The rule `emails` asks for Resend, the Gmail API may only read the support mailb
 - Checked by tests: the check of `emails`.
 - Checked against the documentation of Resend on 30.12.2026: repeats, limits, blocked addresses, permissions of keys.
 - Not checked: `email.md` on the setup of a new project.
-- Not decided: the address of the server from the rule `admin-mcp`. `whiskers check` does not look for this server.
 
 ## Videos and the first idea, 27.12.2026 (version 1.10.0)
 

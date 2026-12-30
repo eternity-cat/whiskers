@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-30: The admin MCP server works with email in every project (Ilya)
+
+Ilya: every project has an admin MCP server like the two that already work, and work with email is a must. The rule of 2026-12-26 is completed after reading the code of both. Everything below is a proposal of the agent.
+
+- **Four tools: people, send, list the inbox, read a letter.** Both servers have them, with the same names after the name of the project.
+- **One tool with `dry_run` instead of two steps.** Both servers work this way. The earlier rule asked for `prepare_email` and `send_email`, so that exactly the letter that was shown goes out. Cost: an agent can change the text after `dry_run`; the server does not notice. A server with two steps may keep them.
+- **The address is `mcp.project.com/admin`, also in the same service.** One of the two works this way, the other one is next to the admin panel. A separate service for each project costs more and protects no better, if the list of tools and the tokens are separate.
+- **A warning in `whiskers check`.** Most projects have no such server yet, and releases must not stop. The check sees only the names of the tools.
+
 ## 2026-12-30: Email goes through Resend, Gmail is only read (Ilya)
 
 For four days the rule asked for sending through the Gmail API. Ilya took it back: Gmail is inconvenient, has too many settings and is not made for mailings. So the decision of 2026-12-20 counts again, and the texts about sending through Gmail are removed. Everything below is a proposal of the agent.
@@ -103,7 +112,7 @@ The owner talks to users from the same place where an agent works, without copyi
 - **A separate server.** Tools for the team are never one mistake away from the users of the public server.
 - **Two steps, `prepare_email` and `send_email`.** With a preview as an option of one tool, an agent can forget it or change the text after it. Now the letter that was shown is the letter that goes out. This does not prove that a person said yes: the client can be set to always ask.
 
-Not decided: the address of this server. `whiskers check` does not look for the server yet.
+Completed on 2026-12-30: the address, the tools and a check.
 
 ## 2026-12-26: What the first releases on App Hosting taught
 

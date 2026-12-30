@@ -1051,6 +1051,21 @@ test('emails: only Resend, and Firebase sends nothing itself', () => {
   );
 });
 
+test('admin-mcp: the owner can send letters and read the mailbox', () => {
+  const dir = project({ platforms: 'api,mcp' });
+  const found = () => checkProject(dir).filter((f) => f.rule === 'admin-mcp');
+  assert.match(found()[0].message, /send_email.* or .*list_inbox/);
+  put(dir, 'apps/mcp/tools_test.go', 'package mcp\n\nvar names = []string{"demo_send_email", "demo_list_inbox"}\n');
+  assert.equal(found().length, 1); // a test is not a tool
+  put(dir, 'apps/mcp/tools.go', 'package mcp\n\nvar send = Tool{Name: "demo_send_email"}\n');
+  assert.deepEqual(
+    found().map((f) => [f.level, /send_email/.test(f.message), /list_inbox/.test(f.message)]),
+    [['warning', false, true]],
+  );
+  put(dir, 'apps/mcp/inbox.ts', "server.registerTool('demo_list_inbox', {})");
+  assert.deepEqual(found(), []);
+});
+
 test('secrets are found, examples are not', () => {
   const dir = project();
   for (const f of ['client_secret_1.json', '.env', 'apps/a/.env.production', 'AuthKey.p8', '.env.example']) put(dir, f, 'x');

@@ -148,6 +148,7 @@ export function checkProject(dir) {
   checkPictures(dir, files ?? [], read, add);
   checkFirebase(p, files, read, add);
   checkEmails(dir, files, read, add);
+  checkAdminMcp(files, read, add);
   checkDomains(p, files, read, add);
   checkDocs(dir, files, read, add);
   if (p.platforms.includes('web')) checkSeoFiles(files ?? [], add);
@@ -313,6 +314,22 @@ function checkEmails(dir, files, read, add) {
     if (text && /accounts:sendOobCode\b/.test(text) && !/\breturnOobLink\b/.test(text))
       add('emails', 'error', f, 'accounts:sendOobCode without returnOobLink: Firebase sends its own email');
   }
+}
+
+/** Tools of the admin MCP server, with the name of the project in front or without it. */
+const SENDS_LETTERS = /['"`](?:\w+_)?send_email['"`]/;
+const READS_LETTERS = /['"`](?:\w+_)?(?:list_inbox|read_email)['"`]/;
+
+/** Only the names of the tools are seen, not who may call them or whether the server is on. */
+function checkAdminMcp(files, read, add) {
+  const code = (files ?? [])
+    .filter((f) => /\.(m?[jt]s|go)$/.test(f) && !/(\.|_)(test|spec)\.|(^|\/)(tests?|\.agents|\.claude)\//.test(f))
+    .map((f) => read(f) ?? '');
+  const missing = [
+    [SENDS_LETTERS, 'sends a letter (`send_email`)'],
+    [READS_LETTERS, 'reads the support mailbox (`list_inbox`, `read_email`)'],
+  ].filter(([tool]) => !code.some((text) => tool.test(text)));
+  if (missing.length) add('admin-mcp', 'warning', 'project.json', `no tool of an admin MCP server that ${missing.map(([, what]) => what).join(' or ')}`);
 }
 
 /** The web app behind the sign-in, inside another Next.js app. `apps/app` and `apps/admin` have no such folder: they start at the root. */

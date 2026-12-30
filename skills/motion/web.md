@@ -67,6 +67,8 @@ export function SmoothScroll() {
             autoToggle: true,
             stopInertiaOnNavigate: true,
             smoothKeyboard: true,
+            // Firefox: Lenis does not see that a long text field scrolls by itself.
+            prevent: (node) => node.matches("dialog, textarea"),
           });
     };
     // Going back or to another page ends the glide, or it goes on over the place that the browser brings back.
@@ -99,6 +101,7 @@ Put it into the layout of the site once. The types of the Navigation API are in 
 
 - **Do not take the default settings.** With only `autoRaf` the wheel over a list with its own scroll moves the page and not the list, and links to a place on the page jump.
 - **An open dialog or menu** must stop the page. `autoToggle` sees `overflow: hidden` on `html`, but not on `body`, where many libraries set it. So write `html:has(dialog[open]) { overflow: hidden; }`, or put `data-lenis-prevent` on the dialog.
+- **A long text field:** Lenis asks the browser for `overflow`, and Firefox says `visible` for a `textarea`. Then the wheel moves the page and not the text, and in a dialog nothing moves. So `prevent` leaves text fields and dialogs to the browser. The page under a dialog still needs `overflow: hidden` on `html`.
 - **Keys:** without `smoothKeyboard` End, Page Down, Space and the arrows do nothing for about a second after the wheel, because Lenis is still moving the page. This setting is new in 1.3.32; an older version ignores it. Typing in a field and pressing a button with Space work as before.
 - **Back, forward and another page:** without `reset()` the glide goes on after the page has changed. Back then loses the place, and a page opened by `router.push` does not start at the top. Use the `navigate` event (Chrome 102, Safari 26.2, Firefox 147). `popstate` also comes after a link inside the page, and on a plain site its `state` is empty for both, so it cannot tell them apart.
 - **"Reduce motion":** then Lenis does not run at all, and the browser scrolls by itself. The code follows a change of the setting while the page is open.
@@ -110,7 +113,7 @@ Check each of these at rest and once more right after the wheel, while the page 
 
 - back and forward, between pages and between places of one page;
 - a link inside the page, a link to another page, a button that calls `router.push`;
-- End, Page Down and Space; an open dialog; a list with its own scroll;
+- End, Page Down and Space; an open dialog; a list with its own scroll; a long text in a `textarea`, also in Firefox;
 - "reduce motion", also switched on while the page is open; a phone.
 
 ## Motion

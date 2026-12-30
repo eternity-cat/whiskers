@@ -18,7 +18,7 @@ Ilya: use Lenis for smooth scroll in all projects, as one site already does. Eve
 - **Only the pages of the site.** In a web app, an admin panel or an editor people scroll all day, and a delay after the wheel is in the way. Native apps have their own scroll.
 - **The old line "Do not take over the scroll of the page and do not slow it down" is gone,** because Lenis does take it over. What stays forbidden: to stop the scroll, to turn it into steps, to make a person scroll more.
 - **Our settings, not the default ones.** Tried in Chromium with version 1.3.32. With only `autoRaf` the wheel over a list inside the page moved the page, and the page moved under a dialog. With our settings both were right, except a dialog that locks `body`: Lenis looks only at `html`.
-- **1.3.26 or newer.** Older versions do not follow "reduce motion".
+- **1.3.32 or newer.** Versions before 1.3.26 do not follow "reduce motion". Corrected in 1.15.1: `smoothKeyboard` is only in 1.3.32, and without it End, Page Down, Space and the arrows do nothing right after the wheel. The first version of this rule missed it, because the keys were not tried.
 - **A warning in `whiskers check`,** so that an update stops no live project.
 
 Cost: about 7 KB more on every site, one more script in the main thread, and in Safari the scroll is limited to 60 frames a second. Not tried: Safari and Firefox.

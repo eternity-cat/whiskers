@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { compareVersions } from './connect.mjs';
 import { findBlock, renderBlock } from './block.mjs';
 import { HOSTED, UI_PLATFORMS, hasException, readPassport, validatePassport } from './passport.mjs';
 import { APPLE, DESIGN_SKILLS, DETECTOR, DOCS, STACK } from './rules.mjs';
@@ -155,7 +156,7 @@ export function checkProject(dir) {
   checkReleaseNotes(dir, files, read, add);
   checkPlugin(read, add);
   checkDesign(dir, p, read, add);
-  checkMotion(dir, files, read, add);
+  checkMotion(dir, p, files, read, add);
   checkCodexHooks(p, read, add);
   if (!p.buildHost && p.platforms.some((x) => x === 'windows' || x === 'android'))
     add('native-builds', 'warning', 'project.json', 'no "buildHost": the computer that builds the Windows and Android apps');
@@ -419,11 +420,22 @@ function checkDocs(dir, files, read, add) {
     }
 }
 
-/** One animation library, and "reduce motion" is respected in every web package that animates something. */
+/** The first version of Lenis that follows "reduce motion". */
+const LENIS = '1.3.26';
+
+/** One animation library, Lenis on the site, and "reduce motion" is respected in every web package that animates something. */
 const ANIMATES = /@keyframes\s|\banimation-timeline:|['"]motion\/react(-m)?['"]|<ViewTransition\b|['"]@react-three\/fiber['"]|<video\b[^>]*\bauto[pP]lay\b/;
 const REDUCES = /prefers-reduced-motion|\bmotion-(reduce|safe):|\breducedMotion\b|\buseReducedMotion\b/;
-function checkMotion(dir, files, read, add) {
+function checkMotion(dir, p, files, read, add) {
   const packages = packageFiles(dir);
+  const all = packages.map((f) => [f, JSON.parse(read(f)).dependencies ?? {}]);
+  const site = p.platforms.includes('web') && all.find(([, deps]) => 'next' in deps);
+  if (site && !all.some(([, deps]) => 'lenis' in deps)) add('motion', 'warning', site[0], 'no `lenis`: the pages of the site scroll smoothly with it');
+  for (const [f, deps] of all) {
+    for (const n of STACK.otherScroll) if (n in deps) add('motion', 'warning', f, `${n}: smooth scroll is made with \`lenis\``);
+    const version = deps.lenis?.match(/\d+\.\d+\.\d+/)?.[0];
+    if (version && compareVersions(version, LENIS) < 0) add('motion', 'warning', f, `lenis ${version} does not follow "reduce motion": use ${LENIS} or newer`);
+  }
   for (const f of packages) {
     const { dependencies = {}, devDependencies = {} } = JSON.parse(read(f));
     for (const n of STACK.otherMotion) if (n in dependencies || n in devDependencies) add('motion', 'error', f, `${n}: the animation library is \`motion\``);

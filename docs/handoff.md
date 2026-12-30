@@ -1,6 +1,15 @@
 # Project handoff
 
-Updated: 30.12.2026. The last released version is 1.14.0.
+Updated: 30.12.2026. The last released version is 1.15.0.
+
+## Smooth scroll with Lenis, 30.12.2026 (version 1.15.0)
+
+The rule `motion` asks for Lenis on the pages of a site. The settings are in `skills/motion/web.md`, the reasons are in [decisions.md](decisions.md).
+
+- Implemented: the rule, the guide and warnings in `whiskers check`: no Lenis, an old version, another library.
+- Checked by tests: the warnings.
+- Checked in Chromium on a test page: the wheel, a link to a place on the page, a list inside the page, dialogs, "reduce motion".
+- Not checked: Safari, Firefox, a phone, a real project with these settings.
 
 ## Emails in the look of the project, 30.12.2026 (version 1.14.0)
 

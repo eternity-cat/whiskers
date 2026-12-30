@@ -931,8 +931,20 @@ test('worktrees are ignored by git and live inside the project', () => {
   );
 });
 
+test('motion: the site scrolls with a new enough Lenis', () => {
+  const found = (deps, platforms = 'web') =>
+    checkProject(project({ platforms }, { ...web, dependencies: { ...web.dependencies, ...deps } }))
+      .filter((f) => f.rule === 'motion')
+      .map((f) => `${f.level} ${f.message}`);
+  assert.match(found({}).join(), /^warning no `lenis`/);
+  assert.deepEqual(found({ lenis: '^1.3.26' }), []);
+  assert.match(found({ lenis: '1.3.25' }).join(), /^warning lenis 1\.3\.25 does not follow "reduce motion"/);
+  assert.match(found({ lenis: '1.3.32', 'locomotive-scroll': '5' }).join(), /^warning locomotive-scroll/);
+  assert.deepEqual(found({}, 'app'), []); // behind the sign-in the scroll is the normal one
+});
+
 test('motion: one animation library, and "reduce motion" is respected', () => {
-  const dir = project({}, { ...web, dependencies: { ...web.dependencies, gsap: '3', motion: '15' } });
+  const dir = project({}, { ...web, dependencies: { ...web.dependencies, gsap: '3', motion: '15', lenis: '1.3.32' } });
   assert.deepEqual(
     errors(dir, 'motion').map((f) => f.message),
     ['gsap: the animation library is `motion`'],

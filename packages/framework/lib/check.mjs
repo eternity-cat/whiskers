@@ -420,8 +420,8 @@ function checkDocs(dir, files, read, add) {
     }
 }
 
-/** The first version of Lenis that follows "reduce motion". */
-const LENIS = '1.3.26';
+/** The first version of Lenis with `smoothKeyboard`: before it the keys do nothing right after the wheel. */
+const LENIS = '1.3.32';
 
 /** The web app and the panels of the team are not the site: they keep the normal scroll. */
 const WORK_SCREENS = /(^|\/)(app|admin|office)\/package\.json$/;
@@ -437,7 +437,8 @@ function checkMotion(dir, p, files, read, add) {
   for (const [f, deps] of all) {
     for (const n of STACK.otherScroll) if (n in deps) add('motion', 'warning', f, `${n}: smooth scroll is made with \`lenis\``);
     const version = deps.lenis?.match(/\d+\.\d+\.\d+/)?.[0];
-    if (version && compareVersions(version, LENIS) < 0) add('motion', 'warning', f, `lenis ${version} does not follow "reduce motion": use ${LENIS} or newer`);
+    if (version && compareVersions(version, LENIS) < 0)
+      add('motion', 'warning', f, `lenis ${version} is too old for the settings in the skill \`motion\`: use ${LENIS} or newer`);
   }
   for (const f of packages) {
     const { dependencies = {}, devDependencies = {} } = JSON.parse(read(f));

@@ -9,6 +9,7 @@ Ilya: every project has an admin MCP server like the two that already work, and 
 - **Four tools: people, send, list the inbox, read a letter.** Both servers have them, with the same names after the name of the project.
 - **One tool with `dry_run` instead of two steps.** Both servers work this way. The earlier rule asked for `prepare_email` and `send_email`, so that exactly the letter that was shown goes out. Cost: an agent can change the text after `dry_run`; the server does not notice. A server with two steps may keep them.
 - **The address is `mcp.project.com/admin`, also in the same service.** One of the two works this way, the other one is next to the admin panel. A separate service for each project costs more and protects no better, if the list of tools and the tokens are separate.
+- **Sites too (Ilya).** A project with only a site gets this server as well, and an MCP server that the owner already has gets the tools for email.
 - **A warning in `whiskers check`.** Most projects have no such server yet, and releases must not stop. The check sees only the names of the tools.
 
 ## 2026-12-30: Email goes through Resend, Gmail is only read (Ilya)

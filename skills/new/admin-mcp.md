@@ -8,7 +8,7 @@ The rule is `admin-mcp`, sending and the mailbox are in [email.md](email.md). Th
 - **The MCP server** signs the person in, passes who they are to the API, and turns the answers into text. It has no keys of Resend or of the mailbox. If it is in the same service as the public server, it has its own path, its own OAuth metadata and its own list of tools, and a token of the public server does not work here.
 - **The list of operators** is a setting of the API. Being on it is not enough: anybody can sign up with an address that is not theirs, so the account must have a confirmed address. Everybody else gets the same answer as at a foreign address.
 
-A project with only a site has no API and no accounts. Ask the owner before you add a service only for this: it needs an API, sign-in for the operators and a mailbox.
+A project with only a site needs this server too. It gets a small API for it, with sign-in for the operators. It has no accounts of users, so there is no `<project>_list_users`, and letters go to addresses. If the project already has an MCP server for its owner, for example to write articles, add the tools for email there and do not make a second one.
 
 ## Tools for email
 

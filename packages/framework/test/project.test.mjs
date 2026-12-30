@@ -1015,7 +1015,7 @@ test('firebase and sentry: the client SDK is only for Analytics, errors go to Se
   assert.equal(errors(dir, 'stack').filter((f) => /posthog|bugsnag/.test(f.message)).length, 2);
 });
 
-test('emails: sending through Gmail is a warning, Resend and reading Gmail are fine', () => {
+test('emails: sending through Gmail is an error, Resend and reading Gmail are fine', () => {
   const found = (dir) => checkProject(dir).filter((f) => f.rule === 'emails');
   const node = project({ platforms: 'api' }, { dependencies: { '@nestjs/core': '12', resend: '6' }, scripts: { check: 'x' } });
   assert.deepEqual(found(node), []);
@@ -1033,7 +1033,7 @@ test('emails: sending through Gmail is a warning, Resend and reading Gmail are f
     put(go, 'apps/api/mail.go', `const old = ${text}`);
     assert.deepEqual(
       found(go).map((f) => [f.level, f.file]),
-      [['warning', 'apps/api/mail.go']],
+      [['error', 'apps/api/mail.go']],
     );
   }
 });

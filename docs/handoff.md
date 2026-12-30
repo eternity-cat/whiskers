@@ -1,14 +1,15 @@
 # Project handoff
 
-Updated: 30.12.2026. The last released version is 1.11.0.
+Updated: 30.12.2026. The last released version is 1.11.1.
 
-## Email through Resend again, 30.12.2026 (version 1.11.0)
+## Email through Resend, 30.12.2026 (versions 1.11.0 and 1.11.1)
 
-The rule `emails` asks for Resend again, the Gmail API may only read the support mailbox. `skills/new/email.md` is new, with a part about the move from Gmail. `whiskers check` warns about sending through Gmail and no longer about Resend. The reasons are in [decisions.md](decisions.md).
+The rule `emails` asks for Resend, the Gmail API may only read the support mailbox. The setup is in `skills/new/email.md`, the reasons are in [decisions.md](decisions.md). `whiskers check` gives an error for sending through Gmail. Version 1.11.1 removes the rest of the texts about it.
 
 - Checked by tests: the check of `emails`.
 - Checked against the documentation of Resend on 30.12.2026: repeats, limits, blocked addresses, permissions of keys.
-- Not checked: the new `email.md` on a real move.
+- Not checked: `email.md` on the setup of a new project.
+- Not decided: the address of the server from the rule `admin-mcp`. `whiskers check` does not look for this server.
 
 ## Videos and the first idea, 27.12.2026 (version 1.10.0)
 
@@ -64,18 +65,6 @@ Nine new checks, `WH-U01` to `WH-U09`, all warnings: focus outline, zoom, names 
 - Checked on real pages: `whiskers render` on 12 public sites. The first run gave false findings in WH-U03 and WH-U06 (moving strips, faded text, hidden words of icon buttons), and they are fixed. The other findings were read, not measured by hand.
 - Not checked: `WH-U01` and `WH-U02` on the source of live projects, the new skill files on a real task, the exception for Apple bars on a real Figma file.
 - Known gaps: WH-U06 can count two layers of one animation as text on text. A page is read right after it loads, so what opens later is not checked.
-
-## Email through the Gmail API, 26.12.2026 (version 1.6.0)
-
-Replaced in version 1.11.0. The rule `admin-mcp` stays.
-
-The rule `emails` now asks for the Gmail API instead of Resend, for all emails, with one mailbox for a project. The new rule `admin-mcp` asks for a second MCP server for the owner that sends letters in two steps. The setup is in `skills/new/email.md`, the reasons are in [decisions.md](decisions.md). `whiskers check` has a new warning for a project that sends through Resend. It is not an error, so releases do not stop.
-
-- Checked by tests: the check of `emails`.
-- Checked on real projects: the old and the new `whiskers check` were compared on 13 projects. The only new finding is the warning about Resend.
-- Checked in live projects, as their agents reported: sending through Gmail, the sign-in of the mailbox with the warning "unverified app", and that a retry with the same key sends no second letter. `email.md` is corrected after that in version 1.8.1.
-- Not checked: whether normal users see a warning at sign-in when the app is External and asks our mailbox for a Gmail scope, and the counter of emails at its limit.
-- Not decided: the address of the admin MCP server. `whiskers check` does not look for this server.
 
 ## After the first releases on App Hosting, 26.12.2026 (version 1.5.0)
 

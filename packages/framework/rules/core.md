@@ -38,7 +38,7 @@ The Resend key has the permission `sending_access`, limited to the project's dom
 
 News and offers go only to people who agreed to get them, and each such email has a link to unsubscribe. Resend forbids cold letters to people who did not ask.
 
-The Gmail API does not send email. It may read the project's support mailbox: only the scope `gmail.readonly`, one mailbox, never the whole Workspace. A live project that sends through Gmail moves to Resend. The setup is in `email.md` of the skill `new`.
+The Gmail API does not send email. It may read the project's support mailbox: only the scope `gmail.readonly`, one mailbox, never the whole Workspace. The setup is in `email.md` of the skill `new`.
 
 ## admin-mcp: The owner works with the project through an admin MCP server
 

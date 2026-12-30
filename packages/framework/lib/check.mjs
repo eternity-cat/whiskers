@@ -302,20 +302,17 @@ function checkFirebase(p, files, read, add) {
 const GMAIL_SENDS = /gmail\/v1\/users\/[^\s'"`]+\/messages\/send\b|auth\/gmail\.send\b/;
 
 function checkEmails(dir, files, read, add) {
-  const gmail = new Set();
   for (const f of packageFiles(dir)) {
     const { dependencies = {}, devDependencies = {} } = JSON.parse(read(f));
     for (const n of STACK.otherMail) if (n in dependencies || n in devDependencies) add('emails', 'error', f, `${n}: email goes through Resend`);
   }
   for (const f of files ?? []) {
     const text = /\.(m?[jt]s|go)$/.test(f) ? read(f) : null;
-    if (text && GMAIL_SENDS.test(text)) gmail.add(f);
+    if (text && GMAIL_SENDS.test(text)) add('emails', 'error', f, 'sends through the Gmail API: email goes through Resend, Gmail may only be read');
     if (GO_MODULE.test(f)) for (const n of STACK.otherGoMail) if (goRequires(read(f) ?? '', n)) add('emails', 'error', f, `${n}: email goes through Resend`);
     if (text && /accounts:sendOobCode\b/.test(text) && !/\breturnOobLink\b/.test(text))
       add('emails', 'error', f, 'accounts:sendOobCode without returnOobLink: Firebase sends its own email');
   }
-  // Live projects used the Gmail API by the old rule, so it is a warning and does not stop a release.
-  if (gmail.size) add('emails', 'warning', [...gmail][0], 'sends through the Gmail API; email goes through Resend, Gmail may only be read');
 }
 
 /** The web app behind the sign-in, inside another Next.js app. `apps/app` and `apps/admin` have no such folder: they start at the root. */

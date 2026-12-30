@@ -58,7 +58,7 @@ The npm package `@eternity-cat/whiskers` has only the six commands of the detect
 
 ```json
 {
-  "whiskers": "1.11.0",
+  "whiskers": "1.11.1",
   "name": "demo",
   "summary": "What it is and for whom.",
   "platforms": ["web", "api"],

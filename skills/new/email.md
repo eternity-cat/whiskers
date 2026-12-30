@@ -35,14 +35,7 @@ The admin MCP server reads the answers of people. The mailbox stays in Google Wo
 - The token stops when the password of the mailbox changes or the access is taken away. Check it once a day and report `invalid_grant` to Sentry. Sending does not depend on it.
 - Only conversations of the support address, also when a letter is asked for by its id.
 
-## 5. From Gmail to Resend
-
-1. The domain is verified and the key is in Secret Manager.
-2. Change the sender and keep the templates, the `From` address and the two steps of the rule `admin-mcp`. The counter of 1,500 emails a day and the daily check of the sending token go away.
-3. Release, then do the check below.
-4. The old token with `gmail.send`, its secrets and, if nothing reads mail, the "Mail OAuth Client" are not needed any more. Ask the owner before you delete them.
-
-## 6. Check before the first real letter
+## 5. Check before the first real letter
 
 1. Send one letter to the owner. It is not in spam, and `From` is the project's address. SPF, DKIM and DMARC pass in the source of the letter.
 2. The owner answers, and the answer comes to the support mailbox.

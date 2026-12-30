@@ -10,7 +10,7 @@ A framework for projects that AI agents build. It gives every project the same r
 - **Design:** skills and a detector that keep templated AI design out of the product, and a skill for motion, 3D and product videos. A project can use only this part.
 - **Writing:** a skill for every text that an agent writes, and a check that shows the places that read like a template. In mockups, on sites, in apps and their translations, emails and docs.
 
-The rules are opinionated: Google Cloud and Firebase, Next.js, NestJS, Swift, Kotlin, WinUI. A project can differ with an exception and a reason. If your stack is another one, use only the design part or change the rules in a fork.
+The rules are opinionated: Google Cloud and Firebase, Next.js, Go, Swift, Kotlin, WinUI. A project can differ with an exception and a reason. If your stack is another one, use only the design part or change the rules in a fork.
 
 ## Start
 

@@ -1,6 +1,6 @@
 {
   "name": "@eternity-cat/whiskers",
-  "version": "1.15.2",
+  "version": "1.15.3",
   "description": "Detector of templated AI design signs in front-end code",
   "license": "MIT",
   "type": "module",

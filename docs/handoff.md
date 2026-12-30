@@ -1,6 +1,6 @@
 # Project handoff
 
-Updated: 30.12.2026. The last released version is 1.15.1.
+Updated: 30.12.2026. The last released version is 1.15.2.
 
 ## Smooth scroll with Lenis, 30.12.2026 (version 1.15.0)
 
@@ -9,6 +9,8 @@ The rule `motion` asks for Lenis on the pages of a site. The settings are in `sk
 - Implemented: the rule, the guide and warnings in `whiskers check`: no Lenis, an old version, another library.
 - Checked by tests: the warnings.
 - In 1.15.1: the keys work right after the wheel (`smoothKeyboard`), and the oldest allowed version is 1.3.32.
+- In 1.15.2: Back, forward and `router.push` end the glide, Lenis does not run with "reduce motion", and `whiskers check` warns about code without this.
+- Checked in Chromium on a small Next.js site with the code from the guide: the whole list of checks there except a phone, at rest and in a glide. On a plain site: Back and links inside the page.
 - Checked in Chromium on a test page: the wheel, the keys, a link to a place on the page, a list inside the page, dialogs, "reduce motion".
 - Not checked: Safari, Firefox, a phone, a real project with these settings.
 

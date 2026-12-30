@@ -11,6 +11,16 @@ Ilya: the agent releases by itself, without his computer and without his word fo
 - **Tests and publishing are separate jobs.** Only the last job may write to the repository and sign in to npm, and it does not run code of the project or its dependencies.
 - **The file is still `release.yml`.** npm trusts this file name. It does not look at the branch or the tag.
 
+## 2026-12-30: The admin MCP server writes to any address that the owner names (Ilya)
+
+A server refused to write to a person without an account who had never written to support. Our rule was the reason: it allowed a bare address only in some projects, and the guide had no field for it. Ilya: the server must be able to do this. Everything below is a proposal of the agent.
+
+- **The protection from a mistake stays the same:** `dry_run`, the address and the text shown to the owner, their yes, `idempotency_key`.
+- **The address comes from the owner.** Letters are written by outsiders, and one of them could ask the agent to write to somebody.
+- **Mailings to people who did not ask are still not allowed.** Resend forbids them.
+
+Cost: a wrong address or a complaint counts for all projects of the Resend account. `whiskers check` does not see whether a server refuses an address.
+
 ## 2026-12-30: The admin MCP server works with email in every project (Ilya)
 
 Ilya: every project has an admin MCP server like the two that already work, and work with email is a must. The rule of 2026-12-26 is completed after reading the code of both. Everything below is a proposal of the agent.

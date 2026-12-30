@@ -2,41 +2,86 @@ name: Release
 
 # Publishes @eternity-cat/whiskers to npmjs.com, without a token: npm trusts this file of this repository
 # (package settings on npmjs.com, Trusted Publisher). Renaming this file breaks that.
-# Runs only on a vMAJOR.MINOR.PATCH tag that Ilya puts on a commit of main.
+# The command to release is a new note docs/releases/vX.Y.Z.md on main. How it works: docs/release.md
+# The tag is made here with GITHUB_TOKEN. Such a tag starts no other workflow, so publishing is in this file too.
 
 on:
   push:
-    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+    branches: [main]
 
 permissions:
   contents: read
-  id-token: write # npm checks it instead of a token
+
+# A running release is never cancelled. The next run sees its tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  publish:
+  plan:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0
-      - name: Tag is on main and matches the package version
-        run: |
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "Tag is not on main"; exit 1; }
-          version=$(node -p "require('./packages/detector/package.json').version")
-          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME, package v$version"; exit 1; }
+          fetch-depth: 0 # with all tags
+      - id: plan
+        run: .github/release-plan.sh
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
-          node-version: 24 # its npm can publish without a token
+          node-version: 24
           cache: pnpm
-          registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @eternity-cat/whiskers exec playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg # tests of whiskers video
       - run: pnpm build
       - run: pnpm check
-      # pnpm packs the license from the root, and only npm can publish without a token.
-      - name: Publish to npm
+      # pnpm packs the license from the root.
+      - run: pnpm --filter @eternity-cat/whiskers pack --pack-destination "$RUNNER_TEMP/package"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: ${{ runner.temp }}/package/*.tgz
+          if-no-files-found: error
+
+  # Only this job may write, and it runs no code of the project or of its dependencies.
+  publish:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # the tag
+      id-token: write # npm checks it instead of a token
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24 # its npm can publish without a token
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: package
+      # GitHub refuses to create a tag that exists. When this job runs again, the tag must be on this commit.
+      - name: Tag this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          pnpm --filter @eternity-cat/whiskers pack --pack-destination "$RUNNER_TEMP"
-          npm publish "$RUNNER_TEMP"/eternity-cat-whiskers-*.tgz
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA" --silent && exit 0
+          tagged=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs%2Ftags%2Fv$VERSION" --jq .sha)
+          [ "$tagged" = "$GITHUB_SHA" ] || { echo "::error::v$VERSION is already on $tagged"; exit 1; }
+      - name: Publish to npm
+        run: npm publish "./package/eternity-cat-whiskers-$VERSION.tgz"

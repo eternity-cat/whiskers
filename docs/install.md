@@ -54,4 +54,4 @@ Run the `taste-init` skill. It creates `design/taste.md` and `design/taste.json`
 
 ## Versions
 
-The package is released by a `vX.Y.Z` tag on `main`, and Ilya sets the tag. The `Release` workflow checks that the tag is on `main` and matches the version in `packages/detector/package.json`, runs `pnpm check` and publishes the package to npmjs.com. There is no npm token: the workflow signs in as a trusted publisher.
+Every version of the package has a note in [docs/releases](releases), starting with 1.12.1. How a version goes out and how to go back to an older one: [release.md](release.md).

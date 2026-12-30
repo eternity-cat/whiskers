@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-30: A release note on `main` releases Whiskers (Ilya)
+
+Ilya: the agent releases by itself, without his computer and without his word for each release. Before, Ilya set the tag, or an agent on his Mac did: a cloud session cannot push tags. Now the note is the command, and GitHub Actions sets the tag. This is only for this repository; the common rule `release-by-tag` stays. Everything below is a proposal of the agent.
+
+- **The workflow looks at what is on `main`, not at what the last push added.** A note without a tag is a release. So after a failed check a fix on `main` is enough, the note stays. Cost: any next push tries the release again. To stop it, rename the note back to `next.md`.
+- **The tag, then npm, in one job.** A tag made with `GITHUB_TOKEN` starts no other workflow. If npm fails after the tag, the job runs again on the same commit.
+- **Tests and publishing are separate jobs.** Only the last job may write to the repository and sign in to npm, and it does not run code of the project or its dependencies.
+- **The file is still `release.yml`.** npm trusts this file name. It does not look at the branch or the tag.
+
 ## 2026-12-30: The admin MCP server works with email in every project (Ilya)
 
 Ilya: every project has an admin MCP server like the two that already work, and work with email is a must. The rule of 2026-12-26 is completed after reading the code of both. Everything below is a proposal of the agent.

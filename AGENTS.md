@@ -5,6 +5,7 @@
 - [README](README.md): what is inside and the commands.
 - [Architecture](docs/architecture.md): the framework, the detector and how they fit together.
 - [Decisions](docs/decisions.md): what was decided and why.
+- [Release](docs/release.md): how a version goes out and how to go back.
 - [Handoff](docs/handoff.md): what is done, what is checked, the next step.
 - [Sign catalog](catalog/README.md): catalog fields and rules.
 
@@ -25,7 +26,9 @@
 ## Releases
 
 - One task, one branch. Merge to `main` only after `pnpm check` is green.
-- Versions are released only by a `vMAJOR.MINOR.PATCH` tag, and Ilya sets it. An agent never sets a tag.
+- A new note `docs/releases/vX.Y.Z.md` on `main` is the command to release: GitHub Actions runs the checks, sets the tag and publishes. The steps and the way back are in [release.md](docs/release.md).
+- An agent releases without asking when the checks are green, and tells Ilya what is out (Ilya, 30.12.2026). Nobody sets a tag by hand. Never move or delete a published tag.
+- A change that users will notice adds its line to `docs/releases/next.md` in the same commit. This file starts no release.
 - The version is the same in `.claude-plugin/plugin.json`, `package.json` and both packages. A test checks it.
 
 ## Reports

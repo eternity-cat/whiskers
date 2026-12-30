@@ -949,6 +949,18 @@ test('motion: the site scrolls with a new enough Lenis', () => {
   );
 });
 
+test('motion: Lenis with the settings and with Back', () => {
+  const dir = project({}, { ...web, dependencies: { ...web.dependencies, lenis: '1.3.32' } });
+  const found = () => checkProject(dir).filter((f) => f.rule === 'motion');
+  put(dir, 'src/smooth.tsx', 'const lenis = new Lenis({ autoRaf: true });');
+  assert.deepEqual(
+    found().map((f) => [f.level, f.file, /smoothKeyboard.* and Back/.test(f.message)]),
+    [['warning', 'src/smooth.tsx', true]],
+  );
+  put(dir, 'src/smooth.tsx', "const lenis = new Lenis({ smoothKeyboard: true });\nif (event.navigationType === 'traverse') lenis.reset();");
+  assert.deepEqual(found(), []);
+});
+
 test('motion: one animation library, and "reduce motion" is respected', () => {
   const dir = project({}, { ...web, dependencies: { ...web.dependencies, gsap: '3', motion: '15', lenis: '1.3.32' } });
   assert.deepEqual(

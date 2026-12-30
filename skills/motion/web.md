@@ -54,31 +54,64 @@ import { useEffect } from "react";
 
 export function SmoothScroll() {
   useEffect(() => {
-    const lenis = new Lenis({
-      autoRaf: true,
-      anchors: true,
-      allowNestedScroll: true,
-      autoToggle: true,
-      stopInertiaOnNavigate: true,
-      smoothKeyboard: true,
-    });
-    return () => lenis.destroy();
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let lenis: Lenis | undefined;
+    const start = () => {
+      lenis?.destroy();
+      lenis = calm.matches
+        ? undefined
+        : new Lenis({
+            autoRaf: true,
+            anchors: true,
+            allowNestedScroll: true,
+            autoToggle: true,
+            stopInertiaOnNavigate: true,
+            smoothKeyboard: true,
+          });
+    };
+    // Going back or to another page ends the glide, or it goes on over the place that the browser brings back.
+    const stop = () => lenis?.reset();
+    const onNavigate = ({ navigationType, destination }: NavigateEvent) => {
+      if (
+        navigationType === "traverse" ||
+        new URL(destination.url).pathname !== window.location.pathname
+      )
+        stop();
+    };
+    start();
+    calm.addEventListener("change", start);
+    // A browser without the Navigation API: here links inside the page jump.
+    const navigation = "navigation" in window ? window.navigation : undefined;
+    if (navigation) navigation.addEventListener("navigate", onNavigate);
+    else window.addEventListener("popstate", stop);
+    return () => {
+      calm.removeEventListener("change", start);
+      navigation?.removeEventListener("navigate", onNavigate);
+      window.removeEventListener("popstate", stop);
+      lenis?.destroy();
+    };
   }, []);
   return null;
 }
 ```
 
-Put it into the layout of the site once.
+Put it into the layout of the site once. The types of the Navigation API are in TypeScript 6 and newer. A site without React uses the same code without the effect.
 
 - **Do not take the default settings.** With only `autoRaf` the wheel over a list with its own scroll moves the page and not the list, and links to a place on the page jump.
 - **An open dialog or menu** must stop the page. `autoToggle` sees `overflow: hidden` on `html`, but not on `body`, where many libraries set it. So write `html:has(dialog[open]) { overflow: hidden; }`, or put `data-lenis-prevent` on the dialog.
 - **Keys:** without `smoothKeyboard` End, Page Down, Space and the arrows do nothing for about a second after the wheel, because Lenis is still moving the page. This setting is new in 1.3.32; an older version ignores it. Typing in a field and pressing a button with Space work as before.
-- **"Reduce motion":** Lenis follows it from version 1.3.26. Leave `respectReducedMotion` on.
+- **Back, forward and another page:** without `reset()` the glide goes on after the page has changed. Back then loses the place, and a page opened by `router.push` does not start at the top. Use the `navigate` event (Chrome 102, Safari 26.2, Firefox 147). `popstate` also comes after a link inside the page, and on a plain site its `state` is empty for both, so it cannot tell them apart.
+- **"Reduce motion":** then Lenis does not run at all, and the browser scrolls by itself. The code follows a change of the setting while the page is open.
 - **Leave the feel alone:** no own `lerp`, `duration` or `wheelMultiplier`, unless the owner asks. On a phone the finger moves the page as always: leave `syncTouch` off.
 - Remove `scroll-behavior: smooth` from the CSS of the site: one thing moves the page. For a fixed header use `scroll-margin-top`.
 - CSS `scroll-snap` does not work with it. Over an `iframe`, such as a map, the scroll is the normal one.
 
-Check: the wheel, End and Page Down right after the wheel, a link to a place on the page, the back button, a list with its own scroll, an open dialog, "reduce motion", a phone.
+Check each of these at rest and once more right after the wheel, while the page still glides:
+
+- back and forward, between pages and between places of one page;
+- a link inside the page, a link to another page, a button that calls `router.push`;
+- End, Page Down and Space; an open dialog; a list with its own scroll;
+- "reduce motion", also switched on while the page is open; a phone.
 
 ## Motion
 

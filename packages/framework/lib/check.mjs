@@ -440,6 +440,15 @@ function checkMotion(dir, p, files, read, add) {
     if (version && compareVersions(version, LENIS) < 0)
       add('motion', 'warning', f, `lenis ${version} is too old for the settings in the skill \`motion\`: use ${LENIS} or newer`);
   }
+  for (const f of files ?? []) {
+    const text = /\.(m?[jt]sx?|astro|html)$/.test(f) && !/\.min\./.test(f) ? read(f) : null;
+    if (!text || !/\bnew Lenis\(/.test(text)) continue;
+    const missing = [
+      [/\bsmoothKeyboard\b/, 'keys right after the wheel (`smoothKeyboard`)'],
+      [/['"`](traverse|popstate)['"`]/, 'Back while the page glides (`reset()` on `navigate`)'],
+    ].filter(([sign]) => !sign.test(text));
+    if (missing.length) add('motion', 'warning', f, `Lenis without ${missing.map(([, what]) => what).join(' and ')}: take the code from the skill \`motion\``);
+  }
   for (const f of packages) {
     const { dependencies = {}, devDependencies = {} } = JSON.parse(read(f));
     for (const n of STACK.otherMotion) if (n in dependencies || n in devDependencies) add('motion', 'error', f, `${n}: the animation library is \`motion\``);

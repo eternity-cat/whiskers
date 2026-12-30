@@ -423,13 +423,16 @@ function checkDocs(dir, files, read, add) {
 /** The first version of Lenis that follows "reduce motion". */
 const LENIS = '1.3.26';
 
+/** The web app and the panels of the team are not the site: they keep the normal scroll. */
+const WORK_SCREENS = /(^|\/)(app|admin|office)\/package\.json$/;
+
 /** One animation library, Lenis on the site, and "reduce motion" is respected in every web package that animates something. */
 const ANIMATES = /@keyframes\s|\banimation-timeline:|['"]motion\/react(-m)?['"]|<ViewTransition\b|['"]@react-three\/fiber['"]|<video\b[^>]*\bauto[pP]lay\b/;
 const REDUCES = /prefers-reduced-motion|\bmotion-(reduce|safe):|\breducedMotion\b|\buseReducedMotion\b/;
 function checkMotion(dir, p, files, read, add) {
   const packages = packageFiles(dir);
   const all = packages.map((f) => [f, JSON.parse(read(f)).dependencies ?? {}]);
-  const site = p.platforms.includes('web') && all.find(([, deps]) => 'next' in deps);
+  const site = p.platforms.includes('web') && all.find(([f, deps]) => 'next' in deps && !WORK_SCREENS.test(f));
   if (site && !all.some(([, deps]) => 'lenis' in deps)) add('motion', 'warning', site[0], 'no `lenis`: the pages of the site scroll smoothly with it');
   for (const [f, deps] of all) {
     for (const n of STACK.otherScroll) if (n in deps) add('motion', 'warning', f, `${n}: smooth scroll is made with \`lenis\``);

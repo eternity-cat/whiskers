@@ -941,6 +941,12 @@ test('motion: the site scrolls with a new enough Lenis', () => {
   assert.match(found({ lenis: '1.3.25' }).join(), /^warning lenis 1\.3\.25 does not follow "reduce motion"/);
   assert.match(found({ lenis: '1.3.32', 'locomotive-scroll': '5' }).join(), /^warning locomotive-scroll/);
   assert.deepEqual(found({}, 'app'), []); // behind the sign-in the scroll is the normal one
+  const dir = project({}, { scripts: { check: 'x' } });
+  put(dir, 'office/package.json', web);
+  assert.deepEqual(
+    checkProject(dir).filter((f) => f.rule === 'motion'),
+    [],
+  );
 });
 
 test('motion: one animation library, and "reduce motion" is respected', () => {

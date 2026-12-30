@@ -8,7 +8,8 @@ A new note `docs/releases/vX.Y.Z.md` on `main` starts the release, see [release.
 
 - Implemented: `.github/release-plan.sh` decides if there is something to release, `release.yml` checks, tags and publishes.
 - Checked by tests: the decisions of `release-plan.sh`.
-- Not checked yet: a real release this way.
+- Checked on a real release: a push without a new note released nothing. The note for 1.12.1 set the tag and published the package, and `npx @eternity-cat/whiskers@1.12.1` works in an empty folder.
+- Not checked in GitHub Actions: running the `publish` job again after a failure, and going back to an older version.
 
 ## The admin MCP server with email, 30.12.2026 (version 1.12.0)
 

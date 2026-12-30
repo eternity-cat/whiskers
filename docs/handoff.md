@@ -2,6 +2,14 @@
 
 Updated: 30.12.2026. The last released version is 1.12.0.
 
+## Releases without a computer, 30.12.2026
+
+A new note `docs/releases/vX.Y.Z.md` on `main` starts the release, see [release.md](release.md). The reasons are in [decisions.md](decisions.md).
+
+- Implemented: `.github/release-plan.sh` decides if there is something to release, `release.yml` checks, tags and publishes.
+- Checked by tests: the decisions of `release-plan.sh`.
+- Not checked yet: a real release this way.
+
 ## The admin MCP server with email, 30.12.2026 (version 1.12.0)
 
 The rule `admin-mcp` now names the tools and the address, the new file `skills/new/admin-mcp.md` says how to build the server. The reasons are in [decisions.md](decisions.md).
@@ -137,7 +145,7 @@ The common rules, their commands, hooks and the skills `new`, `adopt` and `sync`
 | Skills             | `taste-init`, `design`, `critique`, `copy`, checked in Claude Code and Codex, see below. `motion` is new (24.12.2026), not tried on a real project                                        |
 | Claude Code plugin | Installed from the marketplace: `claude plugin marketplace add eternity-cat/whiskers` and `claude plugin install whiskers@whiskers --scope project`. Checked in 11 projects on 18.12.2026 |
 | Codex              | Sees skills from the project's `.agents/skills` (checked 18.12.2026)                                                                                                                      |
-| CI and release     | The `CI` workflow runs on PRs and main. `Release` publishes the package to npmjs.com on a vX.Y.Z tag, without a token (Trusted Publisher). First run: 1.1.1, 23.12.2026                   |
+| CI and release     | The `CI` workflow runs on PRs and main. `Release` publishes the package to npmjs.com after a new note in `docs/releases`, without a token (Trusted Publisher)                             |
 
 ## Skill check, 18.12.2026
 

@@ -5,7 +5,7 @@ A new note `docs/releases/vX.Y.Z.md` on `main` is the command to release. An age
 ## How to release
 
 1. Choose the version: patch for fixes and improvements, minor for something new, major only when Ilya says so.
-2. Write the version in `.claude-plugin/plugin.json`, `package.json`, `packages/framework/package.json` and `packages/detector/package.json`. Also in the example in `docs/install.md`.
+2. Write the version in `.claude-plugin/plugin.json`, `package.json`, `packages/framework/package.json` and `packages/detector/package.json`. Then find the old version in the examples: `git grep -F "<old version>"`.
 3. Compare `docs/releases/next.md` with `git log` since the last tag and add what is missing. Rename it to `docs/releases/vX.Y.Z.md` and add the header:
 
    ```md

@@ -1,8 +1,8 @@
 # Project handoff
 
-Updated: 30.12.2026. The last released version is 1.12.0.
+Updated: 30.12.2026. The last released version is 1.12.1.
 
-## Releases without a computer, 30.12.2026
+## Releases without a computer, 30.12.2026 (first used for version 1.12.1)
 
 A new note `docs/releases/vX.Y.Z.md` on `main` starts the release, see [release.md](release.md). The reasons are in [decisions.md](decisions.md).
 
@@ -18,7 +18,7 @@ The rule `admin-mcp` now names the tools and the address, the new file `skills/n
 - Checked by tests: the warning.
 - Checked by reading: the code and the documents of two live servers.
 - Not checked: the guide on a new server.
-- In `main` after 1.12.0, not released yet: the guide says what to do in a project with only a site.
+- In 1.12.1: the guide says what to do in a project with only a site.
 - Known gaps: `whiskers check` finds the tools by their names. It does not see who may call them, whether the server is on, or whether the mailbox is connected.
 
 ## Email through Resend, 30.12.2026 (versions 1.11.0 and 1.11.1)

@@ -24,6 +24,8 @@ Motion makes a product feel modern when it shows how the product works. The same
 4. **An answer to the hand.** Press, drag, swipe. It starts at once, and the person can interrupt it.
 5. **A story on scroll.** Only when the steps really follow each other, once on a page.
 
+The scroll of a site's pages is smooth, with Lenis: [web.md](web.md), "Smooth scroll". This is not the signature motion.
+
 What does not need motion: text that a person came to read, blocks that only appear on the screen, every card under the cursor, a background that moves for no reason, numbers that count up.
 
 ## Limits

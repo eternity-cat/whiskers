@@ -164,6 +164,8 @@ After the draft run `whiskers text <file>` (`-` reads the standard input), rewri
 
 A product should feel modern and alive. The main object of the product is shown at work on the site, live or in a short video; pages, lists and states change smoothly, on the web and in the apps. Each product has one signature motion, written in `design/taste.md`. No fade-in on every block and no moving decoration.
 
+Pages of the site scroll smoothly with Lenis (`lenis`, 1.3.26 or newer), and with no other library. Its settings are in `web.md` of the skill `motion`: with the default ones the page also moves under an open dialog and in place of a list inside it. Web apps behind the sign-in, admin panels and editors keep the normal scroll, native apps the scroll of the system.
+
 Use the simplest tool that can do it. Web: CSS, `<ViewTransition>` of React, scroll-driven CSS animations, then `motion` as the only animation library; Three.js with `@react-three/fiber` only when the product has a 3D object. Apps: what SwiftUI, Compose and WinUI have. Videos of the product: Remotion and FFmpeg in `tools/demo`, and Whisper for subtitles. The content is visible without the animation, the page stays fast, and "reduce motion" of the system is respected everywhere. Motion is part of the mockup. Before you animate something or make a video, use the `motion` skill.
 
 ## docs: The same `docs/` in every project

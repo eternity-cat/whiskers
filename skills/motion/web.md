@@ -7,6 +7,7 @@ Take the first line that can do the job.
 | Hover, press, open, appear                     | CSS transitions, `@starting-style`             |
 | From one page to another, a list into a detail | `<ViewTransition>` of React                    |
 | A story on scroll                              | CSS `animation-timeline: scroll()` or `view()` |
+| Smooth scroll of the site's pages              | Lenis, see [Smooth scroll](#smooth-scroll)     |
 | Drag, springs, a list that changes its order   | `motion` (Motion for React)                    |
 | An object that a person turns or looks inside  | Three.js with `@react-three/fiber`             |
 | A long scene that is the same for everyone     | a video, see [video.md](video.md)              |
@@ -38,7 +39,44 @@ Chrome 115, Safari 26 and Firefox 159 have scroll-driven animations. In older br
 }
 ```
 
-Do not take over the scroll of the page and do not slow it down.
+Do not stop the scroll, do not turn it into steps, and do not make a person scroll more to get further.
+
+### Smooth scroll
+
+The pages of a site scroll with [Lenis](https://github.com/darkroomengineering/lenis) (MIT, about 7 KB). It moves the browser's own scroll, so `position: sticky` and the scroll-driven animations above keep working. A web app behind the sign-in, an admin panel or an editor does not need it: people work there all day, and a delay after the wheel is in the way.
+
+```tsx
+"use client";
+
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
+import { useEffect } from "react";
+
+export function SmoothScroll() {
+  useEffect(() => {
+    const lenis = new Lenis({
+      autoRaf: true,
+      anchors: true,
+      allowNestedScroll: true,
+      autoToggle: true,
+      stopInertiaOnNavigate: true,
+    });
+    return () => lenis.destroy();
+  }, []);
+  return null;
+}
+```
+
+Put it into the layout of the site once.
+
+- **Do not take the default settings.** With only `autoRaf` the wheel over a list with its own scroll moves the page and not the list, and links to a place on the page jump.
+- **An open dialog or menu** must stop the page. `autoToggle` sees `overflow: hidden` on `html`, but not on `body`, where many libraries set it. So write `html:has(dialog[open]) { overflow: hidden; }`, or put `data-lenis-prevent` on the dialog.
+- **"Reduce motion":** Lenis follows it from version 1.3.26. In an older one it does not. Leave `respectReducedMotion` on.
+- **Leave the feel alone:** no own `lerp`, `duration` or `wheelMultiplier`, unless the owner asks. On a phone the finger moves the page as always: leave `syncTouch` off.
+- Remove `scroll-behavior: smooth` from the CSS of the site: one thing moves the page. For a fixed header use `scroll-margin-top`.
+- CSS `scroll-snap` does not work with it. Over an `iframe`, such as a map, the scroll is the normal one.
+
+Check: the wheel, the keys, a link to a place on the page, the back button, a list with its own scroll, an open dialog, "reduce motion", a phone.
 
 ## Motion
 

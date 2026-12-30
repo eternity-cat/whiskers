@@ -61,6 +61,7 @@
     "@mailchimp/mailchimp_transactional"
   ],
   "otherMotion": ["framer-motion", "gsap", "@gsap/react", "aos", "animejs", "@react-spring/web", "react-spring"],
+  "otherScroll": ["@studio-freight/lenis", "@studio-freight/react-lenis", "locomotive-scroll", "smooth-scrollbar", "smooth-scroll"],
   "otherAnalytics": ["posthog-js", "posthog-node", "mixpanel-browser", "@amplitude/analytics-browser", "@segment/analytics-next", "@vercel/analytics"],
   "otherMonitoring": ["@bugsnag/js", "rollbar", "@datadog/browser-rum", "dd-trace", "newrelic", "logrocket", "@vercel/speed-insights"],
   "otherInfra": ["@supabase/supabase-js", "@vercel/postgres", "@planetscale/database"],

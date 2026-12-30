@@ -2,6 +2,16 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-30: All email goes back to Resend (Ilya)
+
+This replaces the decision of 2026-12-26 about the Gmail API. Ilya: Gmail is inconvenient, has too many settings and is not made for mailings. The reason for the change that came from the number of domains is gone too: the account has room for more. Everything below is a proposal of the agent.
+
+- **Gmail may still be read.** The admin MCP server needs the answers of people, and they come to a normal mailbox. So the scope for reading stays, the one for sending goes.
+- **Newsletters are not forbidden any more,** but only to people who agreed. The ban came from the limits of a mailbox. Resend itself forbids cold letters.
+- **Sending through Gmail is a warning in `whiskers check`,** not an error, so releases of projects that did not move yet do not stop.
+
+Cost: a letter from the admin MCP server is not in the Sent folder. The limit of requests, the emails of the month and the list of blocked addresses are common for all projects of the account. Gone: the daily limit of a mailbox, the token for sending that stops with a new password, and our own counter.
+
 ## 2026-12-27: Checks and rules for videos, and a step against the first idea (Ilya)
 
 Ilya sent 27 tools for video, sound and drawing. The agent read their pages, licenses and part of their rules, did not run them, and proposed four things. Ilya took all four. They are written in our own words; no code and no text is copied.
@@ -87,6 +97,8 @@ Pairs of made-up screens and controls, one thing changed, the sides mixed. A rul
 In the first round of the bounce 4 pairs were broken and got "no difference"; the table has the second round. In the first round of the sizes the large numbers were also smaller, so it was not fair. It is not certain that the second round already had the corrected pairs. The answers disagree, so Ilya chose three sizes directly. The two rounds about leaving are opposite too; Ilya went through it again to replace the first answer, so the last round counts. These two are the weakest of the six. The judge knew the questions in all repeated rounds.
 
 ## 2026-12-26: All email goes through the Gmail API (Ilya)
+
+Replaced on 2026-12-30: email goes through Resend again.
 
 Automatic emails too. This replaces the decision of 2026-12-20 about Resend; our own templates stay. There is one way for all emails, they are in the Sent folder of a normal mailbox, and the limit of domains in Resend does not matter. Newsletters are forbidden; a project that needs mass mail has an exception. Everything below is a proposal of the agent, except the number of mailboxes.
 

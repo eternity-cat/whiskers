@@ -1,64 +1,50 @@
-# Email through the Gmail API
+# Email through Resend
 
-The rules are `emails` and `admin-mcp`. Here is how to set it up. Live projects already send this way. Still do the check at the end: each mailbox is set up a little differently.
+The rules are `emails` and `admin-mcp`. Here is how to set it up.
 
-## 1. What the owner does
+## 1. The domain
 
-Prepare everything else first and give the owner exact values.
+1. Add the project's domain in Resend and choose the region near the users. The number of domains depends on the plan: look at it first, and if there is no room, tell the owner the price.
+2. Put the DNS records that Resend shows into the DNS of the domain. They are next to the records of a normal mailbox and do not replace them: do not change its `MX` and SPF. Look at the present records first and change only what is new. A DMARC record is needed too; if there is one, leave it.
+3. Wait until Resend says that the domain is verified.
+4. Leave the tracking of opens and clicks off. It is off by default, and it changes the links in the email.
 
-1. The project's domain is in Google Workspace, with SPF and DKIM for Google. Without them letters go to spam.
-2. One Workspace user whose mailbox sends and gets all mail of the project. If there is no such user yet, tell the owner the price first, because each user is paid for. A group is not enough: it has no mailbox that the API can open. A second user, only for automatic emails, is for a project that comes close to the daily limit.
-3. If the project's address is an alias of another Workspace user, the alias must be in "Send mail as" in the Gmail settings of that user before the first letter. An alias from the admin console does not appear there by itself, and without it Gmail puts the main address in `From`. The form opens in a separate window, so the owner fills it in.
-4. The owner signs in as this mailbox and agrees to the access, once for each scope. For an alias this is the main address of the user, not the alias.
+News and offers go from a subdomain, so that complaints about them do not hurt the emails for sign-in.
 
-If the owner decides that several projects send from one mailbox, tell them what is shared: the 2,000 messages a day, a block by Google, and the stop of all tokens when the password changes. The counter of each project sees only its own emails, so agree on a lower limit than 1,500 for each one, so that together they stay under it.
+## 2. The key
 
-## 2. The OAuth client
+- One key for each project, with the permission `sending_access` and limited to its domain. It goes straight to Secret Manager; never print it.
+- A key with full access is only for the setup, on the owner's computer. It is never in a service or in the repository.
 
-The user type belongs to the whole Google Cloud project, not to one client:
+## 3. The code
 
-- **Internal**, if nobody outside the organization signs in through this project. The project must be in the organization of the same Workspace. Google does not verify such an app and shows no warning.
-- **External, In production**, if users sign in to the product with Google through this project. Internal would lock them out, so never switch a live project to it. Google does not ask to verify an app with fewer than 100 users of these scopes, and here it is only our own mailbox. The sign-in shows the warning "unverified app": tell the owner about it before, and they continue past it. Do not ask any user of the product for a Gmail scope.
-- **Never External, Testing**: its refresh tokens stop after 7 days.
+- **Sending:** `POST https://api.resend.com/emails` with `from`, `to`, `reply_to`, `subject`, `html` and `text`. Set a `User-Agent`: Resend refuses a request without it.
+- **Repeats:** the `Idempotency-Key` header, for example `password-reset/<id of the request>`, up to 256 characters. The same key with the same content sends nothing new for 24 hours. The same key with other content gives `409 invalid_idempotent_request`. If a retry can come later than 24 hours, save the result in Firestore first.
+- **Limits:** 10 requests a second for the whole Resend account, so all projects share them, and also the emails of the month. On `429` for the speed wait and try again. On `daily_quota_exceeded` or `monthly_quota_exceeded` report to Sentry: Resend does not keep the email for later.
+- **Letters that did not arrive:** Resend stops writing to an address after a hard bounce or a complaint, and this counts for all projects of the account. If a person says that no email comes, look there first. To know about it in the product, add a webhook for `email.bounced`, `email.complained` and `email.suppressed`, and check its signature on the raw body.
+- **Answers:** `reply_to` is the support address of the project. In an answer to a letter set `In-Reply-To` and `References` in `headers`.
+- **Logs:** no addresses and no subjects. An error of Resend can hold the address, so log only its name.
+- Without the key the API starts and says in the log that emails are off. In local work emails go to a folder, not to people.
 
-After the first sign-in of our mailbox look at the sign-in of a normal user: it must show no warning. The Google docs do not say this clearly. If the warning is there, tell the owner: a small separate project with the type Internal, only for mail, solves it.
+## 4. Reading the support mailbox
 
-If the Workspace blocks the app, an administrator marks this client as trusted in the admin console. Domain-wide delegation is the last choice and only with the owner's yes: a separate service account for each scope, no JSON key (`signJwt`), the address of the mailbox only in the settings.
+The admin MCP server reads the answers of people. The mailbox stays in Google Workspace, and the API reads it through the Gmail API. Letters sent through Resend are not in its Sent folder.
 
-- Make the "Mail OAuth Client" of the type Desktop. Its secret goes to Secret Manager.
-- A small command in the repository opens the sign-in page with `access_type=offline` and `prompt=consent`, checks that the right mailbox signed in (compare with the main address of the user, not with an alias), and puts the refresh token straight into Secret Manager. It never prints the token.
-- Ask for one scope at a time, without `include_granted_scopes`, so that the token for sending cannot read.
+- The "Mail OAuth Client" of the type Desktop, and one scope: `https://www.googleapis.com/auth/gmail.readonly`. The owner signs in once as the mailbox (for an alias, as the main user). A small command in the repository puts the refresh token straight into Secret Manager.
+- The user type of the Google Cloud project is **Internal** if nobody outside the organization signs in through it, otherwise **External, In production**; the owner then sees the warning "unverified app". Never "Testing": its tokens stop after 7 days. Never switch a live project to Internal: its users could not sign in.
+- The token stops when the password of the mailbox changes or the access is taken away. Check it once a day and report `invalid_grant` to Sentry. Sending does not depend on it.
+- Only conversations of the support address, also when a letter is asked for by its id.
 
-If a live product already has the consent of this mailbox with wider access, use it and do not make a new client. Narrow it to `gmail.send` later. If its token is already in Firestore, it may stay there.
+## 5. From Gmail to Resend
 
-| Token   | Scope                                            |
-| ------- | ------------------------------------------------ |
-| Sending | `https://www.googleapis.com/auth/gmail.send`     |
-| Reading | `https://www.googleapis.com/auth/gmail.readonly` |
+1. The domain is verified and the key is in Secret Manager.
+2. Change the sender and keep the templates, the `From` address and the two steps of the rule `admin-mcp`. The counter of 1,500 emails a day and the daily check of the sending token go away.
+3. Release, then do the check below.
+4. The old token with `gmail.send`, its secrets and, if nothing reads mail, the "Mail OAuth Client" are not needed any more. Ask the owner before you delete them.
 
-## 3. When a token stops
+## 6. Check before the first real letter
 
-It stops when somebody takes the access away, the password of the mailbox changes, it was not used for six months, an administrator restricts Gmail for apps, or more than 100 newer tokens were made for the same user and client. Google then answers `invalid_grant`.
-
-- Once a day the API gets a new access token with every refresh token. This finds a problem early, and the token is never unused.
-- On `invalid_grant` report to Sentry at once. Do not try again in a loop.
-- An automatic email that did not go out waits in Firestore. After the new sign-in send only what is still useful: an old sign-in link is not.
-- The document of the project says who signs in again and with which command. Tell the owner not to change the password of this mailbox without this step.
-
-## 4. The code
-
-- **Sending:** `POST https://gmail.googleapis.com/gmail/v1/users/me/messages/send`, the whole MIME message in base64url in `raw`.
-- **Headers:** encode the subject and the names. Refuse line breaks in every header value, or a caller can add recipients.
-- **Answers:** set `In-Reply-To` and `References`. A `threadId` works only in the mailbox it came from. Fold a long `References`: a line may have at most 998 characters.
-- **Order:** save the key in Firestore, send, save the result.
-- **Easy to forget:** the counter with its limit from the rule `emails`, and the daily check of the tokens. Sending works without them, so nothing shows that they are missing.
-- **Letters that did not arrive:** Gmail does not call us. The notice comes as a letter to the sending mailbox, so agree with the owner who looks there.
-- If a mailbox or the support address is missing in the settings, sending and reading do not start; the rest of the API works.
-
-## 5. Check before the first real letter
-
-1. Send one letter to the owner. They answer, and the answer can be read and answered in the same conversation.
-2. The same call twice sends one letter.
-3. A private letter in the same mailbox is not in the list and cannot be read by its id.
-4. The letter is not in spam, and `From` is the project's address, not the main address of the Workspace user.
-5. Take the access away in the Google account: the error comes to Sentry, and a new sign-in repairs it.
+1. Send one letter to the owner. It is not in spam, and `From` is the project's address. SPF, DKIM and DMARC pass in the source of the letter.
+2. The owner answers, and the answer comes to the support mailbox.
+3. The same call twice sends one letter.
+4. A wrong key gives an error in Sentry without the address of the person.

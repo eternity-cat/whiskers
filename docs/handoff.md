@@ -1,6 +1,14 @@
 # Project handoff
 
-Updated: 27.12.2026. The last released version is 1.10.0.
+Updated: 30.12.2026. The last released version is 1.11.0.
+
+## Email through Resend again, 30.12.2026 (version 1.11.0)
+
+The rule `emails` asks for Resend again, the Gmail API may only read the support mailbox. `skills/new/email.md` is new, with a part about the move from Gmail. `whiskers check` warns about sending through Gmail and no longer about Resend. The reasons are in [decisions.md](decisions.md).
+
+- Checked by tests: the check of `emails`.
+- Checked against the documentation of Resend on 30.12.2026: repeats, limits, blocked addresses, permissions of keys.
+- Not checked: the new `email.md` on a real move.
 
 ## Videos and the first idea, 27.12.2026 (version 1.10.0)
 
@@ -58,6 +66,8 @@ Nine new checks, `WH-U01` to `WH-U09`, all warnings: focus outline, zoom, names 
 - Known gaps: WH-U06 can count two layers of one animation as text on text. A page is read right after it loads, so what opens later is not checked.
 
 ## Email through the Gmail API, 26.12.2026 (version 1.6.0)
+
+Replaced in version 1.11.0. The rule `admin-mcp` stays.
 
 The rule `emails` now asks for the Gmail API instead of Resend, for all emails, with one mailbox for a project. The new rule `admin-mcp` asks for a second MCP server for the owner that sends letters in two steps. The setup is in `skills/new/email.md`, the reasons are in [decisions.md](decisions.md). `whiskers check` has a new warning for a project that sends through Resend. It is not an error, so releases do not stop.
 

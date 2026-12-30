@@ -298,24 +298,24 @@ function checkFirebase(p, files, read, add) {
   if (blind.length) add('sentry', 'warning', 'project.json', `no Sentry: ${blind.join(', ')}`);
 }
 
+/** Sending through Gmail: the address of the call or the scope. Reading the support mailbox is allowed. */
+const GMAIL_SENDS = /gmail\/v1\/users\/[^\s'"`]+\/messages\/send\b|auth\/gmail\.send\b/;
+
 function checkEmails(dir, files, read, add) {
-  const resend = new Set();
+  const gmail = new Set();
   for (const f of packageFiles(dir)) {
     const { dependencies = {}, devDependencies = {} } = JSON.parse(read(f));
-    if (STACK.oldMail.some((n) => n in dependencies || n in devDependencies)) resend.add(f);
-    for (const n of STACK.otherMail) if (n in dependencies || n in devDependencies) add('emails', 'error', f, `${n}: email goes through the Gmail API`);
+    for (const n of STACK.otherMail) if (n in dependencies || n in devDependencies) add('emails', 'error', f, `${n}: email goes through Resend`);
   }
   for (const f of files ?? []) {
     const text = /\.(m?[jt]s|go)$/.test(f) ? read(f) : null;
-    if (GO_MODULE.test(f) && STACK.oldGoMail.some((n) => goRequires(read(f) ?? '', n))) resend.add(f);
-    if (text && /api\.resend\.com/.test(text)) resend.add(f);
-    if (GO_MODULE.test(f))
-      for (const n of STACK.otherGoMail) if (goRequires(read(f) ?? '', n)) add('emails', 'error', f, `${n}: email goes through the Gmail API`);
+    if (text && GMAIL_SENDS.test(text)) gmail.add(f);
+    if (GO_MODULE.test(f)) for (const n of STACK.otherGoMail) if (goRequires(read(f) ?? '', n)) add('emails', 'error', f, `${n}: email goes through Resend`);
     if (text && /accounts:sendOobCode\b/.test(text) && !/\breturnOobLink\b/.test(text))
       add('emails', 'error', f, 'accounts:sendOobCode without returnOobLink: Firebase sends its own email');
   }
-  // Live projects used Resend by the old rule, so it is a warning and does not stop a release.
-  if (resend.size) add('emails', 'warning', [...resend][0], 'sends through Resend; new code uses the Gmail API, a live project moves when the owner asks');
+  // Live projects used the Gmail API by the old rule, so it is a warning and does not stop a release.
+  if (gmail.size) add('emails', 'warning', [...gmail][0], 'sends through the Gmail API; email goes through Resend, Gmail may only be read');
 }
 
 /** The web app behind the sign-in, inside another Next.js app. `apps/app` and `apps/admin` have no such folder: they start at the root. */

@@ -62,6 +62,18 @@ A server that already sends in two steps, with `prepare_email` and `send_email`,
 
 The other tools depend on the project: what the owner needs to see and do. How to build it is in `admin-mcp.md` of the skill `new`. A project that does not need this server has an exception with the owner's reason in its own `project.json`.
 
+## mcp-workspaces: One MCP connection works with several workspaces
+
+A workspace here is whatever keeps data apart for one person in the product: a client, a project, a blog, a team. If one person can have several, one connection to the MCP server works with several of them, because an AI app may refuse to add a server with the same address twice.
+
+- **The person chooses the workspaces** on the page where they allow the connection: a checkbox for each one and "Use all". The connection sees only the chosen ones. To add another, the person connects again.
+- **With several workspaces every tool that works inside one has a required parameter for it**, with the same name in all tools. There is no "current workspace" and no default, so a change cannot land in the wrong one. A change that was proposed in one workspace is applied only there.
+- **A tool lists the workspaces** of the connection, with what is available in each and the level of access. The instructions of the server say: if it is not clear which workspace the person means, ask, do not guess.
+- **The server checks the workspace on every call**: it is one of the chosen ones, and the person still has access to it.
+- **Older connections, and connections with one workspace, work as before**, without the parameter.
+
+How to build it is in `mcp-workspaces.md` of the skill `new`.
+
 ## api-keys: A Firebase API key can do only its job
 
 One key per platform, named exactly "Web API Key", "iOS API Key", "Android API Key"; rename the ones called "(auto created by Firebase)". The agent sets both limits itself with `gcloud services api-keys update`, right after it creates the Firebase app and before the first release:

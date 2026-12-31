@@ -82,6 +82,9 @@ export function SmoothScroll() {
     // A link inside the page. The address changes before the first step, or Back returns to that step and not to
     // the place of the click. The browser jumps, moves the focus and remembers the place; Lenis then glides there.
     let followed = "";
+    // These links open something on the page. The browser and their own code know what to do.
+    const opens =
+      "[role=button], [role=tab], [aria-controls], [aria-expanded], [aria-haspopup], [data-bs-toggle], [data-bs-slide], [data-bs-slide-to], [data-bs-dismiss]";
     const onClick = (event: MouseEvent) => {
       const link =
         event.target instanceof Element ? event.target.closest("a") : null;
@@ -96,6 +99,7 @@ export function SmoothScroll() {
         return;
       if (
         !link?.hash ||
+        link.matches(opens) ||
         (link.target && link.target !== "_self") ||
         link.hasAttribute("download")
       )
@@ -145,6 +149,7 @@ Put it into the layout of the site once. The types of the Navigation API are in 
 - **Keys:** without `smoothKeyboard` End, Page Down, Space and the arrows do nothing for about a second after the wheel, because Lenis is still moving the page. This setting is new in 1.3.32; an older version ignores it. Typing in a field and pressing a button with Space work as before.
 - **Back, forward and another page:** without `reset()` the glide goes on after the page has changed. Back then loses the place, and a page opened by `router.push` does not start at the top. Use the `navigate` event (Chrome 102, Safari 26.2, Firefox 147). `popstate` also comes after a link inside the page, and on a plain site its `state` is empty for both, so it cannot tell them apart.
 - **Links inside the page** have their own code, and `anchors` of Lenis stays off. With `anchors` Lenis can make its first step before the address changes. `Link` of Next.js always changes it later than the click. The browser then remembers that step, and Back returns below the place of the click. `anchors` also scrolls this page after a click with Cmd or Ctrl. The code takes the click first, changes the address and then starts the glide. It keeps `history.state`, or Next.js shows the wrong page after Back. In an open dialog Lenis stands still, so there the link stays with the browser.
+- **A link that opens something** (a menu, a tab, a slide) is not a link to a place. The code leaves it alone when it has `role="button"`, `role="tab"`, `aria-controls`, `aria-expanded`, `aria-haspopup` or an attribute of Bootstrap. Otherwise the address changes and the page can move. If your own script handles such a link, give it one of these, or better make it a `<button>`.
 - **On Next.js a link inside the page is `<Link href="#…">`,** not a plain `<a>`. After a plain one Next.js 16.5 loses its state: go to another page, press Back, and the address is right but the page is the wrong one. This happens without Lenis too, so the component helps only while Lenis runs, not with "reduce motion".
 - **"Reduce motion":** then Lenis does not run at all, and the browser scrolls by itself. The code follows a change of the setting while the page is open.
 - **Leave the feel alone:** no own `lerp`, `duration` or `wheelMultiplier`, unless the owner asks. On a phone the finger moves the page as always: leave `syncTouch` off.
@@ -155,6 +160,7 @@ Check each of these at rest and once more right after the wheel, while the page 
 
 - back and forward, between pages and between places of one page, also when the link was the very first action;
 - a link inside the page, as `<a>` and as `Link`: once, twice, with Cmd or Ctrl, from an open menu, and Tab after it;
+- links that open a menu, a tab or a slide: the page and the address stay;
 - a link inside the page, then another page, then Back: the right page must be there, not only the right address;
 - a link to another page, with and without `#`, and a button that calls `router.push`;
 - End, Page Down and Space; an open dialog; a list with its own scroll; a long text in a `textarea`, also in Firefox;

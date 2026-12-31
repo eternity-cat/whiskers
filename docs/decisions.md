@@ -2,6 +2,16 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2026-12-31: One MCP connection works with several workspaces (Ilya)
+
+The request of Ilya came through the agent of a project that already works this way: make it the rule for MCP servers. The reason: a person with several clients could not add the same connector a second time. Users of Claude report the same, "A server with this URL already exists" ([issue 178](https://github.com/anthropics/claude-ai-mcp/issues/178)). The solution is the one of that project. The points below were not confirmed by Ilya one by one.
+
+- **The person chooses on the page where they allow the connection.** So the agent sees only what was chosen. Cost: a new workspace needs a new connection.
+- **A required parameter, no "current workspace".** With a current one, a change can land in the wrong place after a switch in another chat. The MCP specification of 2026-07-28 also has no sessions to keep it in. Cost: one more parameter in every call.
+- **The word is "workspace".** In MCP a "client" is the app that connects.
+- **The parameter is only there when it is needed.** Older connections must not break. Cost: two forms of the same tools to test.
+- **No check in `whiskers check`.** The code does not show whether one person can have several workspaces.
+
 ## 2026-12-30: A release note on `main` releases Whiskers (Ilya)
 
 Ilya: the agent releases by itself, without his computer and without his word for each release. Before, Ilya set the tag, or an agent on his Mac did: a cloud session cannot push tags. Now the note is the command, and GitHub Actions sets the tag. This is only for this repository; the common rule `release-by-tag` stays. Everything below is a proposal of the agent.

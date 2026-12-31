@@ -1,6 +1,14 @@
 # Project handoff
 
-Updated: 30.12.2026. The last released version is 1.15.4.
+Updated: 31.12.2026. The last released version is 1.16.0.
+
+## One MCP connection for several workspaces, 31.12.2026 (version 1.16.0)
+
+The new rule `mcp-workspaces`, how to build it is in `skills/new/mcp-workspaces.md`, the reasons are in [decisions.md](decisions.md).
+
+- Implemented: the rule and the guide. This is only text, no check sees it.
+- Checked against the MCP specification of 2026-07-28: the list of tools may differ by authorization.
+- Not checked: the guide on a new server. The code of the project that it follows was not read, only its description.
 
 ## Smooth scroll with Lenis, 30.12.2026 (version 1.15.0)
 
@@ -11,7 +19,7 @@ The rule `motion` asks for Lenis on the pages of a site. The settings are in `sk
 - In 1.15.1: the keys work right after the wheel (`smoothKeyboard`), and the oldest allowed version is 1.3.32.
 - In 1.15.2: Back, forward and `router.push` end the glide, Lenis does not run with "reduce motion", and `whiskers check` warns about code without this.
 - In 1.15.3: long text fields and dialogs scroll by themselves (`prevent`). Tried in Chromium with the styles of Firefox, not in Firefox.
-- In `main`, not released yet: links that open something are left alone, and on Next.js links inside the page are `Link`.
+- In 1.16.0: links that open something are left alone, and on Next.js links inside the page are `Link`.
 - In 1.15.4: own code for links inside the page in place of `anchors`. Checked in Chromium, in WebKit on a Mac and in Safari of the iPhone 18 Pro simulator, on Next.js and on a plain site. Not checked: Firefox, a real iPhone. Without the Navigation API (before Safari 26.2) a page opened by `router.push` in a glide does not start at the top.
 - Checked in Chromium on a small Next.js site with the code from the guide: the whole list of checks there except a phone, at rest and in a glide. On a plain site: Back and links inside the page.
 - Checked in Chromium on a test page: the wheel, the keys, a link to a place on the page, a list inside the page, dialogs, "reduce motion".

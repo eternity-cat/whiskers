@@ -62,7 +62,6 @@ export function SmoothScroll() {
         ? undefined
         : new Lenis({
             autoRaf: true,
-            anchors: true,
             allowNestedScroll: true,
             autoToggle: true,
             stopInertiaOnNavigate: true,
@@ -80,16 +79,57 @@ export function SmoothScroll() {
       )
         stop();
     };
+    // A link inside the page. The address changes before the first step, or Back returns to that step and not to
+    // the place of the click. The browser jumps, moves the focus and remembers the place; Lenis then glides there.
+    let followed = "";
+    const onClick = (event: MouseEvent) => {
+      const link =
+        event.target instanceof Element ? event.target.closest("a") : null;
+      if (
+        !lenis ||
+        lenis.isStopped ||
+        event.defaultPrevented ||
+        event.button !== 0
+      )
+        return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      if (
+        !link?.hash ||
+        (link.target && link.target !== "_self") ||
+        link.hasAttribute("download")
+      )
+        return;
+      if (link.href.split("#")[0] !== window.location.href.split("#")[0])
+        return;
+      event.preventDefault();
+      stop();
+      const from = window.scrollY;
+      const { state } = window.history;
+      followed = link.href;
+      window.location.assign(link.href);
+      // Next.js keeps its page in the state. Without it Back from another page changes only the address.
+      window.history.replaceState(state, "");
+      const to = window.scrollY;
+      window.scrollTo({ top: from, behavior: "instant" });
+      lenis.scrollTo(to);
+    };
+    // A browser without the Navigation API. `popstate` also comes right after a link inside the page.
+    const onPopState = () => {
+      if (window.location.href !== followed) stop();
+      followed = "";
+    };
     start();
     calm.addEventListener("change", start);
-    // A browser without the Navigation API: here links inside the page jump.
+    window.addEventListener("click", onClick, true);
     const navigation = "navigation" in window ? window.navigation : undefined;
     if (navigation) navigation.addEventListener("navigate", onNavigate);
-    else window.addEventListener("popstate", stop);
+    else window.addEventListener("popstate", onPopState);
     return () => {
       calm.removeEventListener("change", start);
+      window.removeEventListener("click", onClick, true);
       navigation?.removeEventListener("navigate", onNavigate);
-      window.removeEventListener("popstate", stop);
+      window.removeEventListener("popstate", onPopState);
       lenis?.destroy();
     };
   }, []);
@@ -104,6 +144,7 @@ Put it into the layout of the site once. The types of the Navigation API are in 
 - **A long text field:** Lenis asks the browser for `overflow`, and Firefox says `visible` for a `textarea`. Then the wheel moves the page and not the text, and in a dialog nothing moves. So `prevent` leaves text fields and dialogs to the browser. The page under a dialog still needs `overflow: hidden` on `html`.
 - **Keys:** without `smoothKeyboard` End, Page Down, Space and the arrows do nothing for about a second after the wheel, because Lenis is still moving the page. This setting is new in 1.3.32; an older version ignores it. Typing in a field and pressing a button with Space work as before.
 - **Back, forward and another page:** without `reset()` the glide goes on after the page has changed. Back then loses the place, and a page opened by `router.push` does not start at the top. Use the `navigate` event (Chrome 102, Safari 26.2, Firefox 147). `popstate` also comes after a link inside the page, and on a plain site its `state` is empty for both, so it cannot tell them apart.
+- **Links inside the page** have their own code, and `anchors` of Lenis stays off. With `anchors` Lenis can make its first step before the address changes. `Link` of Next.js always changes it later than the click. The browser then remembers that step, and Back returns below the place of the click. `anchors` also scrolls this page after a click with Cmd or Ctrl. The code takes the click first, changes the address and then starts the glide. It keeps `history.state`, or Next.js shows the wrong page after Back. In an open dialog Lenis stands still, so there the link stays with the browser.
 - **"Reduce motion":** then Lenis does not run at all, and the browser scrolls by itself. The code follows a change of the setting while the page is open.
 - **Leave the feel alone:** no own `lerp`, `duration` or `wheelMultiplier`, unless the owner asks. On a phone the finger moves the page as always: leave `syncTouch` off.
 - Remove `scroll-behavior: smooth` from the CSS of the site: one thing moves the page. For a fixed header use `scroll-margin-top`.
@@ -111,10 +152,13 @@ Put it into the layout of the site once. The types of the Navigation API are in 
 
 Check each of these at rest and once more right after the wheel, while the page still glides:
 
-- back and forward, between pages and between places of one page;
-- a link inside the page, a link to another page, a button that calls `router.push`;
+- back and forward, between pages and between places of one page, also when the link was the very first action;
+- a link inside the page, as `<a>` and as `Link`: once, twice, with Cmd or Ctrl, from an open menu, and Tab after it;
+- a link inside the page, then another page, then Back: the right page must be there, not only the right address;
+- a link to another page, with and without `#`, and a button that calls `router.push`;
 - End, Page Down and Space; an open dialog; a list with its own scroll; a long text in a `textarea`, also in Firefox;
-- "reduce motion", also switched on while the page is open; a phone.
+- "reduce motion", also switched on while the page is open;
+- all of it in Chromium and in Safari, and the links with Back in Safari on an iPhone or in its simulator.
 
 ## Motion
 

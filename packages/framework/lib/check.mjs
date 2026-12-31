@@ -447,6 +447,8 @@ function checkMotion(dir, p, files, read, add) {
       [/\bsmoothKeyboard\b/, 'keys right after the wheel (`smoothKeyboard`)'],
       [/['"`](traverse|popstate)['"`]/, 'Back while the page glides (`reset()` on `navigate`)'],
     ].filter(([sign]) => !sign.test(text));
+    if (/\banchors\s*:\s*(true|\{)/.test(text))
+      add('motion', 'warning', f, 'Lenis with `anchors`: Back after a link inside the page loses the place, take the code from the skill `motion`');
     if (missing.length) add('motion', 'warning', f, `Lenis without ${missing.map(([, what]) => what).join(' and ')}: take the code from the skill \`motion\``);
   }
   for (const f of packages) {

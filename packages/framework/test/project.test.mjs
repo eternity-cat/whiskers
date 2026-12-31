@@ -957,7 +957,10 @@ test('motion: Lenis with the settings and with Back', () => {
     found().map((f) => [f.level, f.file, /smoothKeyboard.* and Back/.test(f.message)]),
     [['warning', 'src/smooth.tsx', true]],
   );
-  put(dir, 'src/smooth.tsx', "const lenis = new Lenis({ smoothKeyboard: true });\nif (event.navigationType === 'traverse') lenis.reset();");
+  const back = "if (event.navigationType === 'traverse') lenis.reset();";
+  put(dir, 'src/smooth.tsx', `const lenis = new Lenis({ anchors: true, smoothKeyboard: true });\n${back}`);
+  assert.match(found()[0].message, /`anchors`/);
+  put(dir, 'src/smooth.tsx', `const lenis = new Lenis({ smoothKeyboard: true });\n${back}`);
   assert.deepEqual(found(), []);
 });
 

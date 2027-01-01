@@ -1,6 +1,6 @@
 ---
 name: new
-description: Starts a new project by the common Whiskers rules - asks a few questions, creates the repository skeleton, docs, stack and taste file. Use when the owner wants to start, create or scaffold a new project, app, site or repository.
+description: Starts a new project by the common Whiskers rules. Clarifies the first release, creates the repository skeleton, docs, stack and taste file. Use when the owner wants to start, create or scaffold a new project, app, site or repository.
 ---
 
 # New project
@@ -9,16 +9,9 @@ The common rules already answer most questions: stack, docs, branches, releases,
 
 ## 1. Ask
 
-In one message, and skip what the owner has already said:
+Use [whiskers-plan](../whiskers-plan/SKILL.md) to capture who the product is for, what someone should be able to do in the first release, and how to tell that it works. Keep enough detail in the conversation to write the first feature plan after `whiskers init`. For a skeleton-only request, use the requested setup as the scope and leave product features for later.
 
-1. What is the product and who is it for? One sentence.
-2. Name: lowercase, with dashes. It becomes the folder and package name.
-3. What there is besides the site, which every project has: web app, admin, api, mcp, ios, android, macos, windows, cli. In `--platforms` the site is `web`, so `web` is always there, and the web app behind the sign-in is `app`.
-4. Is there anything besides the site? If yes, it is a product (monorepo with apps), else a single site.
-5. Domain, if it is known. The subdomains follow the rules.
-6. Figma file, if there is one.
-7. The computer that builds the Windows and Android apps (`user@computer`), if there are such apps, and the organization in Sentry. If another project of the owner has them in `project.json`, offer the same.
-8. Does anything have to differ from the common rules? Only the owner decides this, and every difference needs a reason.
+Before scaffolding, resolve any missing project name (lowercase, with dashes) and platforms that affect the skeleton. The site is `web`, the signed-in web app is `app`. A standalone site uses the `site` preset and a site plus other apps or services uses `product`. Use the domain, Figma file, Windows or Android build host and Sentry organization if known. Ask for these when a setup step needs them. Only the owner can decide to make an exception to the common rules, with a reason.
 
 ## 2. Create the skeleton
 
@@ -50,6 +43,8 @@ Run `whiskers help` for the options. If the command is not found, run `bin/whisk
 3. Run `whiskers site .` and finish the site by [seo.md](seo.md).
 
 ## 3. Finish
+
+If the request includes a first feature, write its plan after `whiskers init` creates the docs and list it in `docs/features/index.md`. Keep follow-on product tasks open unless the owner also asked to build them. In `docs/handoff.md`, record the next unfinished step and link to any feature plan.
 
 1. Run `whiskers sync` again: now it finds the web package and adds `design:check`.
 2. `pnpm install`, `pnpm format`, `pnpm check`, `whiskers check`. Fix errors. Warnings about the taste draft and Figma are normal at this point.

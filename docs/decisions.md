@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2027-01-01: Feature plans guide the work from idea to verification
+
+A project or feature can start with an idea and a few practical questions. The `whiskers-plan` skill asks about decisions that affect the first delivery, turns observable behavior into acceptance criteria and orders tasks by dependency. After implementation it records the result against each criterion. These ideas come from [GitHub Spec Kit](https://github.github.io/spec-kit/quickstart.html).
+
+Whiskers keeps the plan and the evidence in the project's existing feature file so Claude Code and Codex can resume from the same place. `new` uses the approach before scaffolding and records the first feature when the project has docs. A request to create a skeleton leaves the product work open. `whiskers sync` distributes the skill and the existing docs check covers the feature index. A task checklist needs judgment to create and verify, so it remains guidance in the skill. The cost is keeping the plan and the evidence current when behavior changes.
+
 ## 2027-01-01: The same sign-in in every product (Ilya)
 
 Ilya: make a rule for how sign-in works in products, with one of his live products as the model. Moving the products that have another sign-in is a separate decision. The rule was written from the code of that product. The points below were not confirmed by Ilya one by one.

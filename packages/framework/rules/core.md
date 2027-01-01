@@ -199,6 +199,8 @@ Use the simplest tool that can do it. Web: CSS, `<ViewTransition>` of React, scr
 
 Start from `docs/index.md`. The root of `docs/` holds only `index.md`, `architecture.md`, `development.md`, `release.md`, `decisions.md` and `handoff.md`. Everything else goes into a folder: `features/` (one file per feature, listed in `features/index.md`), `guides/`, `runbooks/`, `design/`, `business/`, `marketing/`, `legal/`, `releases/` (release notes), `archive/`. Update the feature file and its status in the same change as the code. Decisions go to `decisions.md` with the date and the reason; state, blockers and the next step go to `handoff.md`.
 
+Use the `whiskers-plan` skill to turn a new product idea or a substantial feature into acceptance scenarios and tasks. A small change can use a short plan in the existing feature file.
+
 ## secrets: Keys are made by the agent and never get into the repository
 
 The agent creates every key the project needs, for development and production: with the service's command line tool or API, a separate key for each environment, with the smallest rights that work. The value goes straight into Secret Manager, or into the `production` environment on GitHub when only a workflow needs it. Keys, tokens and `.env` files are never committed or printed. Where a service can be used without a key (Workload Identity), do not create one. Write in `docs/development.md` which keys exist and where they are kept, not their values. Ask the owner only for a step that a service lets nobody else do, such as signing in or confirming a payment.

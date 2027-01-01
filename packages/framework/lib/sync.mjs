@@ -135,7 +135,7 @@ function addDesignCheck(dir, log) {
 
 /** Claude Code gets the skills from the plugin. Codex reads them from .agents/skills. */
 function copySkills(dir, log) {
-  const old = DESIGN_SKILLS.filter((s) => skillChanged(dir, s));
+  const old = [...DESIGN_SKILLS, 'whiskers-plan'].filter((s) => skillChanged(dir, s));
   if (!old.length) return;
   for (const s of old) cpSync(join(REPO, 'skills', s), join(dir, '.agents/skills', s), { recursive: true });
   log(`updated .agents/skills: ${old.join(', ')}`);

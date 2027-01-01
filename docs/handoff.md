@@ -1,8 +1,8 @@
 # Project handoff
 
-Updated: 01.01.2027. The last released version is 1.17.0.
+Updated: 01.01.2027. Current version: 1.18.0.
 
-## Feature planning, 01.01.2027
+## Feature planning, 01.01.2027 (version 1.18.0)
 
 - Implemented: `whiskers-plan` turns ideas into acceptance criteria and tasks, and records the results. `new` uses it before creating a project. See the [feature plan](features/plan-feature.md).
 - Checked by tests: installation in Codex and preservation of existing docs during `whiskers sync`.

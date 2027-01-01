@@ -2,6 +2,18 @@
 
 Newest first. One entry per decision: what, why, what we gave up. Entries before 2026-12-23 about rules were made in a separate plugin, `playbook`, which was never published.
 
+## 2027-01-01: The same sign-in in every product (Ilya)
+
+Ilya: make a rule for how sign-in works in products, with one of his live products as the model. Moving the products that have another sign-in is a separate decision. The rule was written from the code of that product. The points below were not confirmed by Ilya one by one.
+
+- **Taken from the model:** accounts in Firebase Authentication behind the API; email with password, Google and Apple; the redirect in a browser is run by the API and ends with a one-time code; cookies set by the server; own sessions, checked on every call; own two-step verification, because the one of Firebase sends its own emails; the same account on the MCP sign-in page.
+- **Stricter than the model:** the API limits password attempts itself, and the page from an email confirms only after a click. Both were our rules already. New is that an app proves that it started the browser sign-in, because another app can register the same address scheme.
+- **Two-step verification is not required.** The model has it, but it is a lot of work for a small product. Cost: products differ here.
+- **Only warnings in `whiskers check`:** another sign-in library or own password hashing. Live products keep what they have until their accounts are moved.
+- **The text about sign-in moved** from the rule `firebase` to its own rule `sign-in`.
+
+Cost: every session of every project loads a longer text, and each call to the API reads the session from the database.
+
 ## 2026-12-31: One MCP connection works with several workspaces (Ilya)
 
 The request of Ilya came through the agent of a project that already works this way: make it the rule for MCP servers. The reason: a person with several clients could not add the same connector a second time. Users of Claude report the same, "A server with this URL already exists" ([issue 178](https://github.com/anthropics/claude-ai-mcp/issues/178)). The solution is the one of that project. The points below were not confirmed by Ilya one by one.

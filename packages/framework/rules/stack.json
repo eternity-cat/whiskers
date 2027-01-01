@@ -64,6 +64,18 @@
   "otherScroll": ["@studio-freight/lenis", "@studio-freight/react-lenis", "locomotive-scroll", "smooth-scrollbar", "smooth-scroll"],
   "otherAnalytics": ["posthog-js", "posthog-node", "mixpanel-browser", "@amplitude/analytics-browser", "@segment/analytics-next", "@vercel/analytics"],
   "otherMonitoring": ["@bugsnag/js", "rollbar", "@datadog/browser-rum", "dd-trace", "newrelic", "logrocket", "@vercel/speed-insights"],
+  "otherSignIn": [
+    "next-auth",
+    "@auth/core",
+    "better-auth",
+    "lucia",
+    "@clerk/nextjs",
+    "@clerk/backend",
+    "@auth0/nextjs-auth0",
+    "@workos-inc/node",
+    "supertokens-node"
+  ],
+  "passwordHash": ["bcrypt", "bcryptjs", "argon2", "@node-rs/argon2", "@node-rs/bcrypt"],
   "otherInfra": ["@supabase/supabase-js", "@vercel/postgres", "@planetscale/database"],
   "otherHosting": ["vercel.json", "netlify.toml", "fly.toml", "render.yaml", "railway.json", "wrangler.toml", "wrangler.json", "wrangler.jsonc"]
 }

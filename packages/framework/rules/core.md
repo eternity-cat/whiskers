@@ -20,7 +20,22 @@ The web server has little memory and does no heavy work. Smaller copies of pictu
 
 The client Firebase SDK is used for one service only, Google Analytics: on the site, in the web app, in the mobile apps and on macOS. It does not exist for Windows: that app sends its events to the API, and the API passes them to Google Analytics through the Measurement Protocol, with the `api_secret` from Secret Manager. No Crashlytics and no Performance, that is the job of Sentry, and no other analytics. One exception: Android also has Firebase Cloud Messaging, only to receive push notifications; the app gives its token to the API, and the API sends them. On iOS the app gives the API its APNs token, without the Messaging SDK. Everything else (Authentication, Firestore, Storage and the rest) is used only by the API, through the Admin SDK (`firebase.google.com/go/v4`); clients call `api.project.com`. The security rules of Firestore and Storage deny everything to clients.
 
-Sign-up, sign-in, sign-out, password reset and token refresh are API calls. What the Admin SDK cannot do, such as checking a password, the API does through the Identity Toolkit REST API. For Google and Apple the client gets the provider's own token and sends it to the API. The web keeps the session in an `HttpOnly` cookie, apps keep it in Keychain or Keystore. Firebase sees all sign-ins coming from the API, so the API itself limits the attempts. Large files go to and from Storage by short-lived signed links that the API gives out.
+Large files go to and from Storage by short-lived signed links that the API gives out.
+
+## sign-in: The same sign-in in every product
+
+Every product with accounts keeps them in Firebase Authentication, and only the API talks to it. No own table of passwords and no other sign-in service. What the Admin SDK cannot do, such as checking a password, the API does through the Identity Toolkit REST API.
+
+- **Three ways in:** email with password, Google and Apple, the same on the web, in the apps and on the page where an AI app connects to the MCP server. It is one account everywhere, and one account for one email address. If the address already signs in another way, say so and do not make a second account.
+- **All of it is API calls:** sign-up, sign-in, refresh, sign-out, password reset. Phones get the Google or Apple token from the system window and send it to the API. In a browser the API runs the redirect to Google or Apple itself and gives back a one-time code, never tokens in an address. No sign-in pages of Firebase.
+- **Tokens:** on the web the server of the web app keeps them in `HttpOnly` cookies, and scripts on the page never see them. Apps keep them in Keychain or Keystore, Windows in its own protected storage.
+- **Each sign-in is a session in the database**, and the API checks it on every call, so "Sign out" on another device works at once. The account page lists the sessions. A new password by reset ends all of them.
+- **An address that is not confirmed** does not stop the first sign-in, but it gives no access by email: no invitations and no operator rights.
+- **Sign-in and password reset do not tell** if an address has an account. Firebase sees all calls coming from the API, so the API itself limits the attempts.
+- **A new password, a new address and two-step verification ask for the current password again**, and the person gets an email about the change. If the product has two-step verification, it is the API's own, not the one of Firebase.
+- After the sign-in the person is on the page they asked for.
+
+How to build it, and how to move a live product without losing accounts, is in `sign-in.md` of the skill `new`. Emails follow the rule `emails`, addresses the rule `domains`.
 
 ## sentry: Errors and speed go to Sentry
 

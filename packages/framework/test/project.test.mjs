@@ -1098,6 +1098,23 @@ test('emails: only Resend, and Firebase sends nothing itself', () => {
   );
 });
 
+test('sign-in: another sign-in service and own passwords are a warning', () => {
+  const dir = project({ platforms: 'api,app' });
+  const found = () =>
+    checkProject(dir)
+      .filter((f) => f.rule === 'sign-in')
+      .map((f) => [f.level, f.file, f.message.split(':')[0]]);
+  put(dir, 'apps/api/auth.go', 'package api\n\nimport "firebase.google.com/go/v4/auth"\n');
+  put(dir, 'apps/api/auth_test.go', 'package api\n\nimport "golang.org/x/crypto/bcrypt"\n');
+  assert.deepEqual(found(), []);
+  put(dir, 'apps/app/package.json', { dependencies: { next: '16', 'better-auth': '1' } });
+  put(dir, 'apps/api/password.go', 'package api\n\nimport (\n\t"golang.org/x/crypto/argon2"\n)\n');
+  assert.deepEqual(found(), [
+    ['warning', 'apps/app/package.json', 'better-auth'],
+    ['warning', 'apps/api/password.go', 'golang.org/x/crypto/argon2'],
+  ]);
+});
+
 test('admin-mcp: the owner can send letters and read the mailbox', () => {
   const dir = project({ platforms: 'api,mcp' });
   const found = () => checkProject(dir).filter((f) => f.rule === 'admin-mcp');

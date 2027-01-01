@@ -1,6 +1,15 @@
 # Project handoff
 
-Updated: 31.12.2026. The last released version is 1.16.0.
+Updated: 01.01.2027. The last released version is 1.17.0.
+
+## The same sign-in in every product, 01.01.2027 (version 1.17.0)
+
+The new rule `sign-in`, how to build it is in `skills/new/sign-in.md`, the reasons are in [decisions.md](decisions.md).
+
+- Implemented: the rule, the guide and warnings in `whiskers check` for another sign-in library and own password hashing.
+- Checked by tests: the warnings.
+- Checked by reading: the sign-in code of the live product that is the model, and the Firebase docs about import and limits.
+- Not checked: the guide on a new product, and the move of live accounts to Firebase.
 
 ## One MCP connection for several workspaces, 31.12.2026 (version 1.16.0)
 

@@ -149,6 +149,7 @@ export function checkProject(dir) {
   checkPictures(dir, files ?? [], read, add);
   checkFirebase(p, files, read, add);
   checkEmails(dir, files, read, add);
+  checkSignIn(dir, files, read, add);
   checkAdminMcp(files, read, add);
   checkDomains(p, files, read, add);
   checkDocs(dir, files, read, add);
@@ -319,6 +320,22 @@ function checkEmails(dir, files, read, add) {
   const sender = own.find((f) => /\.(m?[jt]s|go)$/.test(f) && /api\.resend\.com/.test(read(f) ?? ''));
   if (sender && !own.some((f) => EMAIL_LOOK.test(read(f) ?? '')))
     add('emails', 'warning', sender, 'no email layout found (a table with role="presentation"): emails go out as bare text, not in the look of the project');
+}
+
+/** Packages of Go that keep passwords. */
+const GO_PASSWORD_HASH = /"(golang\.org\/x\/crypto\/(?:bcrypt|argon2|scrypt))"/;
+
+/** Only warnings: a live product keeps its sign-in until its accounts are moved. */
+function checkSignIn(dir, files, read, add) {
+  const firebase = 'accounts and passwords are in Firebase Authentication, behind the API';
+  for (const f of packageFiles(dir)) {
+    const { dependencies = {} } = JSON.parse(read(f));
+    for (const n of [...STACK.otherSignIn, ...STACK.passwordHash]) if (n in dependencies) add('sign-in', 'warning', f, `${n}: ${firebase}`);
+  }
+  for (const f of files ?? []) {
+    const found = f.endsWith('.go') && !NOT_PRODUCT.test(f) && read(f)?.match(GO_PASSWORD_HASH);
+    if (found) add('sign-in', 'warning', f, `${found[1]}: ${firebase}`);
+  }
 }
 
 /** Tests and tools of agents are not the product. */

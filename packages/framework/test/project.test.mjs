@@ -520,6 +520,7 @@ test('auto: an update turns the rules on in a worktree and leaves the main check
   assert.match(get(task, 'AGENTS.md'), /### These rules are new here[\s\S]*### One stack for every project/);
   assert.equal(get(task, 'CLAUDE.md'), '@AGENTS.md\n\n# Shop\n\nPull requests only.\n');
   assert.ok(get(task, '.githooks/pre-push') && get(task, '.codex/hooks.json'));
+  assert.ok(get(task, '.agents/skills/whiskers-plan/SKILL.md'));
   assert.throws(() => get(task, 'docs/index.md'), /ENOENT/);
   assert.equal(runHooks(task, 'SessionStart'), '', 'the second session has nothing to say');
 
@@ -992,6 +993,24 @@ test('sync brings a changed skill to Codex, and formatting is not a change', () 
   assert.equal(warnings().length, 1);
   sync(dir);
   assert.equal(get(dir, file), text);
+});
+
+test('sync adds planning to Codex without rewriting an existing feature plan', () => {
+  const dir = project();
+  const skill = 'skills/whiskers-plan/SKILL.md';
+  const feature = 'docs/features/export.md';
+  const registry = '| [Export](export.md) | planned |\n';
+  const plan = '# Export\n\n- [ ] Check the exported file.\n';
+  put(dir, 'docs/features/index.md', registry);
+  put(dir, feature, plan);
+  rmSync(join(dir, '.agents', skill));
+
+  sync(dir);
+
+  assert.equal(get(dir, `.agents/${skill}`), readFileSync(new URL(`../../../${skill}`, import.meta.url), 'utf8'));
+  assert.equal(get(dir, feature), plan);
+  assert.equal(get(dir, 'docs/features/index.md'), registry);
+  assert.deepEqual(errors(dir, 'docs'), []);
 });
 
 test('stack: an SQL database or an ORM is an error', () => {

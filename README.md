@@ -6,6 +6,7 @@ A framework for projects that AI agents build. It gives every project the same r
 
 - **Rules:** one stack, one `docs/` structure, one way to push, release and keep keys. The text is in [core.md](packages/framework/rules/core.md).
 - **New projects:** a skeleton of the repository, docs, deploy workflows and a site that search engines and AI agents can read.
+- **Feature planning:** a skill that asks about gaps in a product idea, turns acceptance scenarios into tasks and checks the result against the plan.
 - **Checks:** `whiskers check` compares a project with the rules. Hooks stop the mistakes that cost the most.
 - **Design:** skills and a detector that keep templated AI design out of the product, and a skill for motion, 3D and product videos. A project can use only this part.
 - **Writing:** a skill for every text that an agent writes, and a check that shows the places that read like a template. In mockups, on sites, in apps and their translations, emails and docs.
@@ -19,12 +20,15 @@ claude plugin marketplace add eternity-cat/whiskers
 claude plugin install whiskers@whiskers
 ```
 
-| What you want           | How                                |
-| ----------------------- | ---------------------------------- |
-| Start a project         | `/whiskers:new`                    |
-| Connect an existing one | `/whiskers:adopt`                  |
-| Update the rules in it  | `/whiskers:sync`                   |
-| Only the design part    | [docs/install.md](docs/install.md) |
+| What you want            | How                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| Start a project          | `/whiskers:new`                                                                           |
+| Plan or resume a feature | `/whiskers:whiskers-plan` in Claude Code, `$whiskers-plan` in Codex after `whiskers sync` |
+| Connect an existing one  | `/whiskers:adopt`                                                                         |
+| Update the rules in it   | `/whiskers:sync`                                                                          |
+| Only the design part     | [docs/install.md](docs/install.md)                                                        |
+
+For example, ask to plan the first release of a booking site or to plan a change to an existing feature. The skill checks what the project already knows, asks about choices that affect the outcome and records acceptance criteria, tasks and verification in the feature file. The same file is where the next session resumes.
 
 ## Updates
 
